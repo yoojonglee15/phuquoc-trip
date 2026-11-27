@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#134e4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="푸꾸옥 여행" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>푸꾸옥 가족 여행 플래너 (12.12 - 12.15)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* =========================================================
+       3 BALANCED DESIGN MOCKUP THEMES (시안 1 · 시안 2 · 시안 3)
+       - Keeps the beloved 3-Zone Color Map (North / Central / South)
+       - Pairs it with crisp, well-structured, high-contrast cards!
+       ========================================================= */
+    :root, body[data-theme="1"] {
+      /* 시안 1: 트래블 컬러 인포그래픽 (Vibrant Map + Clean Slate Cards) */
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #0f172a;
+      --text-header: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border-line: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --accent-text: #1d4ed8;
+      /* 3-Zone Colors (North=Emerald, Central=Amber, South=Rose) */
+      --z-north-fill: #a7f3d0;
+      --z-north-band: rgba(16, 185, 129, 0.12);
+      --z-north-main: #059669;
+      --z-north-soft: #ecfdf5;
+      --z-central-fill: #fde68a;
+      --z-central-band: rgba(245, 158, 11, 0.12);
+      --z-central-main: #d97706;
+      --z-central-soft: #fffbeb;
+      --z-south-fill: #fecdd3;
+      --z-south-band: rgba(244, 63, 94, 0.12);
+      --z-south-main: #e11d48;
+      --z-south-soft: #fff1f2;
+      --map-sea: #e0f2fe;
+      --map-stroke: #334155;
+      --font-heading: 'Pretendard', sans-serif;
+    }
+
+    body[data-theme="2"] {
+      /* 시안 2: 트로피컬 파스텔 리조트 (Soft Pastel Map + Warm Sand Cards) */
+      --bg-app: #f5f3ef;
+      --bg-surface: #ffffff;
+      --bg-subtle: #faf8f5;
+      --bg-header: #134e4a;
+      --text-header: #ffffff;
+      --text-main: #1c1917;
+      --text-sub: #57534e;
+      --text-muted: #a8a29e;
+      --border-line: #e7e2da;
+      --border-strong: #d6cfc4;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --accent-border: #5eead4;
+      --accent-text: #0f766e;
+      /* Soft Resort Zone Colors */
+      --z-north-fill: #bbf7d0;
+      --z-north-band: rgba(34, 197, 94, 0.1);
+      --z-north-main: #15803d;
+      --z-north-soft: #f0fdf4;
+      --z-central-fill: #fef08a;
+      --z-central-band: rgba(234, 179, 8, 0.11);
+      --z-central-main: #b45309;
+      --z-central-soft: #fefce8;
+      --z-south-fill: #fbcfe8;
+      --z-south-band: rgba(236, 72, 153, 0.1);
+      --z-south-main: #be185d;
+      --z-south-soft: #fdf2f8;
+      --map-sea: #ccfbf1;
+      --map-stroke: #115e59;
+      --font-heading: 'Pretendard', sans-serif;
+    }
+
+    body[data-theme="3"] {
+      /* 시안 3: 다크 네이비 & 비비드 존 (High-Contrast Navy Frame + Vivid Zone Map) */
+      --bg-app: #e2e8f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #1e1b4b;
+      --text-header: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --border-line: #cbd5e1;
+      --border-strong: #94a3b8;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #a5b4fc;
+      --accent-text: #4338ca;
+      /* Vivid Zone Colors */
+      --z-north-fill: #6ee7b7;
+      --z-north-band: rgba(16, 185, 129, 0.16);
+      --z-north-main: #047857;
+      --z-north-soft: #d1fae5;
+      --z-central-fill: #fcd34d;
+      --z-central-band: rgba(245, 158, 11, 0.16);
+      --z-central-main: #b45309;
+      --z-central-soft: #fef3c7;
+      --z-south-fill: #fda4af;
+      --z-south-band: rgba(244, 63, 94, 0.16);
+      --z-south-main: #be123c;
+      --z-south-soft: #ffe4e6;
+      --map-sea: #dbeafe;
+      --map-stroke: #1e293b;
+      --font-heading: 'Pretendard', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .heading-font { font-family: var(--font-heading); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+
+    /* Clean Map Pin Styling (No noisy animations or heavy rainbows) */
+    .spot-pin {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .spot-pin:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 40 !important;
+    }
+    .spot-pin.is-active {
+      transform: translate(-50%, -50%) scale(1.1);
+      z-index: 45 !important;
+    }
+    .custom-leaflet-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      border: 2px solid white;
+      position: relative;
+    }
+
+    /* =========================================================
+       DESKTOP (lg: 1024px+): Clean 100vh Side-by-Side Split
+       ========================================================= */
+    @media (min-width: 1024px) {
+      body:not(.phone-sim-mode) {
+        height: 100vh;
+        overflow: hidden;
+      }
+      body:not(.phone-sim-mode) #app-wrapper {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      body:not(.phone-sim-mode) .split-workspace {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        overflow: hidden;
+      }
+      body:not(.phone-sim-mode) .map-pane {
+        width: 46%;
+        height: 100%;
+        border-right: 1px solid var(--border-line);
+      }
+      body:not(.phone-sim-mode) .content-pane {
+        width: 54%;
+        height: 100%;
+        overflow-y: auto;
+      }
+      body:not(.phone-sim-mode) #illust-map-view,
+      body:not(.phone-sim-mode) #real-map-view {
+        height: calc(100% - 92px);
+      }
+    }
+
+    /* =========================================================
+       MOBILE (<1024px) & PHONE SIMULATOR MODE
+       ========================================================= */
+    @media (max-width: 1023px) {
+      #illust-map-view, #real-map-view {
+        height: 410px !important;
+      }
+    }
+
+    body.phone-sim-mode {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #1e293b;
+      padding: 12px 0 24px;
+      overflow: hidden;
+    }
+    body.phone-sim-mode #app-wrapper {
+      width: 412px;
+      height: 86vh;
+      max-height: 860px;
+      background-color: var(--bg-app);
+      border: 10px solid #0f172a;
+      border-radius: 40px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55), 0 0 0 1px #475569;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      display: block !important;
+    }
+    body.phone-sim-mode .split-workspace {
+      display: block !important;
+      height: auto !important;
+    }
+    body.phone-sim-mode .map-pane {
+      width: 100% !important;
+      height: auto !important;
+      border-right: none !important;
+      border-bottom: 1px solid var(--border-line);
+    }
+    body.phone-sim-mode #illust-map-view,
+    body.phone-sim-mode #real-map-view {
+      height: 410px !important;
+    }
+    body.phone-sim-mode .content-pane {
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    body.phone-sim-mode #day-plan-body,
+    body.phone-sim-mode #fview-restaurants,
+    body.phone-sim-mode #fview-checklist,
+    body.phone-sim-mode #rpanel-overview {
+      overflow: visible !important;
+      height: auto !important;
+    }
+    body.phone-sim-mode .hide-on-phone {
+      display: none !important;
+    }
+  </style>
+</head>
+<body data-theme="2">
+
+  <!-- =========================================================
+       TOP DESIGN MOCKUP SWITCHER BAR (시안 1 / 시안 2 / 시안 3 실시간 비교 바)
+       ========================================================= -->
+  <div class="bg-slate-900 text-white px-3 md:px-5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shrink-0 z-50">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[11px]">🎨 디자인 시안 선택</span>
+      <span class="text-slate-300 hidden sm:inline">불필요한 색감·이펙트를 빼고 핵심만 강조한 3가지 시안입니다:</span>
+
+      <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+        <button onclick="setDesignTheme(1)" id="theme-btn-1"
+                class="px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">
+          시안 1 · 컬러 지도 + 깔끔 카드 (밸런스형)
+        </button>
+        <button onclick="setDesignTheme(2)" id="theme-btn-2"
+                class="px-2.5 py-1 rounded-md font-bold transition bg-white text-slate-900 shadow-sm">
+          시안 2 · 파스텔 컬러 지도 + 리조트 그린 (적용됨)
+        </button>
+        <button onclick="setDesignTheme(3)" id="theme-btn-3"
+                class="px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">
+          시안 3 · 선명한 3색 지도 + 포인트 컬러 바
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 ml-auto">
+      <button onclick="togglePhoneSim()" id="btn-phone-toggle" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-bold flex items-center gap-1 transition">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span id="phone-toggle-label">📱 모바일 화면 전환</span>
+      </button>
+      <button onclick="openSketchModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold flex items-center gap-1 transition">
+        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+        <span>와이프 손그림 원본</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APP WRAPPER
+       ========================================================= -->
+  <div id="app-wrapper">
+
+    <!-- 1. CLEAN MINIMAL HEADER + MAIN 3 TABS -->
+    <header style="background-color: var(--bg-header); color: var(--text-header); border-bottom: 1px solid var(--border-line);"
+            class="px-4 md:px-6 py-3 shrink-0 sticky top-0 z-40 transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div style="background-color: var(--accent);" class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-base shadow-sm shrink-0">
+            PQ
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="heading-font text-base md:text-lg font-extrabold tracking-tight leading-none">
+                푸꾸옥 가족 여행
+              </h1>
+              <span style="background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);"
+                    class="px-2 py-0.5 rounded-full text-[11px] font-bold">
+                12.12(토) ~ 12.15(화)
+              </span>
+            </div>
+            <p class="text-xs opacity-70 font-medium mt-1">
+              인터컨티넨탈 롱비치 리조트 · 남부 숙소 ↔ 북부 사파리 41km(1시간)
+            </p>
+          </div>
+        </div>
+
+        <!-- MAIN 3 NAVIGATION TABS (Minimal Segmented Pill) -->
+        <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-line);"
+             class="grid grid-cols-3 lg:flex items-center gap-1 p-1 rounded-xl w-full lg:w-auto">
+          <button onclick="switchMainTab('plan')" id="mtab-plan"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+            일정별 계획
+          </button>
+          <button onclick="switchMainTab('food')" id="mtab-food"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">
+            맛집 · 체크(7)
+          </button>
+          <button onclick="switchMainTab('overview')" id="mtab-overview"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">
+            3대 권역 요약
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. SUB-BAR: DAY 1 ~ DAY 4 SUB-TABS + MAP CONTROLS -->
+    <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
+         class="px-3.5 md:px-6 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2">
+      <!-- 5 Day Buttons -->
+      <div class="grid grid-cols-5 gap-1.5 w-full lg:w-auto">
+        <button onclick="selectDaySubTab(1)" id="dtab-1" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
+          <span class="font-bold">1일차</span>
+          <span class="text-[10px] opacity-75">12/12(토)</span>
+        </button>
+        <button onclick="selectDaySubTab(2)" id="dtab-2" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
+          <span class="font-bold">2일차</span>
+          <span class="text-[10px] opacity-75">12/13(일)</span>
+        </button>
+        <button onclick="selectDaySubTab(3)" id="dtab-3" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
+          <span class="font-bold">3일차</span>
+          <span class="text-[10px] opacity-75">12/14(월)</span>
+        </button>
+        <button onclick="selectDaySubTab(4)" id="dtab-4" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
+          <span class="font-bold">4일차</span>
+          <span class="text-[10px] opacity-75">12/15(화)</span>
+        </button>
+        <button onclick="selectDaySubTab('all')" id="dtab-all" class="day-subtab px-2 md:px-3 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5">
+          <span class="font-bold">전체</span>
+          <span class="text-[10px] opacity-75">9곳</span>
+        </button>
+      </div>
+
+      <!-- Map Mode Switcher & On-route food toggle -->
+      <div class="flex items-center justify-between w-full lg:w-auto gap-2">
+        <label style="color: var(--text-sub);" class="flex items-center gap-1.5 px-2 py-1 rounded-lg cursor-pointer select-none text-xs font-medium whitespace-nowrap">
+          <input type="checkbox" id="chk-show-map-food" checked onchange="toggleMapFoodPins(this.checked)" class="w-3.5 h-3.5 rounded cursor-pointer" style="accent-color: var(--accent);" />
+          <span>지도에 주변 맛집 표시</span>
+        </label>
+
+        <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-line);" class="inline-flex rounded-lg p-0.5 shrink-0">
+          <button id="btn-map-illust" onclick="setMapType('illust')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition whitespace-nowrap">
+            일러스트
+          </button>
+          <button id="btn-map-groad" onclick="setMapType('groad')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap">
+            구글맵
+          </button>
+          <button id="btn-map-gsat" onclick="setMapType('gsat')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap">
+            위성
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         3. SPLIT WORKSPACE (Clean Map on Left + Focused Content on Right)
+         ========================================================= -->
+    <div class="split-workspace">
+
+      <!-- LEFT PANE: CLEAN FOCUSED MAP -->
+      <div class="map-pane relative flex flex-col" style="background-color: var(--map-sea);">
+
+        <!-- Subtle Map Top Bar -->
+        <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
+             class="px-4 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2">
+          <div id="map-top-status-text" class="text-xs font-bold" style="color: var(--text-main);">
+            <!-- Populated by JS -->
+          </div>
+          <a id="btn-google-directions-course" href="#" target="_blank" rel="noopener"
+             style="color: var(--accent-text); background-color: var(--accent-soft); border: 1px solid var(--accent-border);"
+             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 hover:opacity-80">
+            <i data-lucide="navigation" class="w-3 h-3"></i>
+            <span id="btn-google-course-label">구글맵 길찾기 코스 열기 ↗</span>
+          </a>
+        </div>
+
+        <!-- ILLUSTRATED MAP VIEW (Restored 3-Zone Color Expression: North=Green, Central=Amber, South=Rose!) -->
+        <div id="illust-map-view" class="relative w-full select-none overflow-hidden" style="height: 410px;">
+          <!-- 3 Horizontal Colored Zone Bands with crisp corner badges -->
+          <div class="absolute inset-0 flex flex-col pointer-events-none">
+            <div style="background-color: var(--z-north-band);" class="h-[36%] w-full border-b-2 border-dashed border-emerald-700/35 relative">
+              <span style="background-color: var(--z-north-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
+                🦒 북부 · 사파리/그랜드월드
+              </span>
+            </div>
+            <div style="background-color: var(--z-central-band);" class="h-[30%] w-full border-b-2 border-dashed border-amber-700/35 relative">
+              <span style="background-color: var(--z-central-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
+                🛒 중부 · 야시장/킹콩마트/공항
+              </span>
+            </div>
+            <div style="background-color: var(--z-south-band);" class="h-[34%] w-full relative">
+              <span style="background-color: var(--z-south-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
+                🌅 남부 · 인터컨티넨탈/사오/선셋
+              </span>
+            </div>
+          </div>
+
+          <!-- Clean 41km / 1hour Distance Pill -->
+          <div id="badge-41km" style="background-color: var(--bg-surface); border: 2px solid var(--z-south-main);"
+               class="absolute left-2.5 top-[43%] z-10 px-2.5 py-1.5 rounded-xl shadow-md pointer-events-none transition-opacity">
+            <div style="color: var(--z-south-main);" class="font-extrabold text-[11px]">🚗 41km · 1시간</div>
+            <div class="text-[10px] font-bold text-slate-600">숙소 ↔ 빈펄사파리</div>
+          </div>
+
+          <!-- Colorful 3-Zone SVG Island Outline -->
+          <svg viewBox="0 0 420 560" class="w-full h-full object-contain relative z-10" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="cleanShadow" x="-10%" y="-10%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.18"/>
+              </filter>
+              <clipPath id="islandClip">
+                <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Island Base Shadow -->
+            <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
+                  fill="#ffffff" style="stroke: var(--map-stroke);" stroke-width="5" filter="url(#cleanShadow)" />
+
+            <!-- 3 Color-Coded Regions Inside the Island (North Green / Central Amber / South Rose) -->
+            <g clip-path="url(#islandClip)">
+              <rect x="0" y="0" width="420" height="202" style="fill: var(--z-north-fill);" />
+              <rect x="0" y="202" width="420" height="168" style="fill: var(--z-central-fill);" />
+              <rect x="0" y="370" width="420" height="200" style="fill: var(--z-south-fill);" />
+              <line x1="80" y1="202" x2="350" y2="202" stroke="#065f46" stroke-width="3" stroke-dasharray="8 6" />
+              <line x1="80" y1="370" x2="350" y2="370" stroke="#9f1239" stroke-width="3" stroke-dasharray="8 6" />
+            </g>
+
+            <!-- Outer Island Stroke -->
+            <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
+                  fill="none" style="stroke: var(--map-stroke);" stroke-width="4.5" />
+
+            <!-- Wife's 41km Curve -->
+            <g id="svg-41km-curve">
+              <path d="M 151,95 C 58,185 58,380 218,392" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.55" />
+            </g>
+
+            <!-- Active Day Connected Route Polyline -->
+            <g id="svg-active-route"></g>
+          </svg>
+
+          <!-- HTML Pins Overlay -->
+          <div id="illust-pins-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+        </div>
+
+        <!-- GOOGLE MAPS VIEW -->
+        <div id="real-map-view" class="hidden w-full relative" style="height: 410px;">
+          <div id="leaflet-map" class="w-full h-full"></div>
+        </div>
+
+        <!-- Bottom Selected Spot Summary Bar -->
+        <div id="map-bottom-info" style="background-color: var(--bg-surface); border-top: 1px solid var(--border-line);"
+             class="px-4 py-2.5 shrink-0 flex items-center justify-between gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: CLEAN FOCUSED CONTENT -->
+      <div class="content-pane flex flex-col" style="background-color: var(--bg-app);">
+
+        <!-- =======================================================
+             RIGHT PANEL 1: 일정별 여행계획
+             ======================================================= -->
+        <div id="rpanel-plan" class="flex-1 flex flex-col">
+          <div id="day-plan-header" style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
+               class="px-5 py-3.5 shrink-0">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="day-plan-body" class="flex-1 overflow-y-auto p-4 md:p-5 space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- =======================================================
+             RIGHT PANEL 2: 맛집 · 체크리스트(7)
+             ======================================================= -->
+        <div id="rpanel-food" class="hidden flex-1 flex flex-col">
+          <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
+               class="px-5 py-3 shrink-0 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button onclick="switchFoodSubView('restaurants')" id="fsub-restaurants" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                권역별 맛집 전체
+              </button>
+              <button onclick="switchFoodSubView('checklist')" id="fsub-checklist" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                와이프 7대 필수 체크리스트
+              </button>
+            </div>
+          </div>
+
+          <!-- Food List Sub-view -->
+          <div id="fview-restaurants" class="flex-1 overflow-y-auto p-4 md:p-5 space-y-4">
+            <form onsubmit="addCustomFood(event)" style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
+                  class="p-3.5 rounded-2xl shadow-sm flex flex-wrap items-center gap-2">
+              <select id="food-zone" style="border: 1px solid var(--border-strong);" class="rounded-lg bg-transparent px-2.5 py-1.5 text-xs font-bold">
+                <option value="north">북부 (3일차 사파리)</option>
+                <option value="central" selected>중부 (1·4일차 마트/야시장)</option>
+                <option value="south">남부 (1·2·4일차 숙소/해변)</option>
+              </select>
+              <input id="food-name" type="text" required placeholder="식당/카페 이름 추가" style="border: 1px solid var(--border-strong);" class="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 text-xs" />
+              <input id="food-memo" type="text" placeholder="대표 메뉴 / 메모" style="border: 1px solid var(--border-strong);" class="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 text-xs" />
+              <button type="submit" style="background-color: var(--accent);" class="px-3.5 py-1.5 rounded-lg text-white text-xs font-bold">+ 추가</button>
+            </form>
+
+            <div id="food-directory-list" class="space-y-4"></div>
+          </div>
+
+          <!-- Wife's 7 Bucket Checklist Sub-view -->
+          <div id="fview-checklist" class="hidden flex-1 overflow-y-auto p-4 md:p-5 space-y-3">
+            <div style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
+                 class="flex items-center justify-between p-3.5 rounded-2xl">
+              <div>
+                <h4 class="text-sm font-bold" id="check-status-title">와이프의 7대 필수 버킷리스트</h4>
+                <p class="text-xs mt-0.5" style="color: var(--text-sub);">종이 우측 상단에 적어둔 7가지 핵심 코스입니다.</p>
+              </div>
+              <button onclick="resetChecklist()" class="text-xs font-semibold underline" style="color: var(--text-sub);">초기화</button>
+            </div>
+            <div id="checklist-items-box" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             RIGHT PANEL 3: 3대 권역 한눈에
+             ======================================================= -->
+        <div id="rpanel-overview" class="hidden flex-1 overflow-y-auto p-4 md:p-5 space-y-4">
+          <div id="overview-zones-box" class="space-y-4"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div><!-- /#app-wrapper -->
+
+  <!-- =========================================================
+       MODAL: WIFE'S ORIGINAL HAND-DRAWN SKETCH
+       ========================================================= -->
+  <div id="sketch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm md:text-base font-bold text-slate-900">와이프가 그린 푸꾸옥 지도 원본</h3>
+        <button onclick="closeSketchModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+      </div>
+      <div class="p-4 bg-slate-950 flex items-center justify-center max-h-[70vh] overflow-auto">
+        <img src="KakaoTalk_20261126_212958423.jpg" alt="와이프 손그림 지도 원본" class="max-h-[62vh] w-auto rounded-lg object-contain" style="transform: rotate(-90deg);" id="sketch-img" />
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+        <button onclick="rotateSketch()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700">사진 90° 회전</button>
+        <button onclick="closeSketchModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-bold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCRIPT: CLEAN HIERARCHY & THEME ENGINE
+       ========================================================= -->
+  <script>
+    // 1. PLANNED TRAVEL SPOTS
+    const SPOTS = [
+      {
+        id: 'safari', name: '빈펄 사파리', shortName: '빈펄사파리', zone: 'north', zoneLabel: '북부',
+        illustX: 36, illustY: 16, svgX: 151, svgY: 90, lat: 10.3353, lng: 103.8902,
+        googleQuery: 'Vinpearl+Safari+Phu+Quoc',
+        wifeTime: '09:00 ~ 16:00',
+        wifeNotes: ['09:00~16:00 운영 (3일차 월요일 오픈런)', '기린/코끼리 먹이주기 일찍 (유료)', '사파리·주트램 포함 티켓 OK (왼쪽 탑승!)', '인터컨티넨탈 숙소에서 41km · 차로 1시간'],
+        proTip: '주트램은 진행 방향 왼쪽에 앉아야 동물들이 훨씬 가까이 다가옵니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '기린 레스토랑 (Giraffe Restaurant)', rating: 4.7, reviews: '2,410+', walkOrder: 1, dist: '사파리 내부 투어 종점', menu: '기린 먹이주기(유료) + 수제버거/쌀국수', tip: '와이프 메모 "먹이주기 일찍(유료)"를 달성하며 점심 먹기 가장 좋은 식당', gmap: 'Giraffe+Restaurant+Vinpearl+Safari+Phu+Quoc' },
+          { type: '음식점', name: '플라밍고 레스토랑 (Flamingo Restaurant)', rating: 4.4, reviews: '890+', walkOrder: 2, dist: '사파리 정문 광장 인근', menu: '베트남 쌀국수, 볶음밥 (에어컨 실내)', tip: '더위를 피해 시원한 에어컨 실내에서 홍학 호수를 보며 식사', gmap: 'Flamingo+Restaurant+Vinpearl+Safari+Phu+Quoc' },
+          { type: '카페', name: '사파리 하이랜드 커피 (Highlands Coffee)', rating: 4.5, reviews: '620+', walkOrder: 3, dist: '사파리 입구 게이트 옆', menu: '쓰어다(연유라떼), 복숭아 홍차, 반미', tip: '오픈런 직전이나 주트램 대기 전 시원한 아이스커피 테이크아웃', gmap: 'Highlands+Coffee+Vinpearl+Safari+Phu+Quoc' },
+          { type: '음식점', name: '라이노 레스토랑 (Rhino Restaurant)', rating: 4.3, reviews: '540+', walkOrder: 4, dist: '사파리 버스 탑승장 옆', menu: '치킨 콤보, 어린이 세트, 생과일주스', tip: '사파리 버스 줄 서기 전후로 아이들과 가장 빠르게 식사 가능', gmap: 'Rhino+Restaurant+Vinpearl+Safari+Phu+Quoc' },
+          { type: '음식점', name: '러브 버드 해산물 식당 (간다우 비치)', rating: 4.6, reviews: '1,120+', walkOrder: 6, dist: '사파리에서 차로 8분', menu: '숯불 해산물 구이, 갈릭 새우, 볶음면', tip: '사파리 퇴장 후 북부 해변가에서 여유롭게 먹는 로컬 씨푸드', gmap: 'Ganh+Dau+Beach+Seafood+Phu+Quoc' },
+          { type: '카페', name: '에코 비치 바 & 코코넛 스무디', rating: 4.4, reviews: '380+', walkOrder: 5, dist: '사파리 출구 광장', menu: '통코코넛 아이스크림, 망고 쉐이크', tip: '사파리 관람 마치고 그랜드월드 넘어가기 전 당 충전', gmap: 'Vinpearl+Safari+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'grandworld', name: '그랜드월드 & 분수쇼', shortName: '그랜드월드', zone: 'north', zoneLabel: '북부',
+        illustX: 56, illustY: 28, svgX: 235, svgY: 157, lat: 10.3255, lng: 103.8601,
+        googleQuery: 'Grand+World+Phu+Quoc',
+        wifeTime: '저녁 분수쇼',
+        wifeNotes: ['그랜드월드 운하 야경 & 무료 수상 분수쇼', '빈펄사파리 바로 옆(차로 5분)이라 3일차 연계 최적'],
+        proTip: '분수쇼는 21:30 시작입니다. 호수 정면 카페 테라스가 명당입니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '껌냐 (Com Nha · 베트남 가정식)', rating: 4.8, reviews: '1,850+', walkOrder: 1, dist: '분수쇼 호수 도보 2분', menu: '반쎄오, 모닝글로리, 돼지고기 조림', tip: '한국인 입맛에 딱 맞고 매장이 쾌적해 사파리 후 가족 저녁 식사로 최고 인기', gmap: 'Com+Nha+Grand+World+Phu+Quoc' },
+          { type: '음식점', name: '포 리 (Pho Ly · 소고기 쌀국수)', rating: 4.7, reviews: '1,320+', walkOrder: 3, dist: '메인 스트리트 도보 3분', menu: '진한 소고기 쌀국수 & 짜조(스프링롤)', tip: '깔끔하고 깊은 국물 맛으로 아이들과 부모님 모두 좋아하는 쌀국수', gmap: 'Pho+Grand+World+Phu+Quoc' },
+          { type: '카페', name: '더 커피 하우스 (호수 분수쇼 뷰)', rating: 4.6, reviews: '1,540+', walkOrder: 2, dist: '분수쇼 광장 정면 도보 1분', menu: '코코넛 커피 스무디, 패션후르츠 에이드', tip: '2층 창가나 야외 테라스에서 21:30 분수쇼를 바로 관람 가능', gmap: 'The+Coffee+House+Grand+World+Phu+Quoc' },
+          { type: '카페', name: '쭝응우옌 레전드 카페 (대나무 하우스 옆)', rating: 4.7, reviews: '1,190+', walkOrder: 5, dist: '대나무 건축물 맞은편', menu: '드립 연유커피 & 망고 스무디', tip: '그랜드월드 랜드마크인 대나무 건축물 배경으로 쉬어가기 좋은 카페', gmap: 'Trung+Nguyen+Legend+Grand+World+Phu+Quoc' },
+          { type: '음식점', name: '분꾸아 끼엔싸이 (그랜드월드점)', rating: 4.5, reviews: '2,100+', walkOrder: 4, dist: '수상택시 선착장 도보 3분', menu: '푸꾸옥 명물 오징어/새우 어묵 쌀국수', tip: '푸꾸옥에서만 맛볼 수 있는 직접 만들어 먹는 해산물 쌀국수', gmap: 'Bun+Quay+Kien+Xay+Grand+World+Phu+Quoc' },
+          { type: '음식점', name: '함닌 크랩 하우스', rating: 4.6, reviews: '980+', walkOrder: 7, dist: '그랜드월드 야시장 거리 도보 5분', menu: '통후추 게 요리, 버터 갈릭 랍스터', tip: '푸꾸옥 특산물인 꽃게와 통후추 소스가 일품인 해산물 식당', gmap: 'Grand+World+Night+Market+Phu+Quoc' },
+          { type: '카페', name: '카티낫 사이공 카페 (운하 야경 뷰)', rating: 4.8, reviews: '1,420+', walkOrder: 6, dist: '사랑의 다리 옆 도보 3분', menu: '밀크티, 아보카도 커피, 열대과일 티', tip: '알록달록한 운하 건물 야경이 가장 예쁘게 보이는 트렌디 카페', gmap: 'Katinat+Grand+World+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'nightmarket', name: '즈엉동 야시장', shortName: '즈엉동 야시장', zone: 'central', zoneLabel: '중부',
+        illustX: 38, illustY: 41, svgX: 160, svgY: 230, lat: 10.2175, lng: 103.9598,
+        googleQuery: 'Phu+Quoc+Night+Market',
+        wifeTime: '18:30 추천',
+        wifeNotes: ['와이프 핵심 메모: "18:30 추천"', '해산물, 땅콩, 철판 아이스크림 등 야시장 구경'],
+        proTip: '18:30에 맞춰 가면 너무 붐비기 전에 쾌적하게 구경하고 저녁 먹기 좋습니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '신짜오 해산물 레스토랑 (Xin Chao)', rating: 4.7, reviews: '3,450+', walkOrder: 3, dist: '야시장 입구 해변 쪽 도보 3분', menu: '갈릭 버터 크랩, 치즈 가리비구이, 볶음밥', tip: '바다 바로 앞 2층 테라스에서 노을 보며 해산물 먹는 1일차 저녁 원픽', gmap: 'Xin+Chao+Seafood+Restaurant+Phu+Quoc' },
+          { type: '음식점', name: '더 크랩 하우스 (The Crab House 본점)', rating: 4.8, reviews: '2,980+', walkOrder: 5, dist: '야시장에서 도보 4분', menu: '미국식 봉지 해산물 콤보 (크랩+새우+옥수수)', tip: '비닐장갑 끼고 푸짐하게 먹는 갈릭버터 크랩 전문점', gmap: 'The+Crab+House+Phu+Quoc' },
+          { type: '카페', name: '츄온츄온 비스트로 & 스카이바', rating: 4.7, reviews: '4,120+', walkOrder: 7, dist: '즈엉동 언덕 위 (택시 4분)', menu: '시그니처 코코넛 커피, 열대과일 주스', tip: '즈엉동 시내와 바다가 한눈에 내려다보이는 중부 최고 전망대 카페', gmap: 'Chuon+Chuon+Bistro+Sky+Bar+Phu+Quoc' },
+          { type: '음식점', name: '분짜 하노이 (Bun Cha Ha Noi)', rating: 4.6, reviews: '1,620+', walkOrder: 2, dist: '야시장 입구 도보 2분', menu: '숯불 돼지고기 분짜 & 바삭한 짜조', tip: '야시장 구경 전후로 현지 로컬 분위기에서 맛보는 가성비 분짜', gmap: 'Bun+Cha+Ha+Noi+Duong+Dong+Phu+Quoc' },
+          { type: '카페', name: '콩카페 즈엉동점 (Cong Caphe)', rating: 4.6, reviews: '1,780+', walkOrder: 4, dist: '야시장 인근 메인 도로 도보 3분', menu: '코코넛 스무디 커피, 연유 반미', tip: '야시장 열기를 식혀주는 시원한 에어컨과 코코넛 커피', gmap: 'Cong+Caphe+Duong+Dong+Phu+Quoc' },
+          { type: '카페', name: '야시장 철판 아이스크림 & 땅콩', rating: 4.5, reviews: '1,200+', walkOrder: 1, dist: '야시장 메인 골목 중앙(도보 0분)', menu: '생망고 철판 아이스크림 & 30가지 맛 땅콩', tip: '18:30 야시장 산책하며 후식으로 꼭 먹어야 하는 명물 디저트', gmap: 'Phu+Quoc+Night+Market' },
+          { type: '음식점', name: '라이라이 해산물 식당 (Ra Khoi)', rating: 4.5, reviews: '2,310+', walkOrder: 6, dist: '즈엉동 시내 중심 차로 3분', menu: '성게알 구이, 후추 게볶음, 해산물 라면', tip: '현지인과 여행객 모두 인정하는 즈엉동 터줏대감 해산물 맛집', gmap: 'Ra+Khoi+Restaurant+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'kingkong', name: '킹콩마트', shortName: '킹콩마트', zone: 'central', zoneLabel: '중부',
+        illustX: 39, illustY: 51, svgX: 164, svgY: 286, lat: 10.1972, lng: 103.9665,
+        googleQuery: 'King+Kong+Mart+Phu+Quoc',
+        wifeTime: '초반에 방문',
+        wifeNotes: ['와이프 핵심 메모: "후추, 간식, 초반에 방문"', '여행 내내 숙소에서 먹을 맥주, 망고젤리, 후추 장보기'],
+        proTip: '1일차 초반에 먼저 들러 간식을 사두고, 맛있었던 걸 4일차에 선물용으로 추가 구매하세요.',
+        nearbyPlaces: [
+          { type: '음식점', name: '메오키친 (Meo Kitchen)', rating: 4.8, reviews: '3,890+', walkOrder: 1, dist: '킹콩마트 길 건너 정면 도보 1분', menu: '해산물 쌀국수, 분짜, 반쎄오, 모닝글로리', tip: '한국어 메뉴판 완비 & 에어컨 빵빵! 킹콩마트 장보기 전후 식사 1순위', gmap: 'Meo+Kitchen+Phu+Quoc' },
+          { type: '음식점', name: '더 홈 피자 (The Home Pizza)', rating: 4.8, reviews: '2,650+', walkOrder: 3, dist: '킹콩마트 옆 도보 2분', menu: '베트남식 해산물 화덕피자, 크랩 파스타', tip: '베트남 음식이 살짝 물릴 때 가기 좋은 화덕피자·파스타 맛집', gmap: 'The+Home+Pizza+Phu+Quoc' },
+          { type: '음식점', name: '냐항 산호 (산호 레스토랑)', rating: 4.7, reviews: '1,950+', walkOrder: 7, dist: '킹콩마트에서 도보 3분', menu: '고급 베트남 요리, 해산물 전골, 갈릭 새우', tip: '넓고 쾌적한 실내에서 가족들과 조용하게 식사하기 좋은 레스토랑', gmap: 'San+Ho+Restaurant+Phu+Quoc' },
+          { type: '카페', name: '안바 카페 (Anba Cafe)', rating: 4.7, reviews: '1,420+', walkOrder: 6, dist: '킹콩마트에서 도보 3분', menu: '코코넛 커피, 솔티드 크림 라떼, 크루아상', tip: '초록초록한 정원 감성 카페로 쇼핑 후 다리 식히며 쉬기 최고', gmap: 'Anba+Cafe+Phu+Quoc' },
+          { type: '카페', name: '제이디 스페셜티 커피 & 젤라또', rating: 4.7, reviews: '860+', walkOrder: 5, dist: '킹콩마트 도보 2분', menu: '수제 열대과일 젤라또, 아포가토, 에그커피', tip: '쇼핑으로 지친 당을 끌어올려 주는 쫀득한 망고·코코넛 젤라또', gmap: 'King+Kong+Mart+Phu+Quoc' },
+          { type: '음식점', name: '소이14 태국 & 베트남 다이닝', rating: 4.6, reviews: '1,180+', walkOrder: 4, dist: '킹콩마트 맞은편 도보 2분', menu: '팟타이, 똠양꿍, 푸팟퐁커리, 반미', tip: '깔끔한 타이·베트남 퓨전 요리를 즐기고 싶을 때 추천', gmap: 'King+Kong+Mart+Phu+Quoc' },
+          { type: '카페', name: '킹콩 카페 & 스무디 바', rating: 4.5, reviews: '920+', walkOrder: 2, dist: '킹콩마트 바로 옆 매장(도보 0분)', menu: '생망고 스무디, 수박주스, 연유커피', tip: '짐이 많을 때 멀리 안 가고 마트 바로 옆에서 시원한 생과일주스', gmap: 'King+Kong+Mart+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'airport', name: '푸꾸옥 국제공항', shortName: 'Airport(공항)', zone: 'central', zoneLabel: '중부',
+        illustX: 60, illustY: 60, svgX: 252, svgY: 336, lat: 10.1698, lng: 103.9931,
+        googleQuery: 'Phu+Quoc+International+Airport',
+        wifeTime: '08:50 도착 / 20:45 출발',
+        wifeNotes: ['1일차(토): 05:00 비행기 → 08:50 푸꾸옥 도착', '4일차(화): 12:00 체크아웃 → 20:45 비행기 귀국'],
+        proTip: '공항에서 인터컨티넨탈 리조트까지는 차로 약 15분 거리로 아주 가깝습니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '빅토리 스테이크 & 쌀국수 (소나시)', rating: 4.7, reviews: '1,340+', walkOrder: 3, dist: '공항↔인터컨티넨탈 중간(차로 7분)', menu: '모닝글로리, 해산물 볶음밥, 소고기 쌀국수', tip: '공항과 숙소 딱 중간에 있어 첫날 아침이나 마지막 날 들르기 좋음', gmap: 'Sonasea+Night+Market+Phu+Quoc' },
+          { type: '음식점', name: '트렁 호아 해산물 거리 (소나시 야시장)', rating: 4.6, reviews: '1,890+', walkOrder: 4, dist: '공항에서 남쪽으로 차로 8분', menu: '랍스터 구이, 해산물 볶음면, 코코넛 새우', tip: '4일차 저녁 20:45 비행기 타기 직전 저녁 먹고 공항 가기 최적', gmap: 'Sonasea+Shopping+Center+Phu+Quoc' },
+          { type: '음식점', name: '포 빅토리 (아침 양지 쌀국수)', rating: 4.6, reviews: '910+', walkOrder: 2, dist: '공항 입구 교차로 차로 5분', menu: '따끈한 양지 쌀국수 & 반미', tip: '1일차 오전 8:50 도착 직후 숙소 가는 길에 아침 식사로 추천', gmap: 'Phu+Quoc+International+Airport' },
+          { type: '카페', name: '스타벅스 & 하이랜드 커피 (공항점)', rating: 4.5, reviews: '760+', walkOrder: 1, dist: '공항 터미널 내/출구(도보 1분)', menu: '아이스 아메리카노, 반미 샌드위치, 쓰어다', tip: '도착 직후 차량 대기하거나 귀국 비행기 탑승 전 요기하기 좋음', gmap: 'Phu+Quoc+International+Airport' },
+          { type: '카페', name: '루프탑 라운지 카페 (소나시)', rating: 4.5, reviews: '1,120+', walkOrder: 5, dist: '공항에서 차로 8분', menu: '생망고 빙수, 코코넛 라떼, 스무디', tip: '4일차 출국 전 시원하게 쉬면서 비행기 시간 맞추기 좋은 카페', gmap: 'Best+Western+Premier+Sonasea+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'hotel', name: '인터컨티넨탈 롱비치 리조트', shortName: '인터컨티넨탈', zone: 'south', zoneLabel: '남부',
+        illustX: 54, illustY: 70, svgX: 227, svgY: 392, lat: 10.1051, lng: 103.9806,
+        googleQuery: 'InterContinental+Phu+Quoc+Long+Beach+Resort',
+        wifeTime: '얼리체크인 / 12시 아웃',
+        wifeNotes: ['1일차 08:50 도착 → 숙소 얼리체크인 (혹 안될시 짐보관 가능)', '2일차 12:30~17:45 스노쿨링 픽업 (간단 간식 포함)', '3일차 북부 사파리까지 41km (1시간)', '4일차 12:00 체크아웃'],
+        proTip: '리조트 바로 앞이 롱비치 일몰 명소이고, 19층 루프탑 바(INK 360)와 해변 식당(Sea Shack)이 유명합니다.',
+        nearbyPlaces: [
+          { type: '카페', name: 'INK 360 (19층 문어 루프탑 선셋 바)', rating: 4.9, reviews: '3,320+', walkOrder: 3, dist: '인터컨티넨탈 스카이 타워 19층', menu: '선셋 시그니처 칵테일, 논알콜 목테일, 타파스', tip: '푸꾸옥 최고층 루프탑 바! 외부 투숙객도 찾아오는 롱비치 일몰 명당', gmap: 'INK+360+Phu+Quoc' },
+          { type: '음식점', name: '시쉑 (Sea Shack · 리조트 해변 식당)', rating: 4.8, reviews: '2,150+', walkOrder: 1, dist: '인터컨티넨탈 전용 해변 바로 앞', menu: '해변 해산물 BBQ 플래터, 수제버거, 쌀국수', tip: '리조트 해변 모래사장 위에서 노을 보며 해산물을 즐기는 감성 식당', gmap: 'Sea+Shack+InterContinental+Phu+Quoc' },
+          { type: '음식점', name: '소라 & 우미 (Sora & Umi) / 라바(LAVA)', rating: 4.8, reviews: '2,740+', walkOrder: 2, dist: '인터컨티넨탈 리조트 내 메인 다이닝', menu: '조식 뷔페 & 베트남/일식/스테이크 디너', tip: '외부로 나가지 않고 리조트 안에서 5성급 다이닝을 편하게 즐길 때 최고', gmap: 'Sora+Umi+InterContinental+Phu+Quoc' },
+          { type: '음식점', name: '세일링 클럽 푸꾸옥 (Sailing Club)', rating: 4.7, reviews: '2,890+', walkOrder: 6, dist: '인터컨티넨탈 옆 단지 (도보 7분/그랩 2분)', menu: '그릴 스테이크, 해산물 타코, 저녁 8시 불쇼', tip: '화려한 파이어쇼와 함께 수영장 옆에서 저녁을 즐기는 옆 단지 핫플', gmap: 'Sailing+Club+Phu+Quoc' },
+          { type: '카페', name: '메르카도 델리 & 베이커리 (Mercado)', rating: 4.6, reviews: '840+', walkOrder: 4, dist: '인터컨티넨탈 로비 층(도보 0분)', menu: '수제 젤라또, 애프터눈 티, 코코넛 커피', tip: '얼리체크인 대기하거나 체크아웃 후 시원하게 쉬기 좋은 로비 카페', gmap: 'InterContinental+Phu+Quoc+Long+Beach+Resort' },
+          { type: '음식점', name: '오미 레스토랑 (Omi · 정문 앞 로컬맛집)', rating: 4.6, reviews: '1,240+', walkOrder: 5, dist: '인터컨티넨탈 정문 도보 5분', menu: '가성비 베트남 해산물, 분짜, 볶음밥', tip: '5성급 리조트 바로 밖에서 합리적인 가격에 먹는 현지식 맛집', gmap: 'Phu+Quoc+Marina+Square' }
+        ]
+      },
+      {
+        id: 'longbeach', name: '롱비치 일몰', shortName: '롱비치·일몰', zone: 'south', zoneLabel: '남부',
+        illustX: 34, illustY: 80, svgX: 143, svgY: 448, lat: 10.1045, lng: 103.9788,
+        googleQuery: 'Long+Beach+Phu+Quoc+InterContinental',
+        wifeTime: '17:30 일몰',
+        wifeNotes: ['인터컨티넨탈 리조트 전용 해변에서 바로 즐기는 붉은 일몰', '와이프 7대 체크리스트 2번'],
+        proTip: '숙소가 인터컨티넨탈이라 멀리 나갈 필요 없이 리조트 비치나 수영장에서 바로 일몰을 볼 수 있습니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '시쉑 (Sea Shack · 해변 선셋 디너)', rating: 4.8, reviews: '2,150+', walkOrder: 1, dist: '인터컨티넨탈 롱비치 백사장(도보 0분)', menu: '그릴드 타이거 새우, 깔라마리, 코코넛 주스', tip: '일몰 시간(17:30~18:15)에 바다 바로 앞 테이블에 앉으면 인생샷 보장', gmap: 'Sea+Shack+InterContinental+Phu+Quoc' },
+          { type: '음식점', name: '라이스 바지 (Rice Barge · 리젠트 오션뷰)', rating: 4.8, reviews: '1,490+', walkOrder: 3, dist: '인터컨티넨탈 옆 해안 도보 5분', menu: '모던 베트남 해산물 요리 & 트로피컬 칵테일', tip: '롱비치 석양을 정면으로 바라보며 우아하게 저녁 식사', gmap: 'Regent+Phu+Quoc' },
+          { type: '카페', name: '오션 클럽 & 선셋 사나토 비치바', rating: 4.7, reviews: '3,610+', walkOrder: 2, dist: '롱비치 해변 산책로', menu: '생망고 스무디, 코코넛 커피, 선셋 칵테일', tip: '해변 빈백에 누워 붉게 물드는 롱비치 일몰 감상', gmap: 'Sunset+Sanato+Beach+Club+Phu+Quoc' },
+          { type: '카페', name: '푸 바 (Fu Bar · 스카이 인피니티풀)', rating: 4.7, reviews: '1,180+', walkOrder: 4, dist: '롱비치 마리나 단지 도보 5분', menu: '선셋 모히또, 트러플 감자튀김, 과일 플래터', tip: '롱비치 수평선 일몰을 높은 루프탑 수영장 뷰로 감상', gmap: 'Fu+Bar+Regent+Phu+Quoc' },
+          { type: '음식점', name: '노보텔 씨푸드 디너 뷔페', rating: 4.5, reviews: '1,920+', walkOrder: 5, dist: '롱비치 북쪽 차로 5분', menu: '해변 바비큐 & 씨푸드 디너', tip: '일몰 감상 후 다양한 해산물 구이를 한자리에서 맛보기 좋은 곳', gmap: 'Novotel+Phu+Quoc+Resort' }
+        ]
+      },
+      {
+        id: 'saobeach', name: '사오비치 해수욕', shortName: '사오비치', zone: 'south', zoneLabel: '남부',
+        illustX: 67, illustY: 81, svgX: 281, svgY: 454, lat: 10.0562, lng: 104.0365,
+        googleQuery: 'Sao+Beach+Phu+Quoc',
+        wifeTime: '낮 해수욕',
+        wifeNotes: ['밀가루 모래사장과 에메랄드빛 바다 해수욕', '와이프 7대 체크리스트 6번 (숙소에서 차로 15분)'],
+        proTip: '파도가 잔잔하고 수심이 얕아 해수욕하기 최고입니다. 야자수 그네 포토존이 유명합니다.',
+        nearbyPlaces: [
+          { type: '음식점', name: '켐비치 더 피셔맨 (사오비치 옆 차로 5분)', rating: 4.7, reviews: '1,650+', walkOrder: 5, dist: '사오비치 바로 남쪽 켐비치', menu: '그릴 해산물, 화덕피자, 베트남 쌀국수', tip: '사오비치 바로 옆 고급스러운 켐비치 해변 맛집으로 연계 방문 추천', gmap: 'Khem+Beach+Phu+Quoc' },
+          { type: '음식점', name: '파라다이스 비치 클럽 (Paradiso)', rating: 4.6, reviews: '2,840+', walkOrder: 1, dist: '사오비치 중앙 해변 바로 앞', menu: '파인애플 해산물 볶음밥, 스프링롤, 구운 오징어', tip: '식사·음료 주문 시 해변 썬베드와 야자수 그네 포토존 이용이 편리', gmap: 'Paradiso+Restaurant+Sao+Beach+Phu+Quoc' },
+          { type: '카페', name: '미이 비치 카페 (My Lan Cafe)', rating: 4.5, reviews: '1,960+', walkOrder: 2, dist: '사오비치 북쪽 야자수 해변', menu: '통코코넛 주스, 망고 스무디, 아이스 쓰어다', tip: '해수욕 후 샤워실 이용 및 그늘 아래 썬베드에서 스무디 한 잔', gmap: 'My+Lan+Sao+Beach+Phu+Quoc' },
+          { type: '카페', name: '아이스크림 비치 바 & 라운지', rating: 4.5, reviews: '740+', walkOrder: 4, dist: '사오비치 메인 출입구', menu: '코코넛 아이스크림, 수박 슬러시, 아이스라떼', tip: '해수욕 마치고 그랩 부르기 전 시원하게 땀 식히기 좋은 카페', gmap: 'Sao+Beach+Phu+Quoc' },
+          { type: '음식점', name: '롱비치 씨푸드 사오비치점', rating: 4.4, reviews: '1,120+', walkOrder: 3, dist: '사오비치 남쪽 해변', menu: '갈릭 버터 새우, 생선구이, 해산물 볶음면', tip: '물놀이 후 에메랄드빛 바다를 바로 앞에서 보며 먹는 해산물 식당', gmap: 'Sao+Beach+Phu+Quoc' }
+        ]
+      },
+      {
+        id: 'sunsettown', name: '선셋타운 & 키스브릿지', shortName: '선셋타운', zone: 'south', zoneLabel: '남부',
+        illustX: 46, illustY: 92, svgX: 193, svgY: 515, lat: 10.0320, lng: 104.0061,
+        googleQuery: 'Kiss+Bridge+Sunset+Town+Phu+Quoc',
+        wifeTime: '석양·야경 산책',
+        wifeNotes: ['지중해 포지타노 감성 해안 마을 & 키스브릿지', '와이프 7대 체크리스트 7번 (숙소에서 차로 20분)'],
+        proTip: '2일차 스노쿨링 투어가 끝나는 17:45 직후에 들러 석양과 야경, 저녁까지 해결하면 동선이 완벽합니다.',
+        nearbyPlaces: [
+          { type: '카페', name: '루남 비스트로 (키스브릿지 정면 뷰)', rating: 4.8, reviews: '3,120+', walkOrder: 1, dist: '선셋타운 시계탑 광장 바로 앞', menu: '베트남 프리미엄 커피, 애프터눈 티, 파스타', tip: '테라스에서 키스브릿지와 바다 석양이 한눈에 들어오는 1위 뷰 맛집', gmap: 'Cafe+Runam+Sunset+Town+Phu+Quoc' },
+          { type: '음식점', name: '선 바바리아 가스트로펍 (Sun Bavaria)', rating: 4.8, reviews: '1,870+', walkOrder: 5, dist: '선셋타운 비치 바로 앞', menu: '수제 맥주, 학센, 그릴 소시지 & 해산물', tip: '바다 위 불꽃놀이와 야간 쇼를 눈앞에서 보며 저녁을 즐기는 최신 핫플', gmap: 'Sun+Bavaria+GastroPub+Phu+Quoc' },
+          { type: '음식점', name: '소렌토 레스토랑 & 부이페스트 야시장', rating: 4.7, reviews: '2,480+', walkOrder: 3, dist: '선셋타운 해안 산책로', menu: '화덕피자, 해산물 플래터, 야시장 바비큐', tip: '스노쿨링 투어 후 유럽풍 골목과 해변 야시장을 걸으며 저녁 식사', gmap: 'VUI+Fest+Bazaar+Sunset+Town+Phu+Quoc' },
+          { type: '카페', name: '스타벅스 선셋타운점 (지중해 오션뷰)', rating: 4.7, reviews: '2,190+', walkOrder: 2, dist: '키스브릿지 입구 해안가(도보 1분)', menu: '돌체 콜드브루, 베트남 한정 머그/텀블러', tip: '바다 바로 앞에 위치한 유럽풍 스타벅스로 사진이 정말 예쁘게 나옴', gmap: 'Starbucks+Sunset+Town+Phu+Quoc' },
+          { type: '카페', name: '라 페스타 일 마레 젤라또 & 카페', rating: 4.7, reviews: '1,150+', walkOrder: 6, dist: '선셋타운 종탑 광장', menu: '이탈리안 수제 젤라또, 티라미수, 에스프레소', tip: '이탈리아 아말피 해안에 온 듯한 테라스에서 키스브릿지 배경 디저트', gmap: 'La+Festa+Phu+Quoc+Curio+Collection+by+Hilton' },
+          { type: '음식점', name: '드래곤 공 해산물 & 돌솥밥 가정식', rating: 4.6, reviews: '1,340+', walkOrder: 4, dist: '선셋타운 해안 광장 도보 2분', menu: '돌솥밥 베트남 가정식, 갈릭 크랩, 모닝글로리', tip: '에어컨 실내에서 가족들과 든든하게 베트남 한상을 즐길 수 있는 곳', gmap: 'Sunset+Town+Phu+Quoc' }
+        ]
+      }
+    ];
+
+    // 2. ON-ROUTE RESTAURANTS FOR MAP PINS
+    const DEFAULT_FOODS = [
+      { id: 'f-meo', zone: 'central', days: [1, 4], name: '메오키친 (Meo Kitchen)', shortPin: '메오키친', nearSpot: '킹콩마트 맞은편 도보 1분', menu: '해산물 쌀국수, 분짜, 반쎄오', tip: '1일차 킹콩마트 장보기 전후 점심 동선 1순위', illustX: 72, illustY: 50, lat: 10.1978, lng: 103.9672 },
+      { id: 'f-xinchao', zone: 'central', days: [1], name: '신짜오 해산물 식당 (Xin Chao)', shortPin: '신짜오', nearSpot: '즈엉동 야시장 도보 3분', menu: '갈릭 버터 크랩, 모닝글로리, 볶음밥', tip: '1일차 18:30 야시장 코스에서 바다 보며 저녁 식사', illustX: 70, illustY: 40, lat: 10.2192, lng: 103.9565 },
+      { id: 'f-ink360', zone: 'south', days: [1, 2, 4], name: 'INK 360 & 시쉑 (인터컨티넨탈 내)', shortPin: 'INK360·시쉑', nearSpot: '인터컨티넨탈 19층 & 해변', menu: '루프탑 선셋 칵테일 & 해변 해산물 BBQ', tip: '숙소 안에서 롱비치 일몰을 보며 즐기는 다이닝', illustX: 25, illustY: 69, lat: 10.1055, lng: 103.9795 },
+      { id: 'f-paradise', zone: 'south', days: [2], name: '파라다이스 비치 클럽 (사오비치)', shortPin: '비치클럽', nearSpot: '사오비치 해변 바로 앞', menu: '파인애플 볶음밥 & 코코넛 스무디', tip: '2일차 사오비치 해수욕할 때 썬베드 겸 식사', illustX: 76, illustY: 72, lat: 10.0575, lng: 104.0372 },
+      { id: 'f-runam', zone: 'south', days: [2], name: '루남 비스트로 (선셋타운)', shortPin: '루남카페', nearSpot: '키스브릿지 정면 뷰 테라스', menu: '베트남 요리와 키스브릿지 야경 카페', tip: '2일차 스노쿨링 후 선셋타운 야경 다이닝', illustX: 75, illustY: 92, lat: 10.0328, lng: 104.0070 },
+      { id: 'f-giraffe', zone: 'north', days: [3], name: '기린 레스토랑 (빈펄사파리 내부)', shortPin: '기린식당', nearSpot: '빈펄 사파리 투어 종점', menu: '기린 먹이주기(유료) + 버거/쌀국수', tip: '3일차 와이프 메모 "먹이주기 일찍(유료)" 겸 점심', illustX: 66, illustY: 15, lat: 10.3375, lng: 103.8920 },
+      { id: 'f-comnha', zone: 'north', days: [3], name: '껌냐 (Com Nha · 그랜드월드)', shortPin: '껌냐', nearSpot: '그랜드월드 분수쇼 호수 도보 2분', menu: '베트남 가정식, 반쎄오, 돼지고기 조림', tip: '3일차 그랜드월드 분수쇼 전 쾌적한 저녁 식사', illustX: 28, illustY: 28, lat: 10.3268, lng: 103.8615 }
+    ];
+
+    // 3. DAY-BY-DAY DETAILED PLAN
+    const DAY_PLANS = {
+      1: {
+        day: 1, date: '12/12 (토)', title: '1일차 · 푸꾸옥 도착 & 중부 장보기 · 야시장',
+        zoneSummary: '중부(공항·킹콩마트·야시장) ↔ 남부(인터컨티넨탈·롱비치) · 차로 15~20분 내외',
+        routeSpotOrder: ['airport', 'hotel', 'kingkong', 'longbeach', 'nightmarket'],
+        timeline: [
+          { step: 1, time: '05:00 → 08:50', spotId: 'airport', title: '비행기 출발 → 08:50 푸꾸옥 공항 도착', memo: '와이프 메모: "5:00 비행기 / 8:50 푸꾸옥 도착"', isWife: true },
+          { step: 2, time: '09:30', spotId: 'hotel', title: '인터컨티넨탈 롱비치 리조트 얼리체크인', memo: '와이프 메모: "숙소 얼리체크인 (혹 안될시 짐보관 가능)" · 공항에서 15분', isWife: true },
+          { step: 3, time: '오후 초반', spotId: 'kingkong', title: '킹콩마트 초반 방문 (후추 · 간식 장보기)', memo: '와이프 메모: "후추, 간식, 초반에 방문" — 숙소 간식·음료 먼저 장보기', isWife: true },
+          { step: 4, time: '17:30', spotId: 'longbeach', title: '리조트 앞 롱비치 일몰 감상', memo: '와이프 체크리스트 #2: 숙소 전용 해변 또는 19층 INK 360 선셋', isWife: true },
+          { step: 5, time: '18:30 추천', spotId: 'nightmarket', title: '즈엉동 야시장 저녁 & 구경', memo: '와이프 메모: "즈엉동 야시장 - 18:30 추천"', isWife: true }
+        ]
+      },
+      2: {
+        day: 2, date: '12/13 (일)', title: '2일차 · 스노쿨링 투어 & 남부 사오비치 · 선셋타운',
+        zoneSummary: '남부 권역 집중 데이 (인터컨티넨탈 · 사오비치 · 선셋타운 모두 차로 15~20분 내외)',
+        routeSpotOrder: ['saobeach', 'hotel', 'sunsettown'],
+        timeline: [
+          { step: 1, time: '오전 여유', spotId: 'saobeach', title: '사오비치 해수욕 (또는 리조트 오전 수영)', memo: '와이프 체크리스트 #6: 에메랄드빛 사오비치 해수욕 (숙소에서 15분)', isWife: true },
+          { step: 2, time: '12:30 ~ 17:45', spotId: 'hotel', title: '스노쿨링 픽업 & 바다 호핑투어', memo: '와이프 메모: "12:30 ~ 17:45 스노쿨링 픽업 (간단 간식 포함)"', isWife: true },
+          { step: 3, time: '18:00 이후', spotId: 'sunsettown', title: '선셋타운 & 키스브릿지 야경 산책', memo: '와이프 체크리스트 #7: 투어 종료 후 남부 유럽풍 마을 & 키스브릿지', isWife: true }
+        ]
+      },
+      3: {
+        day: 3, date: '12/14 (월)', title: '3일차 · 북부 빈펄사파리 오픈런 (41km) & 그랜드월드',
+        zoneSummary: '남부 숙소 → 북부 원정 데이 (편도 41km · 차로 1시간 거리)',
+        routeSpotOrder: ['hotel', 'safari', 'grandworld'],
+        timeline: [
+          { step: 1, time: '08:00 출발', spotId: 'hotel', title: '인터컨티넨탈 출발 → 북부 사파리 이동 (41km · 1시간)', memo: '와이프 지도 왼쪽 점선 메모: "41km / 1 hour" — 9시 오픈런을 위해 8시 출발', isWife: true },
+          { step: 2, time: '09:00 ~ 16:00', spotId: 'safari', title: '오픈런! 빈펄 사파리 관람', memo: '와이프 메모: "9:00~16:00 / 먹이주기 일찍(유료) / 사파리, 주트램 포함 티켓 ok (왼쪽 탑승)"', isWife: true },
+          { step: 3, time: '오후 ~ 저녁', spotId: 'grandworld', title: '그랜드월드 운하 야경 & 분수쇼 관람', memo: '와이프 체크리스트 #4: 사파리 바로 옆(차로 5분) 그랜드월드 분수쇼', isWife: true }
+        ]
+      },
+      4: {
+        day: 4, date: '12/15 (화)', title: '4일차 · 인터컨티넨탈 12:00 체크아웃 & 귀국',
+        zoneSummary: '남부(12:00 체크아웃) → 중부(킹콩마트 기념품 & 20:45 공항 출발)',
+        routeSpotOrder: ['hotel', 'kingkong', 'airport'],
+        timeline: [
+          { step: 1, time: '12:00', spotId: 'hotel', title: '인터컨티넨탈 오전 휴식 & 12:00 체크아웃', memo: '와이프 메모: "12:00 체크아웃" (오전 리조트 수영장/해변 여유)', isWife: true },
+          { step: 2, time: '오후 여유', spotId: 'kingkong', title: '킹콩마트 귀국 선물 쇼핑 & 마사지/저녁', memo: '1일차에 먹어보고 맛있었던 간식과 선물용 후추 추가 구매', isWife: false },
+          { step: 3, time: '20:45 출발', spotId: 'airport', title: '20:45 푸꾸옥 공항 비행기 출발', memo: '와이프 메모: "20:45 비행기" — 푸꾸옥 가족 여행 마무리', isWife: true }
+        ]
+      }
+    };
+
+    const INITIAL_CHECKLIST = [
+      { id: 'chk-1', spotId: 'safari', zone: '북부 · 3일차', title: '빈펄사파리', desc: '09:00~16:00 · 먹이주기 일찍(유료) · 주트램 왼쪽 탑승', checked: false },
+      { id: 'chk-2', spotId: 'longbeach', zone: '남부 · 1일차', title: '롱비치 일몰', desc: '인터컨티넨탈 리조트 앞 해변을 붉게 물들이는 선셋', checked: false },
+      { id: 'chk-3', spotId: 'nightmarket', zone: '중부 · 1일차', title: '야시장 (즈엉동 야시장)', desc: '18:30 방문 추천 · 해산물 & 야시장 먹거리 투어', checked: false },
+      { id: 'chk-4', spotId: 'grandworld', zone: '북부 · 3일차', title: '그랜드월드 분수쇼', desc: '베네치아 운하 야경과 화려한 수상 분수쇼 관람', checked: false },
+      { id: 'chk-5', spotId: 'kingkong', zone: '중부 · 1·4일차', title: '킹콩마트', desc: '후추 · 간식 쇼핑 · 여행 초반에 방문해서 장보기', checked: false },
+      { id: 'chk-6', spotId: 'saobeach', zone: '남부 · 2일차', title: '사오비치 해수욕', desc: '새하얀 모래사장과 에메랄드빛 바다에서 해수욕', checked: false },
+      { id: 'chk-7', spotId: 'sunsettown', zone: '남부 · 2일차', title: '선셋타운, 키스브릿지', desc: '유럽풍 해안 마을 산책 & 키스브릿지 포토 스팟', checked: false }
+    ];
+
+    // STATE
+    let currentTheme = 2; // Default to Theme 2 (Tropical Pastel Resort Green)
+    let activeMainTab = 'plan';
+    let activeDay = 1;
+    let showFoodOnMap = true;
+    let mapType = 'illust';
+    let selectedEntity = { type: 'spot', id: 'airport' };
+    let openNearbyDrawers = { kingkong: true }; // Only open 1 by default so initial screen is super clean!
+    let nearbyVisibleLimit = {};
+    let nearbySortMode = 'rating';
+
+    let leafletMap = null;
+    let googleTileLayer = null;
+    let leafletLayers = [];
+    let sketchRotation = -90;
+
+    let checklistState = JSON.parse(localStorage.getItem('pq_wife_chk_v6')) || INITIAL_CHECKLIST;
+    let foodState = JSON.parse(localStorage.getItem('pq_wife_food_v6')) || DEFAULT_FOODS;
+
+    // =========================================================
+    // 1. THEME SWITCHER (시안 1 / 시안 2 / 시안 3)
+    // =========================================================
+    function setDesignTheme(num) {
+      currentTheme = num;
+      document.body.setAttribute('data-theme', String(num));
+
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById(`theme-btn-${n}`);
+        if (n === num) {
+          btn.className = 'px-2.5 py-1 rounded-md font-bold transition bg-white text-slate-900 shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white';
+        }
+      });
+
+      renderAll();
+    }
+
+    function getZoneColor(zone) {
+      if (zone === 'north') return { main: 'var(--z-north-main)', soft: 'var(--z-north-soft)', hex: '#059669', emoji: '🦒' };
+      if (zone === 'central') return { main: 'var(--z-central-main)', soft: 'var(--z-central-soft)', hex: '#d97706', emoji: '🛒' };
+      return { main: 'var(--z-south-main)', soft: 'var(--z-south-soft)', hex: '#e11d48', emoji: '🌅' };
+    }
+
+    function getSpotEmoji(id) {
+      const map = { safari: '🦒', grandworld: '⛲', nightmarket: '🏮', kingkong: '🦍', airport: '✈️', hotel: '🏨', longbeach: '🌅', saobeach: '🏖️', sunsettown: '🌉' };
+      return map[id] || '📍';
+    }
+
+    // =========================================================
+    // 2. GOOGLE MAPS MULTI-STOP URL
+    // =========================================================
+    function buildGoogleMapsCourseUrl(dayKey) {
+      const orderIds = dayKey === 'all'
+        ? ['safari', 'grandworld', 'nightmarket', 'kingkong', 'airport', 'hotel', 'saobeach', 'sunsettown']
+        : DAY_PLANS[dayKey].routeSpotOrder;
+
+      const coords = orderIds.map(id => {
+        const s = SPOTS.find(sp => sp.id === id);
+        return `${s.lat},${s.lng}`;
+      });
+      const origin = coords[0];
+      const destination = coords[coords.length - 1];
+      const waypoints = coords.slice(1, -1).join('|');
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      return url;
+    }
+
+    // =========================================================
+    // 3. TAB & DAY NAVIGATION
+    // =========================================================
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+
+      ['plan', 'food', 'overview'].forEach(t => {
+        const btn = document.getElementById(`mtab-${t}`);
+        const panel = document.getElementById(`rpanel-${t}`);
+        if (t === tab) {
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-main)';
+          btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
+          btn.classList.add('font-bold');
+          panel.classList.remove('hidden');
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-sub)';
+          btn.style.boxShadow = 'none';
+          btn.classList.remove('font-bold');
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'overview') {
+        selectDaySubTab('all', false);
+      } else if (tab === 'plan' && activeDay === 'all') {
+        selectDaySubTab(1, false);
+      } else {
+        renderAll();
+      }
+    }
+
+    function selectDaySubTab(day, switchToPlanTab = true) {
+      activeDay = day;
+      if (switchToPlanTab && day !== 'all' && activeMainTab !== 'plan') {
+        switchMainTab('plan');
+      }
+
+      if (day !== 'all') {
+        const plan = DAY_PLANS[day];
+        const mainSpotId = day === 3 ? 'safari' : plan.routeSpotOrder[0];
+        selectedEntity = { type: 'spot', id: mainSpotId };
+      }
+
+      renderAll();
+    }
+
+    function styleDaySubTabs() {
+      [1, 2, 3, 4, 'all'].forEach(d => {
+        const btn = document.getElementById(`dtab-${d}`);
+        if (!btn) return;
+        const isActive = String(d) === String(activeDay);
+        if (isActive) {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.color = '#ffffff';
+          btn.style.border = '1px solid var(--accent)';
+        } else {
+          btn.style.backgroundColor = 'var(--bg-subtle)';
+          btn.style.color = 'var(--text-sub)';
+          btn.style.border = '1px solid var(--border-line)';
+        }
+      });
+    }
+
+    function toggleMapFoodPins(checked) {
+      showFoodOnMap = checked;
+      renderMapAll();
+    }
+
+    function toggleNearbyDrawer(spotId, event) {
+      if (event) event.stopPropagation();
+      openNearbyDrawers[spotId] = !openNearbyDrawers[spotId];
+      selectedEntity = { type: 'spot', id: spotId };
+      renderAll();
+    }
+
+    // =========================================================
+    // 4. CLEAN MAP RENDERING (Single Accent Highlight + Neutral Unselected Pins)
+    // =========================================================
+    function getVisibleSpotsAndFoods() {
+      if (activeDay === 'all') {
+        return {
+          spots: SPOTS,
+          foods: showFoodOnMap ? foodState.filter(f => f.illustX) : [],
+          routeOrder: []
+        };
+      }
+      const plan = DAY_PLANS[activeDay];
+      const spots = SPOTS.filter(s => plan.routeSpotOrder.includes(s.id));
+      const foods = showFoodOnMap
+        ? foodState.filter(f => f.days && f.days.includes(Number(activeDay)) && f.illustX)
+        : [];
+      return { spots, foods, routeOrder: plan.routeSpotOrder };
+    }
+
+    function getAccentColor() {
+      if (currentTheme === 2) return '#0d9488';
+      if (currentTheme === 3) return '#4f46e5';
+      return '#2563eb';
+    }
+
+    function renderMapAll() {
+      const { spots, foods, routeOrder } = getVisibleSpotsAndFoods();
+      const accent = getAccentColor();
+
+      const statusText = document.getElementById('map-top-status-text');
+      const gCourseBtn = document.getElementById('btn-google-directions-course');
+      const gCourseLabel = document.getElementById('btn-google-course-label');
+      const badge41km = document.getElementById('badge-41km');
+
+      gCourseBtn.href = buildGoogleMapsCourseUrl(activeDay);
+
+      if (activeDay === 'all') {
+        statusText.innerHTML = `🗺️ 전체 여행 포인트 (${spots.length}곳)`;
+        gCourseLabel.textContent = '구글맵 전체 코스 ↗';
+        badge41km.style.opacity = '1';
+      } else {
+        const plan = DAY_PLANS[activeDay];
+        statusText.innerHTML = `<span style="color: var(--accent);">🚩 ${plan.date} · ${activeDay}일차 코스</span> <span class="font-semibold text-slate-500 ml-1">(${spots.length}곳 + 맛집 ${foods.length}곳)</span>`;
+        gCourseLabel.textContent = `구글맵에 ${activeDay}일차 코스 열기 ↗`;
+        badge41km.style.opacity = activeDay === 3 ? '1' : '0.35';
+      }
+
+      // SVG Route Line
+      const routeLayer = document.getElementById('svg-active-route');
+      routeLayer.innerHTML = '';
+      if (routeOrder.length >= 2) {
+        const pts = routeOrder.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
+        const pointsStr = pts.map(p => `${p.svgX},${p.svgY}`).join(' ');
+        routeLayer.innerHTML = `
+          <polyline points="${pointsStr}" fill="none" stroke="${accent}" stroke-width="4"
+                    stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5" />
+        `;
+      }
+
+      // HTML Illustrated Pins (Color-coded Zone Icon + Crisp White Pill; Selected Pin pops with Dark Slate + Gold Ring!)
+      const pinsLayer = document.getElementById('illust-pins-layer');
+      pinsLayer.innerHTML = '';
+
+      spots.forEach(spot => {
+        const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === spot.id;
+        const stepIdx = routeOrder.indexOf(spot.id);
+        const zCol = getZoneColor(spot.zone);
+        const emoji = getSpotEmoji(spot.id);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `spot-pin pointer-events-auto absolute flex items-center gap-1 px-2 py-0.5 rounded-full shadow-md ${isSelected ? 'is-active' : ''}`;
+        btn.style.left = `${spot.illustX}%`;
+        btn.style.top = `${spot.illustY}%`;
+        btn.style.transform = 'translate(-50%, -50%)';
+        btn.style.zIndex = isSelected ? '45' : '25';
+
+        if (isSelected) {
+          btn.style.backgroundColor = '#0f172a';
+          btn.style.color = '#ffffff';
+          btn.style.border = '2px solid #fbbf24';
+          btn.style.boxShadow = '0 0 0 4px rgba(251, 191, 36, 0.35), 0 6px 16px rgba(0,0,0,0.3)';
+        } else {
+          btn.style.backgroundColor = '#ffffff';
+          btn.style.color = '#0f172a';
+          btn.style.border = `2px solid ${zCol.hex}`;
+        }
+
+        btn.onclick = () => selectEntityOnMap('spot', spot.id);
+
+        const numHtml = stepIdx >= 0
+          ? `<span style="background-color: ${isSelected ? '#fbbf24' : zCol.hex}; color: ${isSelected ? '#0f172a' : '#ffffff'};"
+                   class="w-4 h-4 rounded-full font-black text-[10px] flex items-center justify-center -ml-0.5 shadow-sm">${stepIdx + 1}</span>`
+          : '';
+
+        btn.innerHTML = `
+          ${numHtml}
+          <span class="text-xs leading-none">${emoji}</span>
+          <span class="text-[11px] font-extrabold">${spot.shortName}</span>
+        `;
+        pinsLayer.appendChild(btn);
+      });
+
+      // Food Pins on Map
+      foods.forEach(food => {
+        const isSelected = selectedEntity.type === 'food' && selectedEntity.id === food.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `spot-pin pointer-events-auto absolute flex items-center gap-1 px-2 py-0.5 rounded-full shadow-sm ${isSelected ? 'is-active' : ''}`;
+        btn.style.left = `${food.illustX}%`;
+        btn.style.top = `${food.illustY}%`;
+        btn.style.transform = 'translate(-50%, -50%)';
+        btn.style.zIndex = isSelected ? '42' : '18';
+
+        if (isSelected) {
+          btn.style.backgroundColor = '#d97706';
+          btn.style.color = '#ffffff';
+          btn.style.border = '2px solid #0f172a';
+        } else {
+          btn.style.backgroundColor = '#fffbeb';
+          btn.style.color = '#92400e';
+          btn.style.border = '1.5px dashed #d97706';
+        }
+
+        btn.onclick = () => selectEntityOnMap('food', food.id);
+        btn.innerHTML = `<span class="text-[10px] font-extrabold">🍴 ${food.shortPin || food.name}</span>`;
+        pinsLayer.appendChild(btn);
+      });
+
+      renderMapBottomStrip();
+
+      if ((mapType === 'groad' || mapType === 'gsat') && leafletMap) {
+        renderLeafletMapLayers();
+      }
+    }
+
+    function selectEntityOnMap(type, id) {
+      selectedEntity = { type, id };
+      renderAll();
+    }
+
+    function renderMapBottomStrip() {
+      const strip = document.getElementById('map-bottom-info');
+      if (selectedEntity.type === 'spot') {
+        const spot = SPOTS.find(s => s.id === selectedEntity.id) || SPOTS[0];
+        strip.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span style="color: var(--accent);" class="text-xs font-extrabold">${spot.zoneLabel}</span>
+              <span class="text-sm font-extrabold truncate">${spot.name}</span>
+              <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[11px] font-semibold shrink-0">${spot.wifeTime}</span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--text-sub);">${spot.wifeNotes[0]}</p>
+          </div>
+          <button onclick="toggleNearbyDrawer('${spot.id}', event)"
+                  style="background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">
+            맛집추천 (${spot.nearbyPlaces.length})
+          </button>
+        `;
+      } else {
+        const food = foodState.find(f => f.id === selectedEntity.id) || foodState[0];
+        strip.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span style="color: var(--accent);" class="text-xs font-bold">주변 맛집</span>
+              <span class="text-sm font-extrabold truncate">${food.name}</span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--text-sub);">${food.menu} (${food.nearSpot || ''})</p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(food.name + ' Phu Quoc')}" target="_blank"
+             style="background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);"
+             class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
+            구글맵 ↗
+          </a>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 5. GOOGLE MAPS TILES
+    // =========================================================
+    function setMapType(type) {
+      mapType = type;
+      const illustView = document.getElementById('illust-map-view');
+      const realView = document.getElementById('real-map-view');
+
+      ['illust', 'groad', 'gsat'].forEach(t => {
+        const btn = document.getElementById(`btn-map-${t}`);
+        if (t === type) {
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-main)';
+          btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.08)';
+          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition whitespace-nowrap';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-sub)';
+          btn.style.boxShadow = 'none';
+          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap';
+        }
+      });
+
+      if (type === 'illust') {
+        illustView.classList.remove('hidden');
+        realView.classList.add('hidden');
+      } else {
+        illustView.classList.add('hidden');
+        realView.classList.remove('hidden');
+        if (!leafletMap) {
+          leafletMap = L.map('leaflet-map').setView([10.195, 103.96], 10);
+        }
+        if (googleTileLayer) leafletMap.removeLayer(googleTileLayer);
+        const lyrs = type === 'gsat' ? 'y' : 'm';
+        googleTileLayer = L.tileLayer(`https://mt1.google.com/vt/lyrs=${lyrs}&hl=ko&x={x}&y={y}&z={z}`, {
+          attribution: '&copy; Google Maps', maxZoom: 20
+        }).addTo(leafletMap);
+
+        setTimeout(() => {
+          leafletMap.invalidateSize();
+          renderLeafletMapLayers();
+        }, 80);
+      }
+    }
+
+    function renderLeafletMapLayers() {
+      if (!leafletMap) return;
+      leafletLayers.forEach(l => leafletMap.removeLayer(l));
+      leafletLayers = [];
+
+      const { spots, foods, routeOrder } = getVisibleSpotsAndFoods();
+      const accent = getAccentColor();
+      const bounds = [];
+
+      if (routeOrder.length >= 2) {
+        const latlngs = routeOrder.map(id => {
+          const s = SPOTS.find(sp => sp.id === id);
+          return [s.lat, s.lng];
+        });
+        const casing = L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.9 }).addTo(leafletMap);
+        const line = L.polyline(latlngs, { color: accent, weight: 4, opacity: 1 }).addTo(leafletMap);
+        leafletLayers.push(casing, line);
+      }
+
+      spots.forEach(spot => {
+        const stepIdx = routeOrder.indexOf(spot.id);
+        const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === spot.id;
+        const bg = isSelected ? accent : '#0f172a';
+        const label = stepIdx >= 0 ? stepIdx + 1 : '•';
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-leaflet-pin" style="width:30px;height:30px;background:${bg};color:white;font-size:13px;">${label}</div>`,
+          iconSize: [30, 30], iconAnchor: [15, 15]
+        });
+        const m = L.marker([spot.lat, spot.lng], { icon }).addTo(leafletMap);
+        m.bindPopup(`<b>${spot.name}</b><br><small>${spot.wifeNotes[0]}</small>`);
+        m.on('click', () => selectEntityOnMap('spot', spot.id));
+        leafletLayers.push(m);
+        bounds.push([spot.lat, spot.lng]);
+      });
+
+      foods.forEach(food => {
+        if (!food.lat) return;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="background:#ffffff;color:#334155;border:1.5px solid #64748b;padding:2px 6px;border-radius:9999px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.15);">🍴 ${food.shortPin || '맛집'}</div>`,
+          iconSize: [76, 22], iconAnchor: [38, 11]
+        });
+        const m = L.marker([food.lat, food.lng], { icon }).addTo(leafletMap);
+        m.bindPopup(`<b>${food.name}</b><br><small>${food.menu}</small>`);
+        m.on('click', () => selectEntityOnMap('food', food.id));
+        leafletLayers.push(m);
+        bounds.push([food.lat, food.lng]);
+      });
+
+      if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [38, 38] });
+    }
+
+    // =========================================================
+    // 6. CLEAN NEARBY FOOD DRAWER (With Rating/Distance Sort & Load More)
+    // =========================================================
+    function setNearbySortMode(mode, event) {
+      if (event) event.stopPropagation();
+      nearbySortMode = mode;
+      renderAll();
+    }
+
+    function showMoreNearbyPlaces(spotId, totalCount, event) {
+      if (event) event.stopPropagation();
+      const currentLimit = nearbyVisibleLimit[spotId] || 2;
+      nearbyVisibleLimit[spotId] = currentLimit >= totalCount ? 2 : Math.min(totalCount, currentLimit + 3);
+      renderAll();
+    }
+
+    function buildNearbyFoodDrawerHtml(spot) {
+      const isOpen = !!openNearbyDrawers[spot.id];
+      if (!isOpen || !spot.nearbyPlaces) return '';
+
+      const sortedPlaces = [...spot.nearbyPlaces].sort((a, b) => {
+        if (nearbySortMode === 'distance') return (a.walkOrder || 99) - (b.walkOrder || 99);
+        if ((b.rating || 4.5) !== (a.rating || 4.5)) return (b.rating || 4.5) - (a.rating || 4.5);
+        return (a.walkOrder || 99) - (b.walkOrder || 99);
+      });
+
+      const totalCount = sortedPlaces.length;
+      const limit = nearbyVisibleLimit[spot.id] || 2;
+      const visiblePlaces = sortedPlaces.slice(0, limit);
+      const remainingCount = totalCount - visiblePlaces.length;
+
+      const itemsHtml = visiblePlaces.map((place, idx) => {
+        return `
+          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
+               class="p-3 rounded-xl flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span style="color: var(--accent);" class="text-xs font-extrabold">${idx + 1}</span>
+                <span class="text-xs md:text-sm font-bold">${place.name}</span>
+                <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">${place.type}</span>
+                <span class="text-[11px] font-bold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
+              </div>
+              <p class="text-xs font-semibold mt-1" style="color: var(--text-main);">${place.menu} <span class="font-normal" style="color: var(--text-sub);">· ${place.dist}</span></p>
+              <p class="text-[11px] mt-0.5" style="color: var(--text-sub);">${place.tip}</p>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=${place.gmap}" target="_blank" onclick="event.stopPropagation()"
+               style="border: 1px solid var(--border-line); color: var(--text-sub);"
+               class="px-2 py-1 rounded-lg hover:bg-slate-100 text-[11px] font-semibold shrink-0 transition">
+              지도 ↗
+            </a>
+          </div>
+        `;
+      }).join('');
+
+      const loadMoreBtnHtml = remainingCount > 0
+        ? `<button onclick="showMoreNearbyPlaces('${spot.id}', ${totalCount}, event)"
+                   style="background-color: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-main);"
+                   class="flex-1 py-2 px-3 rounded-xl text-xs font-bold hover:opacity-80 transition">
+             + 주변 맛집·카페 더보기 (${remainingCount}곳 더 있음)
+           </button>`
+        : totalCount > 2
+        ? `<button onclick="showMoreNearbyPlaces('${spot.id}', ${totalCount}, event)"
+                   style="background-color: var(--bg-surface); border: 1px solid var(--border-line); color: var(--text-sub);"
+                   class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition">
+             리스트 접기 (상위 2곳만)
+           </button>`
+        : '';
+
+      return `
+        <div onclick="event.stopPropagation()" style="background-color: var(--bg-subtle); border-top: 1px solid var(--border-line);"
+             class="mt-3 pt-3 -mx-4 -mb-3.5 p-4 rounded-b-2xl space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold" style="color: var(--text-sub);">
+              ${spot.name} 주변 추천 (${visiblePlaces.length}/${totalCount})
+            </span>
+            <div class="flex items-center gap-1">
+              <button onclick="setNearbySortMode('rating', event)"
+                      style="${nearbySortMode === 'rating' ? 'background-color: var(--text-main); color: #fff;' : 'background-color: var(--bg-surface); color: var(--text-sub); border: 1px solid var(--border-line);'}"
+                      class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition">
+                평점순
+              </button>
+              <button onclick="setNearbySortMode('distance', event)"
+                      style="${nearbySortMode === 'distance' ? 'background-color: var(--text-main); color: #fff;' : 'background-color: var(--bg-surface); color: var(--text-sub); border: 1px solid var(--border-line);'}"
+                      class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition">
+                거리순
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2">${itemsHtml}</div>
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            ${loadMoreBtnHtml}
+            <a href="https://www.google.com/maps/search/restaurants+and+cafes+near+${spot.googleQuery}/@${spot.lat},${spot.lng},15z"
+               target="_blank" onclick="event.stopPropagation()"
+               style="color: var(--accent-text);"
+               class="py-1.5 px-2.5 text-xs font-bold hover:underline shrink-0">
+              구글맵 주변 검색 ↗
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 7. RENDER RIGHT PANEL 1: DAY-BY-DAY PLAN (Clean Hierarchy!)
+    // =========================================================
+    function renderDayPlanPanel() {
+      const headerEl = document.getElementById('day-plan-header');
+      const bodyEl = document.getElementById('day-plan-body');
+
+      const dayKey = activeDay === 'all' ? 1 : Number(activeDay);
+      const plan = DAY_PLANS[dayKey];
+      const prevDay = dayKey > 1 ? dayKey - 1 : 4;
+      const nextDay = dayKey < 4 ? dayKey + 1 : 1;
+
+      headerEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span style="background-color: var(--accent); color: #fff;" class="px-2.5 py-0.5 rounded-md text-xs font-bold">
+              DAY ${plan.day}
+            </span>
+            <h2 class="heading-font text-base md:text-lg font-extrabold">${plan.title}</h2>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="selectDaySubTab(${prevDay})" style="border: 1px solid var(--border-line); color: var(--text-sub);"
+                    class="px-2 py-1 rounded-lg text-xs font-semibold hover:bg-slate-100 transition">
+              ◀ ${prevDay}일차
+            </button>
+            <button onclick="selectDaySubTab(${nextDay})" style="background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-main);"
+                    class="px-2.5 py-1 rounded-lg text-xs font-bold hover:opacity-80 transition">
+              ${nextDay}일차 ▶
+            </button>
+          </div>
+        </div>
+        <p class="text-xs mt-1.5" style="color: var(--text-sub);">
+          동선 요약: ${plan.zoneSummary}
+        </p>
+      `;
+
+      bodyEl.innerHTML = '';
+
+      plan.timeline.forEach(item => {
+        const spot = SPOTS.find(s => s.id === item.spotId);
+        const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === spot.id;
+        const isDrawerOpen = !!openNearbyDrawers[spot.id];
+        const nearbyCount = spot.nearbyPlaces ? spot.nearbyPlaces.length : 0;
+        const zCol = getZoneColor(spot.zone);
+        const emoji = getSpotEmoji(spot.id);
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl transition cursor-pointer relative overflow-hidden';
+        card.style.backgroundColor = 'var(--bg-surface)';
+        // Left color accent bar matching the Zone (North=Green, Central=Amber, South=Rose) while keeping the rest of the card super clean!
+        card.style.borderLeft = `5px solid ${zCol.hex}`;
+        if (isSelected) {
+          card.style.borderTop = `2px solid var(--accent)`;
+          card.style.borderRight = `2px solid var(--accent)`;
+          card.style.borderBottom = `2px solid var(--accent)`;
+          card.style.boxShadow = '0 6px 20px rgba(0,0,0,0.08)';
+        } else {
+          card.style.borderTop = '1px solid var(--border-line)';
+          card.style.borderRight = '1px solid var(--border-line)';
+          card.style.borderBottom = '1px solid var(--border-line)';
+        }
+
+        card.onclick = () => selectEntityOnMap('spot', spot.id);
+
+        const wifeBadge = item.isWife
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200">★ 와이프 메모</span>`
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              <!-- Clean Zone-colored Step Number Badge ONLY (Removed the icon box underneath!) -->
+              <span style="background-color: ${isSelected ? 'var(--accent)' : zCol.hex}; color: #ffffff;"
+                    class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-sm shrink-0 mt-0.5">
+                ${item.step}
+              </span>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold">
+                    ${spot.zoneLabel}
+                  </span>
+                  <span style="color: var(--accent);" class="text-xs font-extrabold">${item.time}</span>
+                  ${wifeBadge}
+                </div>
+                <h4 class="text-sm md:text-base font-extrabold mt-1" style="color: var(--text-main);">${item.title}</h4>
+                <p class="text-xs mt-1 leading-relaxed font-medium" style="color: var(--text-sub);">${item.memo}</p>
+              </div>
+            </div>
+
+            <!-- Right [🍽️ 맛집추천] Button -->
+            <button onclick="toggleNearbyDrawer('${spot.id}', event)"
+                    style="${isDrawerOpen
+                      ? 'background-color: #0f172a; color: #fbbf24; border: 1.5px solid #0f172a;'
+                      : 'background-color: #fffbeb; color: #92400e; border: 1.5px solid #fcd34d;'}"
+                    class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition flex flex-col items-center justify-center gap-0.5 shadow-sm">
+              <span>🍽️ 맛집추천</span>
+              <span class="text-[10px] opacity-90">${nearbyCount}곳 ${isDrawerOpen ? '▲' : '▼'}</span>
+            </button>
+          </div>
+
+          ${buildNearbyFoodDrawerHtml(spot)}
+        `;
+        bodyEl.appendChild(card);
+      });
+
+      // Clean Bottom Prev / Next Day Navigation
+      const bottomNav = document.createElement('div');
+      bottomNav.className = 'pt-2 pb-4 flex items-center justify-between gap-2.5';
+      bottomNav.innerHTML = `
+        <button onclick="selectDaySubTab(${prevDay})"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-line); color: var(--text-sub);"
+                class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition hover:opacity-80">
+          ◀ ${prevDay}일차 일정
+        </button>
+        <button onclick="selectDaySubTab(${nextDay})"
+                style="background-color: var(--accent); color: #ffffff;"
+                class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition hover:opacity-90">
+          다음 ${nextDay}일차 일정 보기 ▶
+        </button>
+      `;
+      bodyEl.appendChild(bottomNav);
+    }
+
+    // =========================================================
+    // 8. RENDER RIGHT PANEL 2 & 3: FOOD DIRECTORY, CHECKLIST, OVERVIEW
+    // =========================================================
+    function switchFoodSubView(view) {
+      const rView = document.getElementById('fview-restaurants');
+      const cView = document.getElementById('fview-checklist');
+      const rBtn = document.getElementById('fsub-restaurants');
+      const cBtn = document.getElementById('fsub-checklist');
+
+      if (view === 'restaurants') {
+        rView.classList.remove('hidden');
+        cView.classList.add('hidden');
+        rBtn.style.backgroundColor = 'var(--accent)';
+        rBtn.style.color = '#ffffff';
+        cBtn.style.backgroundColor = 'var(--bg-subtle)';
+        cBtn.style.color = 'var(--text-sub)';
+      } else {
+        rView.classList.add('hidden');
+        cView.classList.remove('hidden');
+        cBtn.style.backgroundColor = 'var(--accent)';
+        cBtn.style.color = '#ffffff';
+        rBtn.style.backgroundColor = 'var(--bg-subtle)';
+        rBtn.style.color = 'var(--text-sub)';
+      }
+    }
+
+    function renderFoodDirectory() {
+      const container = document.getElementById('food-directory-list');
+      container.innerHTML = '';
+
+      const groups = [
+        { key: 'north', title: '북부 권역 맛집 (3일차 사파리 · 그랜드월드 동선)', dayNum: 3 },
+        { key: 'central', title: '중부 권역 맛집 (1·4일차 킹콩마트 · 즈엉동 야시장 동선)', dayNum: 1 },
+        { key: 'south', title: '남부 권역 맛집 (1·2·4일차 인터컨티넨탈 · 사오비치 · 선셋타운)', dayNum: 2 }
+      ];
+
+      groups.forEach(g => {
+        const items = foodState.filter(f => f.zone === g.key);
+        const cardsHtml = items.map(f => `
+          <div onclick="if('${f.illustX}'){ selectEntityOnMap('food', '${f.id}'); }"
+               style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
+               class="p-3 rounded-xl flex items-start justify-between gap-2 cursor-pointer hover:border-slate-400 transition">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h5 class="text-sm font-bold">${f.name}</h5>
+                ${f.nearSpot ? `<span class="text-xs" style="color: var(--text-sub);">· ${f.nearSpot}</span>` : ''}
+              </div>
+              <p class="text-xs font-semibold mt-1" style="color: var(--accent-text);">대표 메뉴: ${f.menu}</p>
+              ${f.tip ? `<p class="text-xs mt-0.5" style="color: var(--text-sub);">${f.tip}</p>` : ''}
+            </div>
+            <button onclick="event.stopPropagation(); deleteFood('${f.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+          </div>
+        `).join('');
+
+        const box = document.createElement('div');
+        box.className = 'space-y-2';
+        box.innerHTML = `
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-extrabold" style="color: var(--text-main);">${g.title}</span>
+            <button onclick="selectDaySubTab(${g.dayNum})" style="color: var(--accent-text);" class="text-xs font-bold hover:underline">${g.dayNum}일차 동선 →</button>
+          </div>
+          <div class="space-y-2">${cardsHtml}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function addCustomFood(e) {
+      e.preventDefault();
+      const zone = document.getElementById('food-zone').value;
+      const name = document.getElementById('food-name').value.trim();
+      const memo = document.getElementById('food-memo').value.trim();
+      if (!name) return;
+
+      const defaultCoords = {
+        north: { illustX: 46, illustY: 22, lat: 10.330, lng: 103.875, days: [3] },
+        central: { illustX: 52, illustY: 46, lat: 10.205, lng: 103.963, days: [1, 4] },
+        south: { illustX: 50, illustY: 75, lat: 10.085, lng: 103.995, days: [1, 2, 4] }
+      }[zone];
+
+      foodState.unshift({
+        id: 'custom-' + Date.now(),
+        zone,
+        name,
+        shortPin: name.slice(0, 6),
+        nearSpot: '직접 추가',
+        menu: memo || '추천 메뉴',
+        tip: '우리 가족 추가 맛집',
+        ...defaultCoords
+      });
+      localStorage.setItem('pq_wife_food_v6', JSON.stringify(foodState));
+      document.getElementById('food-name').value = '';
+      document.getElementById('food-memo').value = '';
+      renderAll();
+    }
+
+    function deleteFood(id) {
+      foodState = foodState.filter(f => f.id !== id);
+      localStorage.setItem('pq_wife_food_v6', JSON.stringify(foodState));
+      renderAll();
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById('checklist-items-box');
+      box.innerHTML = '';
+      const done = checklistState.filter(c => c.checked).length;
+      document.getElementById('check-status-title').textContent = `와이프의 7대 필수 버킷리스트 (${done} / 7 완료)`;
+
+      checklistState.forEach((item, idx) => {
+        const spot = SPOTS.find(s => s.id === item.spotId);
+        const isDrawerOpen = !!openNearbyDrawers[spot.id];
+        const row = document.createElement('div');
+        row.style.backgroundColor = 'var(--bg-surface)';
+        row.style.border = item.checked ? '1px solid var(--accent-border)' : '1px solid var(--border-line)';
+        row.className = `p-3.5 rounded-2xl transition ${item.checked ? 'opacity-60' : ''}`;
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-start gap-3 cursor-pointer flex-1 select-none">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')"
+                     style="accent-color: var(--accent);" class="mt-1 w-4 h-4 rounded cursor-pointer" />
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span style="color: var(--accent);" class="text-xs font-extrabold">0${idx + 1}</span>
+                  <span class="text-sm font-bold ${item.checked ? 'line-through' : ''}">${item.title}</span>
+                  <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[10px] font-semibold">${item.zone}</span>
+                </div>
+                <p class="text-xs mt-0.5" style="color: var(--text-sub);">${item.desc}</p>
+              </div>
+            </label>
+            <button onclick="toggleNearbyDrawer('${item.spotId}', event)"
+                    style="${isDrawerOpen ? 'background-color: var(--accent); color: #fff;' : 'background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);'}"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0">
+              맛집추천
+            </button>
+          </div>
+          ${buildNearbyFoodDrawerHtml(spot)}
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function toggleCheck(id) {
+      checklistState = checklistState.map(c => c.id === id ? { ...c, checked: !c.checked } : c);
+      localStorage.setItem('pq_wife_chk_v6', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checklistState = INITIAL_CHECKLIST.map(c => ({ ...c, checked: false }));
+      localStorage.setItem('pq_wife_chk_v6', JSON.stringify(checklistState));
+      renderChecklist();
+    }
+
+    function renderOverviewZones() {
+      const container = document.getElementById('overview-zones-box');
+      container.innerHTML = '';
+
+      const zones = [
+        { key: 'north', title: '북부 권역 · 숙소에서 41km (차로 1시간 · 3일차 집중)' },
+        { key: 'central', title: '중부 권역 · 숙소에서 15~20분 (1일차 & 4일차)' },
+        { key: 'south', title: '남부 권역 · 우리 숙소 베이스캠프 & 남부 해변 (1·2·4일차)' }
+      ];
+
+      zones.forEach(z => {
+        const zSpots = SPOTS.filter(s => s.zone === z.key);
+        const cards = zSpots.map(s => {
+          const isDrawerOpen = !!openNearbyDrawers[s.id];
+          const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === s.id;
+          return `
+            <div onclick="selectEntityOnMap('spot', '${s.id}')"
+                 style="background-color: var(--bg-surface); border: ${isSelected ? '2px solid var(--accent)' : '1px solid var(--border-line)'};"
+                 class="p-3.5 rounded-2xl cursor-pointer transition">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold">${s.name}</span>
+                    <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[11px] font-semibold">${s.wifeTime}</span>
+                  </div>
+                  <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-sub);">• ${s.wifeNotes.join('<br>• ')}</p>
+                </div>
+                <button onclick="toggleNearbyDrawer('${s.id}', event)"
+                        style="${isDrawerOpen ? 'background-color: var(--accent); color: #fff;' : 'background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);'}"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0">
+                  맛집추천 (${s.nearbyPlaces.length})
+                </button>
+              </div>
+              ${buildNearbyFoodDrawerHtml(s)}
+            </div>
+          `;
+        }).join('');
+
+        const box = document.createElement('div');
+        box.className = 'space-y-2';
+        box.innerHTML = `
+          <h4 class="text-xs font-extrabold uppercase tracking-wider px-1" style="color: var(--accent);">${z.title}</h4>
+          <div class="space-y-2.5">${cards}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function renderAll() {
+      styleDaySubTabs();
+      renderDayPlanPanel();
+      renderFoodDirectory();
+      renderChecklist();
+      renderOverviewZones();
+      renderMapAll();
+    }
+
+    // =========================================================
+    // 9. PHONE SIMULATOR & SKETCH MODAL
+    // =========================================================
+    function togglePhoneSim() {
+      document.body.classList.toggle('phone-sim-mode');
+      const label = document.getElementById('phone-toggle-label');
+      if (document.body.classList.contains('phone-sim-mode')) {
+        label.textContent = '💻 PC 화면으로 복귀';
+      } else {
+        label.textContent = '📱 모바일 화면 전환';
+      }
+      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 200);
+    }
+
+    function openSketchModal() { document.getElementById('sketch-modal').classList.remove('hidden'); }
+    function closeSketchModal() { document.getElementById('sketch-modal').classList.add('hidden'); }
+    function rotateSketch() {
+      sketchRotation = (sketchRotation + 90) % 360;
+      document.getElementById('sketch-img').style.transform = `rotate(${sketchRotation}deg)`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchMainTab('plan');
+      setMapType('illust');
+      switchFoodSubView('restaurants');
+      selectDaySubTab(1, false);
+      lucide.createIcons();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
