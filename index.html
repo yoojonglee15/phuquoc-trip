@@ -2,158 +2,114 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#134e4a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="푸꾸옥 여행" />
+  <meta name="apple-mobile-web-app-title" content="푸꾸옥여행" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>푸꾸옥 가족 여행 플래너 (12.12 - 12.15)</title>
+  <title>푸꾸옥 가족 여행 앱 🌴 (12.12 - 12.15)</title>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet CSS & JS -->
+  <!-- Leaflet CSS & JS (Google Maps Tiles) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    /* =========================================================
-       3 BALANCED DESIGN MOCKUP THEMES (시안 1 · 시안 2 · 시안 3)
-       - Keeps the beloved 3-Zone Color Map (North / Central / South)
-       - Pairs it with crisp, well-structured, high-contrast cards!
-       ========================================================= */
-    :root, body[data-theme="1"] {
-      /* 시안 1: 트래블 컬러 인포그래픽 (Vibrant Map + Clean Slate Cards) */
-      --bg-app: #f1f5f9;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-header: #0f172a;
-      --text-header: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --text-muted: #94a3b8;
-      --border-line: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --accent-border: #93c5fd;
-      --accent-text: #1d4ed8;
-      /* 3-Zone Colors (North=Emerald, Central=Amber, South=Rose) */
-      --z-north-fill: #a7f3d0;
-      --z-north-band: rgba(16, 185, 129, 0.12);
-      --z-north-main: #059669;
-      --z-north-soft: #ecfdf5;
-      --z-central-fill: #fde68a;
-      --z-central-band: rgba(245, 158, 11, 0.12);
-      --z-central-main: #d97706;
-      --z-central-soft: #fffbeb;
-      --z-south-fill: #fecdd3;
-      --z-south-band: rgba(244, 63, 94, 0.12);
-      --z-south-main: #e11d48;
-      --z-south-soft: #fff1f2;
-      --map-sea: #e0f2fe;
-      --map-stroke: #334155;
-      --font-heading: 'Pretendard', sans-serif;
-    }
-
-    body[data-theme="2"] {
-      /* 시안 2: 트로피컬 파스텔 리조트 (Soft Pastel Map + Warm Sand Cards) */
-      --bg-app: #f5f3ef;
-      --bg-surface: #ffffff;
-      --bg-subtle: #faf8f5;
-      --bg-header: #134e4a;
-      --text-header: #ffffff;
-      --text-main: #1c1917;
-      --text-sub: #57534e;
-      --text-muted: #a8a29e;
-      --border-line: #e7e2da;
-      --border-strong: #d6cfc4;
-      --accent: #0d9488;
-      --accent-soft: #f0fdfa;
-      --accent-border: #5eead4;
-      --accent-text: #0f766e;
-      /* Soft Resort Zone Colors */
-      --z-north-fill: #bbf7d0;
-      --z-north-band: rgba(34, 197, 94, 0.1);
-      --z-north-main: #15803d;
-      --z-north-soft: #f0fdf4;
-      --z-central-fill: #fef08a;
-      --z-central-band: rgba(234, 179, 8, 0.11);
-      --z-central-main: #b45309;
-      --z-central-soft: #fefce8;
-      --z-south-fill: #fbcfe8;
-      --z-south-band: rgba(236, 72, 153, 0.1);
-      --z-south-main: #be185d;
-      --z-south-soft: #fdf2f8;
-      --map-sea: #ccfbf1;
-      --map-stroke: #115e59;
-      --font-heading: 'Pretendard', sans-serif;
-    }
-
-    body[data-theme="3"] {
-      /* 시안 3: 다크 네이비 & 비비드 존 (High-Contrast Navy Frame + Vivid Zone Map) */
-      --bg-app: #e2e8f0;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-header: #1e1b4b;
-      --text-header: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #334155;
-      --text-muted: #64748b;
-      --border-line: #cbd5e1;
-      --border-strong: #94a3b8;
-      --accent: #4f46e5;
-      --accent-soft: #eef2ff;
-      --accent-border: #a5b4fc;
-      --accent-text: #4338ca;
-      /* Vivid Zone Colors */
-      --z-north-fill: #6ee7b7;
-      --z-north-band: rgba(16, 185, 129, 0.16);
-      --z-north-main: #047857;
-      --z-north-soft: #d1fae5;
-      --z-central-fill: #fcd34d;
-      --z-central-band: rgba(245, 158, 11, 0.16);
-      --z-central-main: #b45309;
-      --z-central-soft: #fef3c7;
-      --z-south-fill: #fda4af;
-      --z-south-band: rgba(244, 63, 94, 0.16);
-      --z-south-main: #be123c;
-      --z-south-soft: #ffe4e6;
-      --map-sea: #dbeafe;
-      --map-stroke: #1e293b;
-      --font-heading: 'Pretendard', sans-serif;
-    }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      -webkit-tap-highlight-color: transparent;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #f4f6f8;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
     }
-    .heading-font { font-family: var(--font-heading); }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Clean Map Pin Styling (No noisy animations or heavy rainbows) */
+    /* Travel App Gradient Hero */
+    .travel-hero-bg {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #0284c7 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .travel-hero-bg::before {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 180px;
+      height: 180px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    /* Boarding Pass Cutout Effect */
+    .boarding-pass {
+      position: relative;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .boarding-divider {
+      position: relative;
+      border-top: 1.5px dashed #cbd5e1;
+      margin: 10px 0;
+    }
+    .boarding-divider::before,
+    .boarding-divider::after {
+      content: '';
+      position: absolute;
+      top: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #0d9488;
+    }
+    .boarding-divider::before { left: -22px; }
+    .boarding-divider::after { right: -22px; }
+
+    /* Vertical Connected Timeline Line (Triple App Style!) */
+    .timeline-track {
+      position: relative;
+    }
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 24px;
+      bottom: 24px;
+      width: 2.5px;
+      background: #e2e8f0;
+      z-index: 0;
+    }
+
+    /* Map Pins */
+    @keyframes dashDraw { to { stroke-dashoffset: -28; } }
+    .animated-route { animation: dashDraw 1.2s linear infinite; }
+
     .spot-pin {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
       white-space: nowrap;
     }
     .spot-pin:hover {
-      transform: translate(-50%, -50%) scale(1.06);
+      transform: translate(-50%, -50%) scale(1.08);
       z-index: 40 !important;
     }
     .spot-pin.is-active {
-      transform: translate(-50%, -50%) scale(1.1);
+      transform: translate(-50%, -50%) scale(1.13);
       z-index: 45 !important;
     }
     .custom-leaflet-pin {
@@ -162,141 +118,93 @@
       justify-content: center;
       border-radius: 9999px;
       font-weight: 800;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-      border: 2px solid white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      border: 2.5px solid white;
       position: relative;
     }
 
-    /* =========================================================
-       DESKTOP (lg: 1024px+): Clean 100vh Side-by-Side Split
-       ========================================================= */
+    /* App Responsive Container: Looks like a crisp Mobile Travel App on phones, and a 2-column Travel Dashboard on PC */
     @media (min-width: 1024px) {
       body:not(.phone-sim-mode) {
-        height: 100vh;
-        overflow: hidden;
+        background-color: #e2e8f0;
       }
-      body:not(.phone-sim-mode) #app-wrapper {
-        width: 100vw;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
+      body:not(.phone-sim-mode) #app-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background-color: #f4f6f8;
+        box-shadow: 0 0 50px rgba(15, 23, 42, 0.08);
       }
-      body:not(.phone-sim-mode) .split-workspace {
-        flex: 1;
-        display: flex;
-        flex-direction: row;
-        overflow: hidden;
+      body:not(.phone-sim-mode) .desktop-split {
+        display: grid;
+        grid-template-columns: 450px 1fr;
+        gap: 20px;
+        padding: 16px 24px 96px;
+        align-items: start;
       }
-      body:not(.phone-sim-mode) .map-pane {
-        width: 46%;
-        height: 100%;
-        border-right: 1px solid var(--border-line);
-      }
-      body:not(.phone-sim-mode) .content-pane {
-        width: 54%;
-        height: 100%;
-        overflow-y: auto;
-      }
-      body:not(.phone-sim-mode) #illust-map-view,
-      body:not(.phone-sim-mode) #real-map-view {
-        height: calc(100% - 92px);
+      body:not(.phone-sim-mode) .sticky-map-col {
+        position: sticky;
+        top: 76px;
       }
     }
 
-    /* =========================================================
-       MOBILE (<1024px) & PHONE SIMULATOR MODE
-       ========================================================= */
     @media (max-width: 1023px) {
-      #illust-map-view, #real-map-view {
-        height: 410px !important;
+      .desktop-split {
+        display: block;
+        padding-bottom: 92px;
       }
     }
 
+    /* Mobile Phone Simulator on PC */
     body.phone-sim-mode {
-      min-height: 100vh;
+      background-color: #0f172a;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background-color: #1e293b;
+      justify-content: flex-start;
       padding: 12px 0 24px;
-      overflow: hidden;
+      min-height: 100vh;
     }
-    body.phone-sim-mode #app-wrapper {
+    body.phone-sim-mode #app-shell {
       width: 412px;
-      height: 86vh;
+      height: 87vh;
       max-height: 860px;
-      background-color: var(--bg-app);
-      border: 10px solid #0f172a;
-      border-radius: 40px;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.55), 0 0 0 1px #475569;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
+      background-color: #f4f6f8;
+      border: 11px solid #1e293b;
+      border-radius: 44px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.7), 0 0 0 2px #475569;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body.phone-sim-mode .desktop-split {
       display: block !important;
+      padding: 0 0 90px 0 !important;
     }
-    body.phone-sim-mode .split-workspace {
-      display: block !important;
-      height: auto !important;
+    body.phone-sim-mode .sticky-map-col {
+      position: static !important;
     }
-    body.phone-sim-mode .map-pane {
+    body.phone-sim-mode #bottom-app-nav {
+      position: sticky !important;
+      bottom: 0 !important;
       width: 100% !important;
-      height: auto !important;
-      border-right: none !important;
-      border-bottom: 1px solid var(--border-line);
-    }
-    body.phone-sim-mode #illust-map-view,
-    body.phone-sim-mode #real-map-view {
-      height: 410px !important;
-    }
-    body.phone-sim-mode .content-pane {
-      width: 100% !important;
-      height: auto !important;
-      overflow: visible !important;
-    }
-    body.phone-sim-mode #day-plan-body,
-    body.phone-sim-mode #fview-restaurants,
-    body.phone-sim-mode #fview-checklist,
-    body.phone-sim-mode #rpanel-overview {
-      overflow: visible !important;
-      height: auto !important;
-    }
-    body.phone-sim-mode .hide-on-phone {
-      display: none !important;
     }
   </style>
 </head>
-<body data-theme="2">
+<body>
 
-  <!-- =========================================================
-       TOP DESIGN MOCKUP SWITCHER BAR (시안 1 / 시안 2 / 시안 3 실시간 비교 바)
-       ========================================================= -->
-  <div class="bg-slate-900 text-white px-3 md:px-5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shrink-0 z-50">
-    <div class="flex items-center gap-2 flex-wrap">
-      <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[11px]">🎨 디자인 시안 선택</span>
-      <span class="text-slate-300 hidden sm:inline">불필요한 색감·이펙트를 빼고 핵심만 강조한 3가지 시안입니다:</span>
-
-      <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
-        <button onclick="setDesignTheme(1)" id="theme-btn-1"
-                class="px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">
-          시안 1 · 컬러 지도 + 깔끔 카드 (밸런스형)
-        </button>
-        <button onclick="setDesignTheme(2)" id="theme-btn-2"
-                class="px-2.5 py-1 rounded-md font-bold transition bg-white text-slate-900 shadow-sm">
-          시안 2 · 파스텔 컬러 지도 + 리조트 그린 (적용됨)
-        </button>
-        <button onclick="setDesignTheme(3)" id="theme-btn-3"
-                class="px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white">
-          시안 3 · 선명한 3색 지도 + 포인트 컬러 바
-        </button>
-      </div>
+  <!-- PC Simulator Toggle Bar (Hidden on actual mobile devices) -->
+  <div class="hidden lg:flex bg-slate-900 text-white px-5 py-1.5 text-xs items-center justify-between border-b border-slate-800">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-full bg-teal-500 text-slate-950 font-black text-[10px]">TRAVEL APP UI</span>
+      <span class="text-slate-300">트리플(Triple) & 마이리얼트립 스타일 모바일 여행 어플 디자인</span>
     </div>
-
-    <div class="flex items-center gap-2 ml-auto">
-      <button onclick="togglePhoneSim()" id="btn-phone-toggle" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-bold flex items-center gap-1 transition">
+    <div class="flex items-center gap-2">
+      <button onclick="togglePhoneSim()" id="btn-sim-toggle" class="px-3 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold flex items-center gap-1 transition">
         <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-        <span id="phone-toggle-label">📱 모바일 화면 전환</span>
+        <span id="sim-toggle-text">📱 스마트폰 앱 프레임으로 보기</span>
       </button>
-      <button onclick="openSketchModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold flex items-center gap-1 transition">
+      <button onclick="openSketchModal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold flex items-center gap-1 transition">
         <i data-lucide="image" class="w-3.5 h-3.5"></i>
         <span>와이프 손그림 원본</span>
       </button>
@@ -304,306 +212,348 @@
   </div>
 
   <!-- =========================================================
-       MAIN APP WRAPPER
+       MAIN TRAVEL APP SHELL
        ========================================================= -->
-  <div id="app-wrapper">
+  <div id="app-shell">
 
-    <!-- 1. CLEAN MINIMAL HEADER + MAIN 3 TABS -->
-    <header style="background-color: var(--bg-header); color: var(--text-header); border-bottom: 1px solid var(--border-line);"
-            class="px-4 md:px-6 py-3 shrink-0 sticky top-0 z-40 transition-colors">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Title & Subtitle -->
-        <div class="flex items-center gap-3">
-          <div style="background-color: var(--accent);" class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-base shadow-sm shrink-0">
-            PQ
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="heading-font text-base md:text-lg font-extrabold tracking-tight leading-none">
-                푸꾸옥 가족 여행
-              </h1>
-              <span style="background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);"
-                    class="px-2 py-0.5 rounded-full text-[11px] font-bold">
-                12.12(토) ~ 12.15(화)
-              </span>
-            </div>
-            <p class="text-xs opacity-70 font-medium mt-1">
-              인터컨티넨탈 롱비치 리조트 · 남부 숙소 ↔ 북부 사파리 41km(1시간)
-            </p>
-          </div>
+    <!-- 1. TRAVEL APP HERO HEADER + D-DAY + BOARDING PASS CARD -->
+    <header class="travel-hero-bg text-white px-4 pt-4 pb-5 shadow-md">
+      <!-- Top App Bar -->
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-extrabold tracking-wide flex items-center gap-1">
+            <span>🇻🇳 베트남 푸꾸옥</span>
+            <span class="opacity-60">|</span>
+            <span id="d-day-badge" class="text-amber-300 font-black">3박 4일</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-md text-teal-100 text-[11px] font-bold">
+            ☀️ 건기 · 28°C 쾌적
+          </span>
         </div>
 
-        <!-- MAIN 3 NAVIGATION TABS (Minimal Segmented Pill) -->
-        <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-line);"
-             class="grid grid-cols-3 lg:flex items-center gap-1 p-1 rounded-xl w-full lg:w-auto">
-          <button onclick="switchMainTab('plan')" id="mtab-plan"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
-            일정별 계획
-          </button>
-          <button onclick="switchMainTab('food')" id="mtab-food"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">
-            맛집 · 체크(7)
-          </button>
-          <button onclick="switchMainTab('overview')" id="mtab-overview"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">
-            3대 권역 요약
-          </button>
+        <button onclick="openSketchModal()" class="px-2.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-extrabold flex items-center gap-1 transition">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>와이프 손그림 지도</span>
+        </button>
+      </div>
+
+      <!-- Trip Title & Basecamp Hotel -->
+      <div class="max-w-6xl mx-auto flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-teal-100 text-xs font-semibold">2026. 12. 12 (토) - 12. 15 (화) · 우리 가족 여행</p>
+          <h1 class="text-xl md:text-2xl font-black tracking-tight mt-0.5 flex items-center gap-2">
+            <span>푸꾸옥 패밀리 트립</span>
+            <span class="text-lg">🌴</span>
+          </h1>
+        </div>
+
+        <!-- Compact Flight & Resort Boarding Pass Widget -->
+        <div class="boarding-pass text-slate-900 px-3.5 py-2.5 w-full lg:w-auto lg:min-w-[390px]">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-black text-xs shrink-0">
+                ✈️
+              </div>
+              <div>
+                <div class="text-[10px] font-bold text-slate-400">출국 12/12(토)</div>
+                <div class="text-xs font-black text-slate-900">05:00 출발 → 08:50 도착</div>
+              </div>
+            </div>
+            <div class="h-6 w-[1px] bg-slate-200"></div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-400">귀국 12/15(화)</div>
+              <div class="text-xs font-black text-slate-900">12:00 아웃 → 20:45 출발</div>
+            </div>
+          </div>
+          <div class="boarding-divider"></div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold text-teal-800 flex items-center gap-1">
+              🏨 인터컨티넨탈 푸꾸옥 롱비치 리조트
+            </span>
+            <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
+              사파리까지 41km (1시간)
+            </span>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- 2. SUB-BAR: DAY 1 ~ DAY 4 SUB-TABS + MAP CONTROLS -->
-    <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
-         class="px-3.5 md:px-6 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2">
-      <!-- 5 Day Buttons -->
-      <div class="grid grid-cols-5 gap-1.5 w-full lg:w-auto">
-        <button onclick="selectDaySubTab(1)" id="dtab-1" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
-          <span class="font-bold">1일차</span>
-          <span class="text-[10px] opacity-75">12/12(토)</span>
-        </button>
-        <button onclick="selectDaySubTab(2)" id="dtab-2" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
-          <span class="font-bold">2일차</span>
-          <span class="text-[10px] opacity-75">12/13(일)</span>
-        </button>
-        <button onclick="selectDaySubTab(3)" id="dtab-3" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
-          <span class="font-bold">3일차</span>
-          <span class="text-[10px] opacity-75">12/14(월)</span>
-        </button>
-        <button onclick="selectDaySubTab(4)" id="dtab-4" class="day-subtab px-2 md:px-3.5 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5">
-          <span class="font-bold">4일차</span>
-          <span class="text-[10px] opacity-75">12/15(화)</span>
-        </button>
-        <button onclick="selectDaySubTab('all')" id="dtab-all" class="day-subtab px-2 md:px-3 py-1.5 rounded-lg text-xs transition flex flex-col md:flex-row items-center justify-center gap-0.5">
-          <span class="font-bold">전체</span>
-          <span class="text-[10px] opacity-75">9곳</span>
-        </button>
-      </div>
+    <!-- 2. STICKY DAY SELECTOR PILLS (Triple App Horizontal Day Bar) -->
+    <div id="sticky-day-bar" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 py-2.5 shadow-sm">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Day 1 ~ Day 4 + All Pills -->
+        <div class="grid grid-cols-5 gap-1.5 w-full lg:w-auto">
+          <button onclick="selectDaySubTab(1)" id="dtab-1" class="day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition">
+            <div class="text-xs font-black">DAY 1</div>
+            <div class="text-[10px] opacity-80 font-semibold">12.12(토)</div>
+          </button>
+          <button onclick="selectDaySubTab(2)" id="dtab-2" class="day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition">
+            <div class="text-xs font-black">DAY 2</div>
+            <div class="text-[10px] opacity-80 font-semibold">12.13(일)</div>
+          </button>
+          <button onclick="selectDaySubTab(3)" id="dtab-3" class="day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition">
+            <div class="text-xs font-black">DAY 3</div>
+            <div class="text-[10px] opacity-80 font-semibold">12.14(월)</div>
+          </button>
+          <button onclick="selectDaySubTab(4)" id="dtab-4" class="day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition">
+            <div class="text-xs font-black">DAY 4</div>
+            <div class="text-[10px] opacity-80 font-semibold">12.15(화)</div>
+          </button>
+          <button onclick="selectDaySubTab('all')" id="dtab-all" class="day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition">
+            <div class="text-xs font-black">전체</div>
+            <div class="text-[10px] opacity-80 font-semibold">9개 스팟</div>
+          </button>
+        </div>
 
-      <!-- Map Mode Switcher & On-route food toggle -->
-      <div class="flex items-center justify-between w-full lg:w-auto gap-2">
-        <label style="color: var(--text-sub);" class="flex items-center gap-1.5 px-2 py-1 rounded-lg cursor-pointer select-none text-xs font-medium whitespace-nowrap">
-          <input type="checkbox" id="chk-show-map-food" checked onchange="toggleMapFoodPins(this.checked)" class="w-3.5 h-3.5 rounded cursor-pointer" style="accent-color: var(--accent);" />
-          <span>지도에 주변 맛집 표시</span>
-        </label>
+        <!-- Map Mode Switcher & Food Pin Toggle -->
+        <div class="flex items-center justify-between w-full lg:w-auto gap-2">
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 cursor-pointer select-none text-[11px] font-extrabold text-amber-900">
+            <input type="checkbox" id="chk-show-map-food" checked onchange="toggleMapFoodPins(this.checked)" class="w-3.5 h-3.5 accent-amber-600 rounded cursor-pointer" />
+            <span>🍴 동선 맛집 핀 표시</span>
+          </label>
 
-        <div style="background-color: var(--bg-subtle); border: 1px solid var(--border-line);" class="inline-flex rounded-lg p-0.5 shrink-0">
-          <button id="btn-map-illust" onclick="setMapType('illust')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition whitespace-nowrap">
-            일러스트
-          </button>
-          <button id="btn-map-groad" onclick="setMapType('groad')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap">
-            구글맵
-          </button>
-          <button id="btn-map-gsat" onclick="setMapType('gsat')" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap">
-            위성
-          </button>
+          <div class="inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200">
+            <button id="btn-map-illust" onclick="setMapType('illust')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition">
+              손그림지도
+            </button>
+            <button id="btn-map-groad" onclick="setMapType('groad')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition">
+              구글맵
+            </button>
+            <button id="btn-map-gsat" onclick="setMapType('gsat')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition">
+              위성
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- =========================================================
-         3. SPLIT WORKSPACE (Clean Map on Left + Focused Content on Right)
+         3. MAIN CONTENT AREA (Map Card + Bottom Sheet / Tab Panels)
          ========================================================= -->
-    <div class="split-workspace">
+    <div class="desktop-split">
 
-      <!-- LEFT PANE: CLEAN FOCUSED MAP -->
-      <div class="map-pane relative flex flex-col" style="background-color: var(--map-sea);">
+      <!-- LEFT / TOP: TRAVEL APP INTERACTIVE MAP CARD -->
+      <div class="sticky-map-col px-3 pt-3 lg:p-0">
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
 
-        <!-- Subtle Map Top Bar -->
-        <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
-             class="px-4 py-2 shrink-0 flex flex-wrap items-center justify-between gap-2">
-          <div id="map-top-status-text" class="text-xs font-bold" style="color: var(--text-main);">
+          <!-- Map Card Top Bar + One-Click Google Maps Course Button -->
+          <div class="px-3.5 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+            <div id="map-top-status-text" class="text-xs font-extrabold truncate">
+              <!-- Populated by JS -->
+            </div>
+            <a id="btn-google-directions-course" href="#" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-400 hover:bg-teal-300 text-slate-950 text-[11px] font-black shadow-sm transition shrink-0">
+              <i data-lucide="navigation" class="w-3 h-3"></i>
+              <span id="btn-google-course-label">구글맵 길찾기 코스 ↗</span>
+            </a>
+          </div>
+
+          <!-- ILLUSTRATED 3-ZONE COLOR MAP -->
+          <div id="illust-map-view" class="relative w-full select-none overflow-hidden bg-[#d5f5f0]" style="height: 380px;">
+            <!-- 3 Colored Zone Bands -->
+            <div class="absolute inset-0 flex flex-col pointer-events-none">
+              <div class="h-[36%] w-full bg-emerald-500/10 border-b-2 border-dashed border-emerald-700/30 relative">
+                <span class="absolute right-2.5 top-2 px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold shadow-sm">
+                  🦒 북부 · 사파리/그랜드월드
+                </span>
+              </div>
+              <div class="h-[30%] w-full bg-amber-500/10 border-b-2 border-dashed border-amber-700/30 relative">
+                <span class="absolute right-2.5 top-2 px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold shadow-sm">
+                  🛒 중부 · 야시장/킹콩마트/공항
+                </span>
+              </div>
+              <div class="h-[34%] w-full bg-rose-500/10 relative">
+                <span class="absolute right-2.5 top-2 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shadow-sm">
+                  🌅 남부 · 인터컨티넨탈/사오/선셋
+                </span>
+              </div>
+            </div>
+
+            <!-- 41km / 1hour Distance Callout -->
+            <div id="badge-41km" class="absolute left-2.5 top-[43%] z-10 bg-white/95 px-2.5 py-1.5 rounded-2xl border-2 border-rose-500 shadow-md pointer-events-none transition-opacity">
+              <div class="text-rose-600 font-black text-[10px]">🚗 41km · 1시간</div>
+              <div class="text-[9px] font-bold text-slate-600">숙소 ↔ 빈펄사파리</div>
+            </div>
+
+            <!-- SVG Island -->
+            <svg viewBox="0 0 420 560" class="w-full h-full object-contain relative z-10" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <filter id="cleanShadow" x="-10%" y="-10%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.16"/>
+                </filter>
+                <clipPath id="islandClip">
+                  <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z" />
+                </clipPath>
+              </defs>
+
+              <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
+                    fill="#ffffff" stroke="#115e59" stroke-width="5" filter="url(#cleanShadow)" />
+
+              <g clip-path="url(#islandClip)">
+                <rect x="0" y="0" width="420" height="202" fill="#bbf7d0" />
+                <rect x="0" y="202" width="420" height="168" fill="#fef08a" />
+                <rect x="0" y="370" width="420" height="200" fill="#fecdd3" />
+                <line x1="80" y1="202" x2="350" y2="202" stroke="#065f46" stroke-width="3" stroke-dasharray="8 6" />
+                <line x1="80" y1="370" x2="350" y2="370" stroke="#9f1239" stroke-width="3" stroke-dasharray="8 6" />
+              </g>
+
+              <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
+                    fill="none" stroke="#115e59" stroke-width="4.5" />
+
+              <g id="svg-41km-curve">
+                <path d="M 151,95 C 58,185 58,380 218,392" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.5" />
+              </g>
+
+              <g id="svg-active-route"></g>
+            </svg>
+
+            <div id="illust-pins-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+          </div>
+
+          <!-- GOOGLE MAPS VIEW -->
+          <div id="real-map-view" class="hidden w-full relative" style="height: 380px;">
+            <div id="leaflet-map" class="w-full h-full"></div>
+          </div>
+
+          <!-- Selected Spot Quick Bar at bottom of Map Card -->
+          <div id="map-bottom-info" class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
             <!-- Populated by JS -->
           </div>
-          <a id="btn-google-directions-course" href="#" target="_blank" rel="noopener"
-             style="color: var(--accent-text); background-color: var(--accent-soft); border: 1px solid var(--accent-border);"
-             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 hover:opacity-80">
-            <i data-lucide="navigation" class="w-3 h-3"></i>
-            <span id="btn-google-course-label">구글맵 길찾기 코스 열기 ↗</span>
-          </a>
-        </div>
-
-        <!-- ILLUSTRATED MAP VIEW (Restored 3-Zone Color Expression: North=Green, Central=Amber, South=Rose!) -->
-        <div id="illust-map-view" class="relative w-full select-none overflow-hidden" style="height: 410px;">
-          <!-- 3 Horizontal Colored Zone Bands with crisp corner badges -->
-          <div class="absolute inset-0 flex flex-col pointer-events-none">
-            <div style="background-color: var(--z-north-band);" class="h-[36%] w-full border-b-2 border-dashed border-emerald-700/35 relative">
-              <span style="background-color: var(--z-north-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
-                🦒 북부 · 사파리/그랜드월드
-              </span>
-            </div>
-            <div style="background-color: var(--z-central-band);" class="h-[30%] w-full border-b-2 border-dashed border-amber-700/35 relative">
-              <span style="background-color: var(--z-central-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
-                🛒 중부 · 야시장/킹콩마트/공항
-              </span>
-            </div>
-            <div style="background-color: var(--z-south-band);" class="h-[34%] w-full relative">
-              <span style="background-color: var(--z-south-main);" class="absolute right-2.5 top-2 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-extrabold shadow-sm">
-                🌅 남부 · 인터컨티넨탈/사오/선셋
-              </span>
-            </div>
-          </div>
-
-          <!-- Clean 41km / 1hour Distance Pill -->
-          <div id="badge-41km" style="background-color: var(--bg-surface); border: 2px solid var(--z-south-main);"
-               class="absolute left-2.5 top-[43%] z-10 px-2.5 py-1.5 rounded-xl shadow-md pointer-events-none transition-opacity">
-            <div style="color: var(--z-south-main);" class="font-extrabold text-[11px]">🚗 41km · 1시간</div>
-            <div class="text-[10px] font-bold text-slate-600">숙소 ↔ 빈펄사파리</div>
-          </div>
-
-          <!-- Colorful 3-Zone SVG Island Outline -->
-          <svg viewBox="0 0 420 560" class="w-full h-full object-contain relative z-10" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <filter id="cleanShadow" x="-10%" y="-10%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.18"/>
-              </filter>
-              <clipPath id="islandClip">
-                <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z" />
-              </clipPath>
-            </defs>
-
-            <!-- Island Base Shadow -->
-            <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
-                  fill="#ffffff" style="stroke: var(--map-stroke);" stroke-width="5" filter="url(#cleanShadow)" />
-
-            <!-- 3 Color-Coded Regions Inside the Island (North Green / Central Amber / South Rose) -->
-            <g clip-path="url(#islandClip)">
-              <rect x="0" y="0" width="420" height="202" style="fill: var(--z-north-fill);" />
-              <rect x="0" y="202" width="420" height="168" style="fill: var(--z-central-fill);" />
-              <rect x="0" y="370" width="420" height="200" style="fill: var(--z-south-fill);" />
-              <line x1="80" y1="202" x2="350" y2="202" stroke="#065f46" stroke-width="3" stroke-dasharray="8 6" />
-              <line x1="80" y1="370" x2="350" y2="370" stroke="#9f1239" stroke-width="3" stroke-dasharray="8 6" />
-            </g>
-
-            <!-- Outer Island Stroke -->
-            <path d="M 195,38 C 255,34 315,65 322,125 C 328,175 292,225 278,275 C 264,325 268,375 262,425 C 256,472 238,510 220,522 C 202,510 185,468 182,422 C 178,370 176,320 174,265 C 171,210 165,172 135,148 C 105,124 115,82 145,58 C 162,44 178,40 195,38 Z"
-                  fill="none" style="stroke: var(--map-stroke);" stroke-width="4.5" />
-
-            <!-- Wife's 41km Curve -->
-            <g id="svg-41km-curve">
-              <path d="M 151,95 C 58,185 58,380 218,392" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.55" />
-            </g>
-
-            <!-- Active Day Connected Route Polyline -->
-            <g id="svg-active-route"></g>
-          </svg>
-
-          <!-- HTML Pins Overlay -->
-          <div id="illust-pins-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
-        </div>
-
-        <!-- GOOGLE MAPS VIEW -->
-        <div id="real-map-view" class="hidden w-full relative" style="height: 410px;">
-          <div id="leaflet-map" class="w-full h-full"></div>
-        </div>
-
-        <!-- Bottom Selected Spot Summary Bar -->
-        <div id="map-bottom-info" style="background-color: var(--bg-surface); border-top: 1px solid var(--border-line);"
-             class="px-4 py-2.5 shrink-0 flex items-center justify-between gap-3">
-          <!-- Populated by JS -->
         </div>
       </div>
 
-      <!-- RIGHT PANE: CLEAN FOCUSED CONTENT -->
-      <div class="content-pane flex flex-col" style="background-color: var(--bg-app);">
+      <!-- RIGHT / BOTTOM: TRAVEL APP CONTENT PANELS -->
+      <div class="px-3 pt-3.5 lg:p-0">
 
         <!-- =======================================================
-             RIGHT PANEL 1: 일정별 여행계획
+             PANEL 1: 일정 타임라인 (Triple App Connected Timeline!)
              ======================================================= -->
-        <div id="rpanel-plan" class="flex-1 flex flex-col">
-          <div id="day-plan-header" style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
-               class="px-5 py-3.5 shrink-0">
+        <div id="rpanel-plan" class="space-y-3">
+          <!-- Day Summary Card -->
+          <div id="day-plan-header" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
             <!-- Populated by JS -->
           </div>
 
-          <div id="day-plan-body" class="flex-1 overflow-y-auto p-4 md:p-5 space-y-3">
+          <!-- Connected Timeline List -->
+          <div id="day-plan-body" class="timeline-track space-y-3 pl-1">
             <!-- Populated by JS -->
           </div>
         </div>
 
         <!-- =======================================================
-             RIGHT PANEL 2: 맛집 · 체크리스트(7)
+             PANEL 2: 권역별 맛집 가이드
              ======================================================= -->
-        <div id="rpanel-food" class="hidden flex-1 flex flex-col">
-          <div style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-line);"
-               class="px-5 py-3 shrink-0 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button onclick="switchFoodSubView('restaurants')" id="fsub-restaurants" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
-                권역별 맛집 전체
-              </button>
-              <button onclick="switchFoodSubView('checklist')" id="fsub-checklist" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
-                와이프 7대 필수 체크리스트
-              </button>
-            </div>
-          </div>
-
-          <!-- Food List Sub-view -->
-          <div id="fview-restaurants" class="flex-1 overflow-y-auto p-4 md:p-5 space-y-4">
-            <form onsubmit="addCustomFood(event)" style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
-                  class="p-3.5 rounded-2xl shadow-sm flex flex-wrap items-center gap-2">
-              <select id="food-zone" style="border: 1px solid var(--border-strong);" class="rounded-lg bg-transparent px-2.5 py-1.5 text-xs font-bold">
-                <option value="north">북부 (3일차 사파리)</option>
-                <option value="central" selected>중부 (1·4일차 마트/야시장)</option>
-                <option value="south">남부 (1·2·4일차 숙소/해변)</option>
-              </select>
-              <input id="food-name" type="text" required placeholder="식당/카페 이름 추가" style="border: 1px solid var(--border-strong);" class="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 text-xs" />
-              <input id="food-memo" type="text" placeholder="대표 메뉴 / 메모" style="border: 1px solid var(--border-strong);" class="flex-1 min-w-[120px] rounded-lg px-3 py-1.5 text-xs" />
-              <button type="submit" style="background-color: var(--accent);" class="px-3.5 py-1.5 rounded-lg text-white text-xs font-bold">+ 추가</button>
-            </form>
-
-            <div id="food-directory-list" class="space-y-4"></div>
-          </div>
-
-          <!-- Wife's 7 Bucket Checklist Sub-view -->
-          <div id="fview-checklist" class="hidden flex-1 overflow-y-auto p-4 md:p-5 space-y-3">
-            <div style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
-                 class="flex items-center justify-between p-3.5 rounded-2xl">
+        <div id="rpanel-food" class="hidden space-y-3.5">
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between">
               <div>
-                <h4 class="text-sm font-bold" id="check-status-title">와이프의 7대 필수 버킷리스트</h4>
-                <p class="text-xs mt-0.5" style="color: var(--text-sub);">종이 우측 상단에 적어둔 7가지 핵심 코스입니다.</p>
+                <span class="text-[11px] font-extrabold text-teal-600 uppercase">PHU QUOC DINING GUIDE</span>
+                <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5">🍜 3대 권역별 맛집 & 카페 북마크</h2>
               </div>
-              <button onclick="resetChecklist()" class="text-xs font-semibold underline" style="color: var(--text-sub);">초기화</button>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">총 52곳 수록</span>
             </div>
-            <div id="checklist-items-box" class="space-y-2.5"></div>
+            <p class="text-xs text-slate-500 mt-1">직접 찾은 우리 가족 맛집을 권역별로 추가해 두면 지도에도 자동 표시됩니다.</p>
+
+            <form onsubmit="addCustomFood(event)" class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
+              <select id="food-zone" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-800">
+                <option value="north">🦒 북부 (3일차 사파리)</option>
+                <option value="central" selected>🛒 중부 (1·4일차 마트/야시장)</option>
+                <option value="south">🌅 남부 (1·2·4일차 숙소/해변)</option>
+              </select>
+              <input id="food-name" type="text" required placeholder="식당/카페 이름" class="flex-1 min-w-[110px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold" />
+              <input id="food-memo" type="text" placeholder="대표메뉴/메모" class="flex-1 min-w-[110px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black">+ 추가</button>
+            </form>
           </div>
+
+          <div id="food-directory-list" class="space-y-3.5"></div>
         </div>
 
         <!-- =======================================================
-             RIGHT PANEL 3: 3대 권역 한눈에
+             PANEL 3: 와이프의 7대 버킷 체크리스트
              ======================================================= -->
-        <div id="rpanel-overview" class="hidden flex-1 overflow-y-auto p-4 md:p-5 space-y-4">
-          <div id="overview-zones-box" class="space-y-4"></div>
+        <div id="rpanel-checklist" class="hidden space-y-3">
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold text-rose-500 uppercase">WIFE'S BUCKET LIST</span>
+              <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5" id="check-status-title">✅ 와이프의 7대 필수 코스</h2>
+              <p class="text-xs text-slate-500 mt-0.5">손그림 지도 우측 상단에 적어둔 7가지 버킷리스트입니다.</p>
+            </div>
+            <button onclick="resetChecklist()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-600">초기화</button>
+          </div>
+          <div id="checklist-items-box" class="space-y-2.5"></div>
+        </div>
+
+        <!-- =======================================================
+             PANEL 4: 3대 권역 전체 요약
+             ======================================================= -->
+        <div id="rpanel-overview" class="hidden space-y-3.5">
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold text-teal-600 uppercase">ISLAND ZONES</span>
+              <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5">🗺️ 북부 · 중부 · 남부 3대 권역 가이드</h2>
+            </div>
+            <button onclick="openSketchModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">
+              ✏️ 손그림 원본
+            </button>
+          </div>
+          <div id="overview-zones-box" class="space-y-3.5"></div>
         </div>
 
       </div>
 
     </div>
 
-  </div><!-- /#app-wrapper -->
+    <!-- =========================================================
+         4. NATIVE TRAVEL APP BOTTOM NAVIGATION BAR (하단 고정 앱 탭바!)
+         ========================================================= -->
+    <nav id="bottom-app-nav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="max-w-lg mx-auto grid grid-cols-4 py-1.5 px-2">
+        <button onclick="switchMainTab('plan')" id="bnav-plan" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-teal-600">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          <span class="text-[11px] font-black mt-0.5">일정·동선</span>
+        </button>
+        <button onclick="switchMainTab('food')" id="bnav-food" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-slate-400 hover:text-slate-700">
+          <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold mt-0.5">맛집가이드</span>
+        </button>
+        <button onclick="switchMainTab('checklist')" id="bnav-checklist" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-slate-400 hover:text-slate-700 relative">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold mt-0.5">체크리스트</span>
+        </button>
+        <button onclick="switchMainTab('overview')" id="bnav-overview" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-slate-400 hover:text-slate-700">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold mt-0.5">3대권역·원본</span>
+        </button>
+      </div>
+    </nav>
+
+  </div><!-- /#app-shell -->
 
   <!-- =========================================================
        MODAL: WIFE'S ORIGINAL HAND-DRAWN SKETCH
        ========================================================= -->
-  <div id="sketch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm md:text-base font-bold text-slate-900">와이프가 그린 푸꾸옥 지도 원본</h3>
-        <button onclick="closeSketchModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+  <div id="sketch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm md:text-base font-extrabold">✏️ 와이프가 그린 푸꾸옥 지도 원본</h3>
+        <button onclick="closeSketchModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
       </div>
       <div class="p-4 bg-slate-950 flex items-center justify-center max-h-[70vh] overflow-auto">
-        <img src="KakaoTalk_20261126_212958423.jpg" alt="와이프 손그림 지도 원본" class="max-h-[62vh] w-auto rounded-lg object-contain" style="transform: rotate(-90deg);" id="sketch-img" />
+        <img src="KakaoTalk_20261126_212958423.jpg" alt="와이프 손그림 지도 원본" class="max-h-[62vh] w-auto rounded-xl object-contain" style="transform: rotate(-90deg);" id="sketch-img" />
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
-        <button onclick="rotateSketch()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700">사진 90° 회전</button>
-        <button onclick="closeSketchModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-bold">닫기</button>
+        <button onclick="rotateSketch()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold text-slate-700">🔄 사진 90° 회전</button>
+        <button onclick="closeSketchModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-extrabold">닫기</button>
       </div>
     </div>
   </div>
 
   <!-- =========================================================
-       SCRIPT: CLEAN HIERARCHY & THEME ENGINE
+       SCRIPT: TRAVEL APP ENGINE
        ========================================================= -->
   <script>
-    // 1. PLANNED TRAVEL SPOTS
+    // 1. PLANNED TRAVEL SPOTS (With rich 5~7 nearbyPlaces per spot)
     const SPOTS = [
       {
         id: 'safari', name: '빈펄 사파리', shortName: '빈펄사파리', zone: 'north', zoneLabel: '북부',
@@ -762,48 +712,48 @@
       { id: 'f-comnha', zone: 'north', days: [3], name: '껌냐 (Com Nha · 그랜드월드)', shortPin: '껌냐', nearSpot: '그랜드월드 분수쇼 호수 도보 2분', menu: '베트남 가정식, 반쎄오, 돼지고기 조림', tip: '3일차 그랜드월드 분수쇼 전 쾌적한 저녁 식사', illustX: 28, illustY: 28, lat: 10.3268, lng: 103.8615 }
     ];
 
-    // 3. DAY-BY-DAY DETAILED PLAN
+    // 3. DAY-BY-DAY DETAILED PLAN (With travel time badges between stops like a real travel app!)
     const DAY_PLANS = {
       1: {
-        day: 1, date: '12/12 (토)', title: '1일차 · 푸꾸옥 도착 & 중부 장보기 · 야시장',
-        zoneSummary: '중부(공항·킹콩마트·야시장) ↔ 남부(인터컨티넨탈·롱비치) · 차로 15~20분 내외',
+        day: 1, date: '12.12 (토)', title: '푸꾸옥 도착 & 중부 마트 · 야시장 투어',
+        zoneSummary: '공항 도착 후 15분 거리인 인터컨티넨탈에 짐을 풀고, 중부 킹콩마트와 야시장을 다녀오는 여유로운 첫날 코스',
         routeSpotOrder: ['airport', 'hotel', 'kingkong', 'longbeach', 'nightmarket'],
         timeline: [
-          { step: 1, time: '05:00 → 08:50', spotId: 'airport', title: '비행기 출발 → 08:50 푸꾸옥 공항 도착', memo: '와이프 메모: "5:00 비행기 / 8:50 푸꾸옥 도착"', isWife: true },
-          { step: 2, time: '09:30', spotId: 'hotel', title: '인터컨티넨탈 롱비치 리조트 얼리체크인', memo: '와이프 메모: "숙소 얼리체크인 (혹 안될시 짐보관 가능)" · 공항에서 15분', isWife: true },
-          { step: 3, time: '오후 초반', spotId: 'kingkong', title: '킹콩마트 초반 방문 (후추 · 간식 장보기)', memo: '와이프 메모: "후추, 간식, 초반에 방문" — 숙소 간식·음료 먼저 장보기', isWife: true },
-          { step: 4, time: '17:30', spotId: 'longbeach', title: '리조트 앞 롱비치 일몰 감상', memo: '와이프 체크리스트 #2: 숙소 전용 해변 또는 19층 INK 360 선셋', isWife: true },
-          { step: 5, time: '18:30 추천', spotId: 'nightmarket', title: '즈엉동 야시장 저녁 & 구경', memo: '와이프 메모: "즈엉동 야시장 - 18:30 추천"', isWife: true }
+          { step: 1, time: '05:00 → 08:50', spotId: 'airport', title: '비행기 출발 → 08:50 푸꾸옥 공항 도착', memo: '와이프 메모: "5:00 비행기 / 8:50 푸꾸옥 도착"', isWife: true, nextTransit: '🚕 그랩/픽업차량 약 15분 (9km)' },
+          { step: 2, time: '09:30', spotId: 'hotel', title: '인터컨티넨탈 롱비치 리조트 얼리체크인', memo: '와이프 메모: "숙소 얼리체크인 (혹 안될시 짐보관 가능)"', isWife: true, nextTransit: '🚕 북쪽 중부 시내로 약 15분 이동' },
+          { step: 3, time: '오후 초반', spotId: 'kingkong', title: '킹콩마트 초반 방문 (후추 · 간식 장보기)', memo: '와이프 메모: "후추, 간식, 초반에 방문" — 숙소 간식·맥주·망고젤리 먼저 장보기', isWife: true, nextTransit: '🚕 리조트 해변으로 약 15분 복귀' },
+          { step: 4, time: '17:30', spotId: 'longbeach', title: '리조트 앞 롱비치 일몰 감상', memo: '와이프 체크리스트 #2: 숙소 전용 해변 또는 19층 루프탑 INK 360에서 선셋 감상', isWife: true, nextTransit: '🚕 즈엉동 시내로 약 18분 이동' },
+          { step: 5, time: '18:30 추천', spotId: 'nightmarket', title: '즈엉동 야시장 저녁 & 야시장 구경', memo: '와이프 메모: "즈엉동 야시장 - 18:30 추천"', isWife: true, nextTransit: null }
         ]
       },
       2: {
-        day: 2, date: '12/13 (일)', title: '2일차 · 스노쿨링 투어 & 남부 사오비치 · 선셋타운',
-        zoneSummary: '남부 권역 집중 데이 (인터컨티넨탈 · 사오비치 · 선셋타운 모두 차로 15~20분 내외)',
+        day: 2, date: '12.13 (일)', title: '스노쿨링 호핑투어 & 남부 사오비치 · 선셋타운',
+        zoneSummary: '에메랄드빛 사오비치와 오후 스노쿨링 픽업 투어, 저녁 지중해풍 선셋타운까지 남부 핵심만 모은 힐링 데이',
         routeSpotOrder: ['saobeach', 'hotel', 'sunsettown'],
         timeline: [
-          { step: 1, time: '오전 여유', spotId: 'saobeach', title: '사오비치 해수욕 (또는 리조트 오전 수영)', memo: '와이프 체크리스트 #6: 에메랄드빛 사오비치 해수욕 (숙소에서 15분)', isWife: true },
-          { step: 2, time: '12:30 ~ 17:45', spotId: 'hotel', title: '스노쿨링 픽업 & 바다 호핑투어', memo: '와이프 메모: "12:30 ~ 17:45 스노쿨링 픽업 (간단 간식 포함)"', isWife: true },
-          { step: 3, time: '18:00 이후', spotId: 'sunsettown', title: '선셋타운 & 키스브릿지 야경 산책', memo: '와이프 체크리스트 #7: 투어 종료 후 남부 유럽풍 마을 & 키스브릿지', isWife: true }
+          { step: 1, time: '오전 여유', spotId: 'saobeach', title: '사오비치 해수욕 (또는 리조트 오전 수영)', memo: '와이프 체크리스트 #6: 밀가루 모래사장 사오비치 해수욕 & 야자수 그네', isWife: true, nextTransit: '🚕 리조트로 약 15분 이동 (투어 픽업 대기)' },
+          { step: 2, time: '12:30 ~ 17:45', spotId: 'hotel', title: '스노쿨링 픽업 & 바다 호핑투어', memo: '와이프 메모: "12:30 ~ 17:45 스노쿨링 픽업 (간단 간식 포함)"', isWife: true, nextTransit: '🚕 남단 선셋타운으로 약 20분 이동' },
+          { step: 3, time: '18:00 이후', spotId: 'sunsettown', title: '선셋타운 & 키스브릿지 야경 산책', memo: '와이프 체크리스트 #7: 유럽풍 해안 마을 산책 & 키스브릿지 노을/야경', isWife: true, nextTransit: null }
         ]
       },
       3: {
-        day: 3, date: '12/14 (월)', title: '3일차 · 북부 빈펄사파리 오픈런 (41km) & 그랜드월드',
-        zoneSummary: '남부 숙소 → 북부 원정 데이 (편도 41km · 차로 1시간 거리)',
+        day: 3, date: '12.14 (월)', title: '북부 빈펄사파리 오픈런 (41km) & 그랜드월드',
+        zoneSummary: '남부 숙소에서 북부까지 41km(1시간)를 올라가 사파리 오픈런과 그랜드월드 분수쇼까지 하루에 정복하는 날',
         routeSpotOrder: ['hotel', 'safari', 'grandworld'],
         timeline: [
-          { step: 1, time: '08:00 출발', spotId: 'hotel', title: '인터컨티넨탈 출발 → 북부 사파리 이동 (41km · 1시간)', memo: '와이프 지도 왼쪽 점선 메모: "41km / 1 hour" — 9시 오픈런을 위해 8시 출발', isWife: true },
-          { step: 2, time: '09:00 ~ 16:00', spotId: 'safari', title: '오픈런! 빈펄 사파리 관람', memo: '와이프 메모: "9:00~16:00 / 먹이주기 일찍(유료) / 사파리, 주트램 포함 티켓 ok (왼쪽 탑승)"', isWife: true },
-          { step: 3, time: '오후 ~ 저녁', spotId: 'grandworld', title: '그랜드월드 운하 야경 & 분수쇼 관람', memo: '와이프 체크리스트 #4: 사파리 바로 옆(차로 5분) 그랜드월드 분수쇼', isWife: true }
+          { step: 1, time: '08:00 출발', spotId: 'hotel', title: '인터컨티넨탈 출발 → 북부 사파리 이동', memo: '와이프 지도 왼쪽 점선 메모: "41km / 1 hour" — 9시 오픈런을 위해 8시 출발', isWife: true, nextTransit: '🚗 북부까지 41km · 차량 약 1시간 이동' },
+          { step: 2, time: '09:00 ~ 16:00', spotId: 'safari', title: '오픈런! 빈펄 사파리 관람', memo: '와이프 메모: "9:00~16:00 / 먹이주기 일찍(유료) / 사파리, 주트램 포함 티켓 ok (왼쪽 탑승!)"', isWife: true, nextTransit: '🚌 무료 빈버스/그랩으로 5분 이동' },
+          { step: 3, time: '오후 ~ 저녁', spotId: 'grandworld', title: '그랜드월드 운하 야경 & 분수쇼 관람', memo: '와이프 체크리스트 #4: 베네치아 운하 산책 및 화려한 수상 분수쇼', isWife: true, nextTransit: null }
         ]
       },
       4: {
-        day: 4, date: '12/15 (화)', title: '4일차 · 인터컨티넨탈 12:00 체크아웃 & 귀국',
-        zoneSummary: '남부(12:00 체크아웃) → 중부(킹콩마트 기념품 & 20:45 공항 출발)',
+        day: 4, date: '12.15 (화)', title: '인터컨티넨탈 12:00 체크아웃 & 마지막 쇼핑 후 귀국',
+        zoneSummary: '정오까지 5성급 리조트 수영장과 해변을 만끽한 뒤, 기념품 쇼핑과 마사지를 받고 20:45 비행기로 귀국',
         routeSpotOrder: ['hotel', 'kingkong', 'airport'],
         timeline: [
-          { step: 1, time: '12:00', spotId: 'hotel', title: '인터컨티넨탈 오전 휴식 & 12:00 체크아웃', memo: '와이프 메모: "12:00 체크아웃" (오전 리조트 수영장/해변 여유)', isWife: true },
-          { step: 2, time: '오후 여유', spotId: 'kingkong', title: '킹콩마트 귀국 선물 쇼핑 & 마사지/저녁', memo: '1일차에 먹어보고 맛있었던 간식과 선물용 후추 추가 구매', isWife: false },
-          { step: 3, time: '20:45 출발', spotId: 'airport', title: '20:45 푸꾸옥 공항 비행기 출발', memo: '와이프 메모: "20:45 비행기" — 푸꾸옥 가족 여행 마무리', isWife: true }
+          { step: 1, time: '12:00', spotId: 'hotel', title: '인터컨티넨탈 오전 휴식 & 12:00 체크아웃', memo: '와이프 메모: "12:00 체크아웃" (오전 리조트 수영장/해변 산책)', isWife: true, nextTransit: '🚕 중부 킹콩마트로 약 15분 이동' },
+          { step: 2, time: '오후 여유', spotId: 'kingkong', title: '킹콩마트 귀국 선물 쇼핑 & 마사지/저녁', memo: '1일차에 먹어보고 맛있었던 간식과 선물용 후추 추가 구매', isWife: false, nextTransit: '🚕 푸꾸옥 국제공항으로 약 12분 이동' },
+          { step: 3, time: '20:45 출발', spotId: 'airport', title: '20:45 푸꾸옥 공항 비행기 출발', memo: '와이프 메모: "20:45 비행기" — 즐거운 푸꾸옥 가족 여행 마무리!', isWife: true, nextTransit: null }
         ]
       }
     };
@@ -819,13 +769,12 @@
     ];
 
     // STATE
-    let currentTheme = 2; // Default to Theme 2 (Tropical Pastel Resort Green)
-    let activeMainTab = 'plan';
+    let activeMainTab = 'plan'; // 'plan' | 'food' | 'checklist' | 'overview'
     let activeDay = 1;
     let showFoodOnMap = true;
     let mapType = 'illust';
     let selectedEntity = { type: 'spot', id: 'airport' };
-    let openNearbyDrawers = { kingkong: true }; // Only open 1 by default so initial screen is super clean!
+    let openNearbyDrawers = { kingkong: true };
     let nearbyVisibleLimit = {};
     let nearbySortMode = 'rating';
 
@@ -834,32 +783,13 @@
     let leafletLayers = [];
     let sketchRotation = -90;
 
-    let checklistState = JSON.parse(localStorage.getItem('pq_wife_chk_v6')) || INITIAL_CHECKLIST;
-    let foodState = JSON.parse(localStorage.getItem('pq_wife_food_v6')) || DEFAULT_FOODS;
-
-    // =========================================================
-    // 1. THEME SWITCHER (시안 1 / 시안 2 / 시안 3)
-    // =========================================================
-    function setDesignTheme(num) {
-      currentTheme = num;
-      document.body.setAttribute('data-theme', String(num));
-
-      [1, 2, 3].forEach(n => {
-        const btn = document.getElementById(`theme-btn-${n}`);
-        if (n === num) {
-          btn.className = 'px-2.5 py-1 rounded-md font-bold transition bg-white text-slate-900 shadow-sm';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-300 hover:text-white';
-        }
-      });
-
-      renderAll();
-    }
+    let checklistState = JSON.parse(localStorage.getItem('pq_wife_chk_v7')) || INITIAL_CHECKLIST;
+    let foodState = JSON.parse(localStorage.getItem('pq_wife_food_v7')) || DEFAULT_FOODS;
 
     function getZoneColor(zone) {
-      if (zone === 'north') return { main: 'var(--z-north-main)', soft: 'var(--z-north-soft)', hex: '#059669', emoji: '🦒' };
-      if (zone === 'central') return { main: 'var(--z-central-main)', soft: 'var(--z-central-soft)', hex: '#d97706', emoji: '🛒' };
-      return { main: 'var(--z-south-main)', soft: 'var(--z-south-soft)', hex: '#e11d48', emoji: '🌅' };
+      if (zone === 'north') return { hex: '#059669', soft: '#ecfdf5', text: '#065f46', badge: 'bg-emerald-600' };
+      if (zone === 'central') return { hex: '#d97706', soft: '#fffbeb', text: '#92400e', badge: 'bg-amber-500' };
+      return { hex: '#e11d48', soft: '#fff1f2', text: '#9f1239', badge: 'bg-rose-600' };
     }
 
     function getSpotEmoji(id) {
@@ -868,7 +798,7 @@
     }
 
     // =========================================================
-    // 2. GOOGLE MAPS MULTI-STOP URL
+    // 1. GOOGLE MAPS MULTI-STOP URL
     // =========================================================
     function buildGoogleMapsCourseUrl(dayKey) {
       const orderIds = dayKey === 'all'
@@ -888,26 +818,20 @@
     }
 
     // =========================================================
-    // 3. TAB & DAY NAVIGATION
+    // 2. BOTTOM APP NAVIGATION & DAY PILLS
     // =========================================================
     function switchMainTab(tab) {
       activeMainTab = tab;
 
-      ['plan', 'food', 'overview'].forEach(t => {
-        const btn = document.getElementById(`mtab-${t}`);
+      ['plan', 'food', 'checklist', 'overview'].forEach(t => {
         const panel = document.getElementById(`rpanel-${t}`);
+        const navBtn = document.getElementById(`bnav-${t}`);
         if (t === tab) {
-          btn.style.backgroundColor = 'var(--bg-surface)';
-          btn.style.color = 'var(--text-main)';
-          btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
-          btn.classList.add('font-bold');
           panel.classList.remove('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center py-1 rounded-2xl transition text-teal-600 scale-105';
         } else {
-          btn.style.backgroundColor = 'transparent';
-          btn.style.color = 'var(--text-sub)';
-          btn.style.boxShadow = 'none';
-          btn.classList.remove('font-bold');
           panel.classList.add('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center py-1 rounded-2xl transition text-slate-400 hover:text-slate-700';
         }
       });
 
@@ -925,29 +849,23 @@
       if (switchToPlanTab && day !== 'all' && activeMainTab !== 'plan') {
         switchMainTab('plan');
       }
-
       if (day !== 'all') {
         const plan = DAY_PLANS[day];
         const mainSpotId = day === 3 ? 'safari' : plan.routeSpotOrder[0];
         selectedEntity = { type: 'spot', id: mainSpotId };
       }
-
       renderAll();
     }
 
-    function styleDaySubTabs() {
+    function styleDayPills() {
       [1, 2, 3, 4, 'all'].forEach(d => {
         const btn = document.getElementById(`dtab-${d}`);
         if (!btn) return;
         const isActive = String(d) === String(activeDay);
         if (isActive) {
-          btn.style.backgroundColor = 'var(--accent)';
-          btn.style.color = '#ffffff';
-          btn.style.border = '1px solid var(--accent)';
+          btn.className = 'day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition bg-teal-600 text-white shadow-md shadow-teal-600/25';
         } else {
-          btn.style.backgroundColor = 'var(--bg-subtle)';
-          btn.style.color = 'var(--text-sub)';
-          btn.style.border = '1px solid var(--border-line)';
+          btn.className = 'day-pill py-1.5 px-2 md:px-3.5 rounded-2xl text-center transition bg-slate-100 text-slate-600 hover:bg-slate-200';
         }
       });
     }
@@ -965,7 +883,7 @@
     }
 
     // =========================================================
-    // 4. CLEAN MAP RENDERING (Single Accent Highlight + Neutral Unselected Pins)
+    // 3. MAP RENDERING
     // =========================================================
     function getVisibleSpotsAndFoods() {
       if (activeDay === 'all') {
@@ -983,15 +901,8 @@
       return { spots, foods, routeOrder: plan.routeSpotOrder };
     }
 
-    function getAccentColor() {
-      if (currentTheme === 2) return '#0d9488';
-      if (currentTheme === 3) return '#4f46e5';
-      return '#2563eb';
-    }
-
     function renderMapAll() {
       const { spots, foods, routeOrder } = getVisibleSpotsAndFoods();
-      const accent = getAccentColor();
 
       const statusText = document.getElementById('map-top-status-text');
       const gCourseBtn = document.getElementById('btn-google-directions-course');
@@ -1001,13 +912,13 @@
       gCourseBtn.href = buildGoogleMapsCourseUrl(activeDay);
 
       if (activeDay === 'all') {
-        statusText.innerHTML = `🗺️ 전체 여행 포인트 (${spots.length}곳)`;
+        statusText.innerHTML = `🗺️ 푸꾸옥 전체 스팟 (${spots.length}곳)`;
         gCourseLabel.textContent = '구글맵 전체 코스 ↗';
         badge41km.style.opacity = '1';
       } else {
         const plan = DAY_PLANS[activeDay];
-        statusText.innerHTML = `<span style="color: var(--accent);">🚩 ${plan.date} · ${activeDay}일차 코스</span> <span class="font-semibold text-slate-500 ml-1">(${spots.length}곳 + 맛집 ${foods.length}곳)</span>`;
-        gCourseLabel.textContent = `구글맵에 ${activeDay}일차 코스 열기 ↗`;
+        statusText.innerHTML = `<span class="text-teal-300">DAY ${activeDay} · ${plan.date}</span> <span class="font-medium text-slate-300 ml-1">(${spots.length}곳 동선)</span>`;
+        gCourseLabel.textContent = `구글맵 ${activeDay}일차 코스 ↗`;
         badge41km.style.opacity = activeDay === 3 ? '1' : '0.35';
       }
 
@@ -1018,12 +929,12 @@
         const pts = routeOrder.map(id => SPOTS.find(s => s.id === id)).filter(Boolean);
         const pointsStr = pts.map(p => `${p.svgX},${p.svgY}`).join(' ');
         routeLayer.innerHTML = `
-          <polyline points="${pointsStr}" fill="none" stroke="${accent}" stroke-width="4"
-                    stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5" />
+          <polyline points="${pointsStr}" fill="none" stroke="#0d9488" stroke-width="4"
+                    stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 5" class="animated-route" />
         `;
       }
 
-      // HTML Illustrated Pins (Color-coded Zone Icon + Crisp White Pill; Selected Pin pops with Dark Slate + Gold Ring!)
+      // HTML Illustrated Pins
       const pinsLayer = document.getElementById('illust-pins-layer');
       pinsLayer.innerHTML = '';
 
@@ -1067,7 +978,6 @@
         pinsLayer.appendChild(btn);
       });
 
-      // Food Pins on Map
       foods.forEach(food => {
         const isSelected = selectedEntity.type === 'food' && selectedEntity.id === food.id;
         const btn = document.createElement('button');
@@ -1109,34 +1019,33 @@
       const strip = document.getElementById('map-bottom-info');
       if (selectedEntity.type === 'spot') {
         const spot = SPOTS.find(s => s.id === selectedEntity.id) || SPOTS[0];
+        const zCol = getZoneColor(spot.zone);
         strip.innerHTML = `
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span style="color: var(--accent);" class="text-xs font-extrabold">${spot.zoneLabel}</span>
-              <span class="text-sm font-extrabold truncate">${spot.name}</span>
-              <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[11px] font-semibold shrink-0">${spot.wifeTime}</span>
+            <div class="flex items-center gap-1.5">
+              <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">${spot.zoneLabel}</span>
+              <span class="text-xs md:text-sm font-black text-slate-900 truncate">${spot.name}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${spot.wifeTime}</span>
             </div>
-            <p class="text-xs truncate mt-0.5" style="color: var(--text-sub);">${spot.wifeNotes[0]}</p>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${spot.wifeNotes[0]}</p>
           </div>
           <button onclick="toggleNearbyDrawer('${spot.id}', event)"
-                  style="background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);"
-                  class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">
-            맛집추천 (${spot.nearbyPlaces.length})
+                  class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold shrink-0 transition">
+            🍽️ 맛집추천 (${spot.nearbyPlaces.length})
           </button>
         `;
       } else {
         const food = foodState.find(f => f.id === selectedEntity.id) || foodState[0];
         strip.innerHTML = `
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span style="color: var(--accent);" class="text-xs font-bold">주변 맛집</span>
-              <span class="text-sm font-extrabold truncate">${food.name}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">동선 맛집</span>
+              <span class="text-xs md:text-sm font-black text-slate-900 truncate">${food.name}</span>
             </div>
-            <p class="text-xs truncate mt-0.5" style="color: var(--text-sub);">${food.menu} (${food.nearSpot || ''})</p>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${food.menu} (${food.nearSpot || ''})</p>
           </div>
           <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(food.name + ' Phu Quoc')}" target="_blank"
-             style="background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);"
-             class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
+             class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold shrink-0">
             구글맵 ↗
           </a>
         `;
@@ -1144,7 +1053,7 @@
     }
 
     // =========================================================
-    // 5. GOOGLE MAPS TILES
+    // 4. GOOGLE MAPS TILES
     // =========================================================
     function setMapType(type) {
       mapType = type;
@@ -1154,15 +1063,9 @@
       ['illust', 'groad', 'gsat'].forEach(t => {
         const btn = document.getElementById(`btn-map-${t}`);
         if (t === type) {
-          btn.style.backgroundColor = 'var(--bg-surface)';
-          btn.style.color = 'var(--text-main)';
-          btn.style.boxShadow = '0 1px 2px rgba(0,0,0,0.08)';
-          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition whitespace-nowrap';
+          btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-900 text-white shadow-sm transition';
         } else {
-          btn.style.backgroundColor = 'transparent';
-          btn.style.color = 'var(--text-sub)';
-          btn.style.boxShadow = 'none';
-          btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition whitespace-nowrap';
+          btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
         }
       });
 
@@ -1194,7 +1097,6 @@
       leafletLayers = [];
 
       const { spots, foods, routeOrder } = getVisibleSpotsAndFoods();
-      const accent = getAccentColor();
       const bounds = [];
 
       if (routeOrder.length >= 2) {
@@ -1203,20 +1105,21 @@
           return [s.lat, s.lng];
         });
         const casing = L.polyline(latlngs, { color: '#ffffff', weight: 7, opacity: 0.9 }).addTo(leafletMap);
-        const line = L.polyline(latlngs, { color: accent, weight: 4, opacity: 1 }).addTo(leafletMap);
+        const line = L.polyline(latlngs, { color: '#0d9488', weight: 4.5, opacity: 1 }).addTo(leafletMap);
         leafletLayers.push(casing, line);
       }
 
       spots.forEach(spot => {
         const stepIdx = routeOrder.indexOf(spot.id);
         const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === spot.id;
-        const bg = isSelected ? accent : '#0f172a';
+        const zCol = getZoneColor(spot.zone);
+        const bg = isSelected ? '#0f172a' : zCol.hex;
         const label = stepIdx >= 0 ? stepIdx + 1 : '•';
 
         const icon = L.divIcon({
           className: '',
-          html: `<div class="custom-leaflet-pin" style="width:30px;height:30px;background:${bg};color:white;font-size:13px;">${label}</div>`,
-          iconSize: [30, 30], iconAnchor: [15, 15]
+          html: `<div class="custom-leaflet-pin" style="width:32px;height:32px;background:${bg};color:white;font-size:13px;">${label}</div>`,
+          iconSize: [32, 32], iconAnchor: [16, 16]
         });
         const m = L.marker([spot.lat, spot.lng], { icon }).addTo(leafletMap);
         m.bindPopup(`<b>${spot.name}</b><br><small>${spot.wifeNotes[0]}</small>`);
@@ -1229,7 +1132,7 @@
         if (!food.lat) return;
         const icon = L.divIcon({
           className: '',
-          html: `<div style="background:#ffffff;color:#334155;border:1.5px solid #64748b;padding:2px 6px;border-radius:9999px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.15);">🍴 ${food.shortPin || '맛집'}</div>`,
+          html: `<div style="background:#fffbeb;color:#92400e;border:1.5px dashed #d97706;padding:2px 6px;border-radius:9999px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);">🍴 ${food.shortPin || '맛집'}</div>`,
           iconSize: [76, 22], iconAnchor: [38, 11]
         });
         const m = L.marker([food.lat, food.lng], { icon }).addTo(leafletMap);
@@ -1243,7 +1146,7 @@
     }
 
     // =========================================================
-    // 6. CLEAN NEARBY FOOD DRAWER (With Rating/Distance Sort & Load More)
+    // 5. NEARBY RESTAURANT/CAFE DRAWER (With Rating/Distance Sort & Load More)
     // =========================================================
     function setNearbySortMode(mode, event) {
       if (event) event.stopPropagation();
@@ -1275,22 +1178,20 @@
 
       const itemsHtml = visiblePlaces.map((place, idx) => {
         return `
-          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
-               class="p-3 rounded-xl flex items-start justify-between gap-2.5">
+          <div class="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span style="color: var(--accent);" class="text-xs font-extrabold">${idx + 1}</span>
-                <span class="text-xs md:text-sm font-bold">${place.name}</span>
-                <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-1.5 py-0.5 rounded text-[10px] font-semibold">${place.type}</span>
-                <span class="text-[11px] font-bold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
+                <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black">${idx + 1}위</span>
+                <span class="text-xs md:text-sm font-extrabold text-slate-900">${place.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
+                <span class="text-[11px] font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
               </div>
-              <p class="text-xs font-semibold mt-1" style="color: var(--text-main);">${place.menu} <span class="font-normal" style="color: var(--text-sub);">· ${place.dist}</span></p>
-              <p class="text-[11px] mt-0.5" style="color: var(--text-sub);">${place.tip}</p>
+              <p class="text-xs font-bold text-slate-800 mt-1">🍴 ${place.menu} <span class="font-normal text-slate-500">· ${place.dist}</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${place.tip}</p>
             </div>
             <a href="https://www.google.com/maps/search/?api=1&query=${place.gmap}" target="_blank" onclick="event.stopPropagation()"
-               style="border: 1px solid var(--border-line); color: var(--text-sub);"
-               class="px-2 py-1 rounded-lg hover:bg-slate-100 text-[11px] font-semibold shrink-0 transition">
-              지도 ↗
+               class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[11px] font-extrabold shrink-0 transition">
+              구글맵 ↗
             </a>
           </div>
         `;
@@ -1298,35 +1199,34 @@
 
       const loadMoreBtnHtml = remainingCount > 0
         ? `<button onclick="showMoreNearbyPlaces('${spot.id}', ${totalCount}, event)"
-                   style="background-color: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-main);"
-                   class="flex-1 py-2 px-3 rounded-xl text-xs font-bold hover:opacity-80 transition">
-             + 주변 맛집·카페 더보기 (${remainingCount}곳 더 있음)
+                   class="flex-1 py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-extrabold hover:bg-slate-50 transition shadow-sm">
+             + 주변 맛집·카페 더보기 (${remainingCount}곳 더 있음 ▼)
            </button>`
         : totalCount > 2
         ? `<button onclick="showMoreNearbyPlaces('${spot.id}', ${totalCount}, event)"
-                   style="background-color: var(--bg-surface); border: 1px solid var(--border-line); color: var(--text-sub);"
-                   class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition">
+                   class="flex-1 py-2 px-3 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold transition">
              리스트 접기 (상위 2곳만)
            </button>`
         : '';
 
       return `
-        <div onclick="event.stopPropagation()" style="background-color: var(--bg-subtle); border-top: 1px solid var(--border-line);"
-             class="mt-3 pt-3 -mx-4 -mb-3.5 p-4 rounded-b-2xl space-y-2.5">
+        <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t border-dashed border-slate-200 bg-slate-50/90 -mx-4 -mb-4 p-4 rounded-b-3xl space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold" style="color: var(--text-sub);">
-              ${spot.name} 주변 추천 (${visiblePlaces.length}/${totalCount})
+            <span class="text-xs font-extrabold text-slate-700">
+              🍽️ ${spot.name} 근처 추천 (${visiblePlaces.length}/${totalCount})
             </span>
             <div class="flex items-center gap-1">
               <button onclick="setNearbySortMode('rating', event)"
-                      style="${nearbySortMode === 'rating' ? 'background-color: var(--text-main); color: #fff;' : 'background-color: var(--bg-surface); color: var(--text-sub); border: 1px solid var(--border-line);'}"
-                      class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition">
-                평점순
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                        nearbySortMode === 'rating' ? 'bg-slate-900 text-amber-300 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'
+                      }">
+                ⭐ 평점순
               </button>
               <button onclick="setNearbySortMode('distance', event)"
-                      style="${nearbySortMode === 'distance' ? 'background-color: var(--text-main); color: #fff;' : 'background-color: var(--bg-surface); color: var(--text-sub); border: 1px solid var(--border-line);'}"
-                      class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition">
-                거리순
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                        nearbySortMode === 'distance' ? 'bg-slate-900 text-teal-300 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'
+                      }">
+                🚶 거리순
               </button>
             </div>
           </div>
@@ -1335,8 +1235,7 @@
             ${loadMoreBtnHtml}
             <a href="https://www.google.com/maps/search/restaurants+and+cafes+near+${spot.googleQuery}/@${spot.lat},${spot.lng},15z"
                target="_blank" onclick="event.stopPropagation()"
-               style="color: var(--accent-text);"
-               class="py-1.5 px-2.5 text-xs font-bold hover:underline shrink-0">
+               class="py-1.5 px-2.5 text-xs font-extrabold text-teal-700 hover:underline shrink-0">
               구글맵 주변 검색 ↗
             </a>
           </div>
@@ -1345,7 +1244,7 @@
     }
 
     // =========================================================
-    // 7. RENDER RIGHT PANEL 1: DAY-BY-DAY PLAN (Clean Hierarchy!)
+    // 6. RENDER PANEL 1: TRIPLE-STYLE CONNECTED DAY TIMELINE
     // =========================================================
     function renderDayPlanPanel() {
       const headerEl = document.getElementById('day-plan-header');
@@ -1359,24 +1258,25 @@
       headerEl.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span style="background-color: var(--accent); color: #fff;" class="px-2.5 py-0.5 rounded-md text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-xl bg-teal-600 text-white text-xs font-black">
               DAY ${plan.day}
             </span>
-            <h2 class="heading-font text-base md:text-lg font-extrabold">${plan.title}</h2>
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 block">${plan.date} 일정</span>
+              <h2 class="text-sm md:text-base font-black text-slate-900">${plan.title}</h2>
+            </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="selectDaySubTab(${prevDay})" style="border: 1px solid var(--border-line); color: var(--text-sub);"
-                    class="px-2 py-1 rounded-lg text-xs font-semibold hover:bg-slate-100 transition">
+            <button onclick="selectDaySubTab(${prevDay})" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
               ◀ ${prevDay}일차
             </button>
-            <button onclick="selectDaySubTab(${nextDay})" style="background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-main);"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold hover:opacity-80 transition">
+            <button onclick="selectDaySubTab(${nextDay})" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
               ${nextDay}일차 ▶
             </button>
           </div>
         </div>
-        <p class="text-xs mt-1.5" style="color: var(--text-sub);">
-          동선 요약: ${plan.zoneSummary}
+        <p class="text-xs text-slate-600 mt-2.5 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200/70 font-medium">
+          💡 ${plan.zoneSummary}
         </p>
       `;
 
@@ -1388,80 +1288,79 @@
         const isDrawerOpen = !!openNearbyDrawers[spot.id];
         const nearbyCount = spot.nearbyPlaces ? spot.nearbyPlaces.length : 0;
         const zCol = getZoneColor(spot.zone);
-        const emoji = getSpotEmoji(spot.id);
 
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl transition cursor-pointer relative overflow-hidden';
-        card.style.backgroundColor = 'var(--bg-surface)';
-        // Left color accent bar matching the Zone (North=Green, Central=Amber, South=Rose) while keeping the rest of the card super clean!
-        card.style.borderLeft = `5px solid ${zCol.hex}`;
-        if (isSelected) {
-          card.style.borderTop = `2px solid var(--accent)`;
-          card.style.borderRight = `2px solid var(--accent)`;
-          card.style.borderBottom = `2px solid var(--accent)`;
-          card.style.boxShadow = '0 6px 20px rgba(0,0,0,0.08)';
-        } else {
-          card.style.borderTop = '1px solid var(--border-line)';
-          card.style.borderRight = '1px solid var(--border-line)';
-          card.style.borderBottom = '1px solid var(--border-line)';
-        }
-
-        card.onclick = () => selectEntityOnMap('spot', spot.id);
+        const stepWrap = document.createElement('div');
+        stepWrap.className = 'relative z-10 space-y-2';
 
         const wifeBadge = item.isWife
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200">★ 와이프 메모</span>`
           : '';
 
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3 min-w-0 flex-1">
-              <!-- Clean Zone-colored Step Number Badge ONLY (Removed the icon box underneath!) -->
-              <span style="background-color: ${isSelected ? 'var(--accent)' : zCol.hex}; color: #ffffff;"
-                    class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-sm shrink-0 mt-0.5">
-                ${item.step}
-              </span>
+        const transitPill = item.nextTransit
+          ? `<div class="ml-9 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/75 text-slate-600 text-[11px] font-bold">
+               <span>${item.nextTransit}</span>
+             </div>`
+          : '';
 
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold">
-                    ${spot.zoneLabel}
-                  </span>
-                  <span style="color: var(--accent);" class="text-xs font-extrabold">${item.time}</span>
-                  ${wifeBadge}
-                </div>
-                <h4 class="text-sm md:text-base font-extrabold mt-1" style="color: var(--text-main);">${item.title}</h4>
-                <p class="text-xs mt-1 leading-relaxed font-medium" style="color: var(--text-sub);">${item.memo}</p>
-              </div>
-            </div>
-
-            <!-- Right [🍽️ 맛집추천] Button -->
-            <button onclick="toggleNearbyDrawer('${spot.id}', event)"
-                    style="${isDrawerOpen
-                      ? 'background-color: #0f172a; color: #fbbf24; border: 1.5px solid #0f172a;'
-                      : 'background-color: #fffbeb; color: #92400e; border: 1.5px solid #fcd34d;'}"
-                    class="px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition flex flex-col items-center justify-center gap-0.5 shadow-sm">
-              <span>🍽️ 맛집추천</span>
-              <span class="text-[10px] opacity-90">${nearbyCount}곳 ${isDrawerOpen ? '▲' : '▼'}</span>
+        stepWrap.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <!-- Left Timeline Step Number Node (Clean Number Circle ONLY!) -->
+            <button onclick="selectEntityOnMap('spot', '${spot.id}')"
+                    style="background-color: ${isSelected ? '#0f172a' : zCol.hex}; color: #ffffff;"
+                    class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] shrink-0 mt-3.5 transition-transform ${isSelected ? 'scale-110' : ''}">
+              ${item.step}
             </button>
+
+            <!-- Travel App Timeline Card -->
+            <div onclick="selectEntityOnMap('spot', '${spot.id}')"
+                 style="border-left: 4px solid ${zCol.hex};"
+                 class="flex-1 bg-white rounded-3xl p-4 transition cursor-pointer ${
+                   isSelected ? 'ring-2 ring-teal-600 shadow-md' : 'border border-slate-200/90 shadow-sm hover:border-slate-300'
+                 }">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+                      ${spot.zoneLabel}
+                    </span>
+                    <span class="text-xs font-extrabold text-teal-700">${item.time}</span>
+                    ${wifeBadge}
+                  </div>
+                  <h4 class="text-sm md:text-base font-black text-slate-900 mt-1">${item.title}</h4>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed font-medium">${item.memo}</p>
+                </div>
+
+                <!-- Right [🍽️ 맛집추천] Pill Button -->
+                <button onclick="toggleNearbyDrawer('${spot.id}', event)"
+                        class="px-3 py-2 rounded-2xl text-xs font-extrabold shrink-0 transition flex flex-col items-center justify-center gap-0.5 ${
+                          isDrawerOpen
+                            ? 'bg-slate-900 text-amber-300 shadow-sm'
+                            : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300'
+                        }">
+                  <span>🍽️ 맛집추천</span>
+                  <span class="text-[10px] opacity-90">${nearbyCount}곳 ${isDrawerOpen ? '▲' : '▼'}</span>
+                </button>
+              </div>
+
+              ${buildNearbyFoodDrawerHtml(spot)}
+            </div>
           </div>
 
-          ${buildNearbyFoodDrawerHtml(spot)}
+          ${transitPill}
         `;
-        bodyEl.appendChild(card);
+        bodyEl.appendChild(stepWrap);
       });
 
-      // Clean Bottom Prev / Next Day Navigation
+      // Bottom Prev / Next Day App Buttons
       const bottomNav = document.createElement('div');
-      bottomNav.className = 'pt-2 pb-4 flex items-center justify-between gap-2.5';
+      bottomNav.className = 'pt-3 pb-2 flex items-center justify-between gap-2.5 pl-8';
       bottomNav.innerHTML = `
         <button onclick="selectDaySubTab(${prevDay})"
-                style="background-color: var(--bg-surface); border: 1px solid var(--border-line); color: var(--text-sub);"
-                class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition hover:opacity-80">
+                class="flex-1 py-3 px-3 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm hover:bg-slate-50 transition">
           ◀ ${prevDay}일차 일정
         </button>
         <button onclick="selectDaySubTab(${nextDay})"
-                style="background-color: var(--accent); color: #ffffff;"
-                class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition hover:opacity-90">
+                class="flex-1 py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-md shadow-teal-600/20 transition">
           다음 ${nextDay}일차 일정 보기 ▶
         </button>
       `;
@@ -1469,56 +1368,32 @@
     }
 
     // =========================================================
-    // 8. RENDER RIGHT PANEL 2 & 3: FOOD DIRECTORY, CHECKLIST, OVERVIEW
+    // 7. RENDER PANELS 2, 3, 4: FOOD GUIDE, CHECKLIST, OVERVIEW
     // =========================================================
-    function switchFoodSubView(view) {
-      const rView = document.getElementById('fview-restaurants');
-      const cView = document.getElementById('fview-checklist');
-      const rBtn = document.getElementById('fsub-restaurants');
-      const cBtn = document.getElementById('fsub-checklist');
-
-      if (view === 'restaurants') {
-        rView.classList.remove('hidden');
-        cView.classList.add('hidden');
-        rBtn.style.backgroundColor = 'var(--accent)';
-        rBtn.style.color = '#ffffff';
-        cBtn.style.backgroundColor = 'var(--bg-subtle)';
-        cBtn.style.color = 'var(--text-sub)';
-      } else {
-        rView.classList.add('hidden');
-        cView.classList.remove('hidden');
-        cBtn.style.backgroundColor = 'var(--accent)';
-        cBtn.style.color = '#ffffff';
-        rBtn.style.backgroundColor = 'var(--bg-subtle)';
-        rBtn.style.color = 'var(--text-sub)';
-      }
-    }
-
     function renderFoodDirectory() {
       const container = document.getElementById('food-directory-list');
       container.innerHTML = '';
 
       const groups = [
-        { key: 'north', title: '북부 권역 맛집 (3일차 사파리 · 그랜드월드 동선)', dayNum: 3 },
-        { key: 'central', title: '중부 권역 맛집 (1·4일차 킹콩마트 · 즈엉동 야시장 동선)', dayNum: 1 },
-        { key: 'south', title: '남부 권역 맛집 (1·2·4일차 인터컨티넨탈 · 사오비치 · 선셋타운)', dayNum: 2 }
+        { key: 'north', title: '🦒 북부 권역 맛집 (3일차 사파리 · 그랜드월드 동선)', dayNum: 3, badge: 'bg-emerald-600' },
+        { key: 'central', title: '🛒 중부 권역 맛집 (1·4일차 킹콩마트 · 즈엉동 야시장 동선)', dayNum: 1, badge: 'bg-amber-500' },
+        { key: 'south', title: '🌅 남부 권역 맛집 (1·2·4일차 인터컨티넨탈 · 사오비치 · 선셋타운)', dayNum: 2, badge: 'bg-rose-600' }
       ];
 
       groups.forEach(g => {
         const items = foodState.filter(f => f.zone === g.key);
         const cardsHtml = items.map(f => `
           <div onclick="if('${f.illustX}'){ selectEntityOnMap('food', '${f.id}'); }"
-               style="background-color: var(--bg-surface); border: 1px solid var(--border-line);"
-               class="p-3 rounded-xl flex items-start justify-between gap-2 cursor-pointer hover:border-slate-400 transition">
+               class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start justify-between gap-2 cursor-pointer hover:border-teal-500 transition">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h5 class="text-sm font-bold">${f.name}</h5>
-                ${f.nearSpot ? `<span class="text-xs" style="color: var(--text-sub);">· ${f.nearSpot}</span>` : ''}
+                <h5 class="text-sm font-black text-slate-900">${f.name}</h5>
+                ${f.nearSpot ? `<span class="text-xs text-slate-500 font-semibold">· ${f.nearSpot}</span>` : ''}
               </div>
-              <p class="text-xs font-semibold mt-1" style="color: var(--accent-text);">대표 메뉴: ${f.menu}</p>
-              ${f.tip ? `<p class="text-xs mt-0.5" style="color: var(--text-sub);">${f.tip}</p>` : ''}
+              <p class="text-xs font-extrabold text-teal-700 mt-1">🍴 대표 메뉴: ${f.menu}</p>
+              ${f.tip ? `<p class="text-xs text-slate-500 mt-0.5">${f.tip}</p>` : ''}
             </div>
-            <button onclick="event.stopPropagation(); deleteFood('${f.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+            <button onclick="event.stopPropagation(); deleteFood('${f.id}')" class="text-slate-300 hover:text-rose-600 text-xs font-bold px-1">✕</button>
           </div>
         `).join('');
 
@@ -1526,8 +1401,8 @@
         box.className = 'space-y-2';
         box.innerHTML = `
           <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold" style="color: var(--text-main);">${g.title}</span>
-            <button onclick="selectDaySubTab(${g.dayNum})" style="color: var(--accent-text);" class="text-xs font-bold hover:underline">${g.dayNum}일차 동선 →</button>
+            <span class="px-2.5 py-1 rounded-xl ${g.badge} text-white text-xs font-extrabold">${g.title}</span>
+            <button onclick="selectDaySubTab(${g.dayNum})" class="text-xs font-extrabold text-teal-700 hover:underline">${g.dayNum}일차 동선 →</button>
           </div>
           <div class="space-y-2">${cardsHtml}</div>
         `;
@@ -1558,7 +1433,7 @@
         tip: '우리 가족 추가 맛집',
         ...defaultCoords
       });
-      localStorage.setItem('pq_wife_food_v6', JSON.stringify(foodState));
+      localStorage.setItem('pq_wife_food_v7', JSON.stringify(foodState));
       document.getElementById('food-name').value = '';
       document.getElementById('food-memo').value = '';
       renderAll();
@@ -1566,7 +1441,7 @@
 
     function deleteFood(id) {
       foodState = foodState.filter(f => f.id !== id);
-      localStorage.setItem('pq_wife_food_v6', JSON.stringify(foodState));
+      localStorage.setItem('pq_wife_food_v7', JSON.stringify(foodState));
       renderAll();
     }
 
@@ -1574,34 +1449,33 @@
       const box = document.getElementById('checklist-items-box');
       box.innerHTML = '';
       const done = checklistState.filter(c => c.checked).length;
-      document.getElementById('check-status-title').textContent = `와이프의 7대 필수 버킷리스트 (${done} / 7 완료)`;
+      document.getElementById('check-status-title').textContent = `✅ 와이프의 7대 필수 코스 (${done} / 7 완료)`;
 
       checklistState.forEach((item, idx) => {
         const spot = SPOTS.find(s => s.id === item.spotId);
         const isDrawerOpen = !!openNearbyDrawers[spot.id];
         const row = document.createElement('div');
-        row.style.backgroundColor = 'var(--bg-surface)';
-        row.style.border = item.checked ? '1px solid var(--accent-border)' : '1px solid var(--border-line)';
-        row.className = `p-3.5 rounded-2xl transition ${item.checked ? 'opacity-60' : ''}`;
+        row.className = `p-4 rounded-3xl bg-white border border-slate-200/90 shadow-sm transition ${item.checked ? 'opacity-60 bg-slate-50' : ''}`;
 
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <label class="flex items-start gap-3 cursor-pointer flex-1 select-none">
               <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')"
-                     style="accent-color: var(--accent);" class="mt-1 w-4 h-4 rounded cursor-pointer" />
+                     class="mt-1 w-4 h-4 accent-teal-600 rounded cursor-pointer" />
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span style="color: var(--accent);" class="text-xs font-extrabold">0${idx + 1}</span>
-                  <span class="text-sm font-bold ${item.checked ? 'line-through' : ''}">${item.title}</span>
-                  <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[10px] font-semibold">${item.zone}</span>
+                  <span class="text-xs font-black text-teal-600">0${idx + 1}</span>
+                  <span class="text-sm font-black text-slate-900 ${item.checked ? 'line-through' : ''}">${item.title}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${item.zone}</span>
                 </div>
-                <p class="text-xs mt-0.5" style="color: var(--text-sub);">${item.desc}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
               </div>
             </label>
             <button onclick="toggleNearbyDrawer('${item.spotId}', event)"
-                    style="${isDrawerOpen ? 'background-color: var(--accent); color: #fff;' : 'background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);'}"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0">
-              맛집추천
+                    class="px-3 py-1.5 rounded-2xl text-xs font-extrabold shrink-0 ${
+                      isDrawerOpen ? 'bg-slate-900 text-amber-300' : 'bg-amber-50 text-amber-900 border border-amber-300'
+                    }">
+              🍽️ 맛집추천
             </button>
           </div>
           ${buildNearbyFoodDrawerHtml(spot)}
@@ -1612,13 +1486,13 @@
 
     function toggleCheck(id) {
       checklistState = checklistState.map(c => c.id === id ? { ...c, checked: !c.checked } : c);
-      localStorage.setItem('pq_wife_chk_v6', JSON.stringify(checklistState));
+      localStorage.setItem('pq_wife_chk_v7', JSON.stringify(checklistState));
       renderChecklist();
     }
 
     function resetChecklist() {
       checklistState = INITIAL_CHECKLIST.map(c => ({ ...c, checked: false }));
-      localStorage.setItem('pq_wife_chk_v6', JSON.stringify(checklistState));
+      localStorage.setItem('pq_wife_chk_v7', JSON.stringify(checklistState));
       renderChecklist();
     }
 
@@ -1627,9 +1501,9 @@
       container.innerHTML = '';
 
       const zones = [
-        { key: 'north', title: '북부 권역 · 숙소에서 41km (차로 1시간 · 3일차 집중)' },
-        { key: 'central', title: '중부 권역 · 숙소에서 15~20분 (1일차 & 4일차)' },
-        { key: 'south', title: '남부 권역 · 우리 숙소 베이스캠프 & 남부 해변 (1·2·4일차)' }
+        { key: 'north', title: '🦒 북부 권역 · 숙소에서 41km (차로 1시간 · 3일차 집중)', badge: 'bg-emerald-600' },
+        { key: 'central', title: '🛒 중부 권역 · 숙소에서 15~20분 (1일차 & 4일차)', badge: 'bg-amber-500' },
+        { key: 'south', title: '🌅 남부 권역 · 우리 숙소 베이스캠프 & 남부 해변 (1·2·4일차)', badge: 'bg-rose-600' }
       ];
 
       zones.forEach(z => {
@@ -1639,20 +1513,20 @@
           const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === s.id;
           return `
             <div onclick="selectEntityOnMap('spot', '${s.id}')"
-                 style="background-color: var(--bg-surface); border: ${isSelected ? '2px solid var(--accent)' : '1px solid var(--border-line)'};"
-                 class="p-3.5 rounded-2xl cursor-pointer transition">
+                 class="p-4 rounded-3xl bg-white border ${isSelected ? 'border-teal-600 ring-2 ring-teal-600' : 'border-slate-200/90'} shadow-sm cursor-pointer transition">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-sm font-extrabold">${s.name}</span>
-                    <span style="background-color: var(--bg-subtle); color: var(--text-sub);" class="px-2 py-0.5 rounded text-[11px] font-semibold">${s.wifeTime}</span>
+                    <span class="text-sm font-black text-slate-900">${s.name}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">${s.wifeTime}</span>
                   </div>
-                  <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-sub);">• ${s.wifeNotes.join('<br>• ')}</p>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">• ${s.wifeNotes.join('<br>• ')}</p>
                 </div>
                 <button onclick="toggleNearbyDrawer('${s.id}', event)"
-                        style="${isDrawerOpen ? 'background-color: var(--accent); color: #fff;' : 'background-color: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-line);'}"
-                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0">
-                  맛집추천 (${s.nearbyPlaces.length})
+                        class="px-3 py-1.5 rounded-2xl text-xs font-extrabold shrink-0 ${
+                          isDrawerOpen ? 'bg-slate-900 text-amber-300' : 'bg-amber-50 text-amber-900 border border-amber-300'
+                        }">
+                  🍽️ 맛집추천 (${s.nearbyPlaces.length})
                 </button>
               </div>
               ${buildNearbyFoodDrawerHtml(s)}
@@ -1661,9 +1535,9 @@
         }).join('');
 
         const box = document.createElement('div');
-        box.className = 'space-y-2';
+        box.className = 'space-y-2.5';
         box.innerHTML = `
-          <h4 class="text-xs font-extrabold uppercase tracking-wider px-1" style="color: var(--accent);">${z.title}</h4>
+          <div class="px-3 py-1 rounded-xl ${z.badge} text-white text-xs font-extrabold inline-block">${z.title}</div>
           <div class="space-y-2.5">${cards}</div>
         `;
         container.appendChild(box);
@@ -1671,24 +1545,25 @@
     }
 
     function renderAll() {
-      styleDaySubTabs();
+      styleDayPills();
       renderDayPlanPanel();
       renderFoodDirectory();
       renderChecklist();
       renderOverviewZones();
       renderMapAll();
+      lucide.createIcons();
     }
 
     // =========================================================
-    // 9. PHONE SIMULATOR & SKETCH MODAL
+    // 8. PHONE SIMULATOR & SKETCH MODAL
     // =========================================================
     function togglePhoneSim() {
       document.body.classList.toggle('phone-sim-mode');
-      const label = document.getElementById('phone-toggle-label');
+      const label = document.getElementById('sim-toggle-text');
       if (document.body.classList.contains('phone-sim-mode')) {
-        label.textContent = '💻 PC 화면으로 복귀';
+        label.textContent = '💻 PC 와이드 화면으로 복귀';
       } else {
-        label.textContent = '📱 모바일 화면 전환';
+        label.textContent = '📱 스마트폰 앱 프레임으로 보기';
       }
       if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 200);
     }
@@ -1703,7 +1578,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       switchMainTab('plan');
       setMapType('illust');
-      switchFoodSubView('restaurants');
       selectDaySubTab(1, false);
       lucide.createIcons();
 
