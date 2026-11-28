@@ -712,60 +712,60 @@
       { id: 'f-comnha', zone: 'north', days: [3], name: '껌냐 (Com Nha · 그랜드월드)', shortPin: '껌냐', nearSpot: '그랜드월드 분수쇼 호수 도보 2분', menu: '베트남 가정식, 반쎄오, 돼지고기 조림', tip: '3일차 그랜드월드 분수쇼 전 쾌적한 저녁 식사', illustX: 28, illustY: 28, lat: 10.3268, lng: 103.8615 }
     ];
 
-    // 3. DAY-BY-DAY DETAILED PLAN (With travel time badges between stops like a real travel app!)
-    const DAY_PLANS = {
+    // 3. WIFE'S EXACT FIXED SCHEDULE (Only what she explicitly wrote under DAY 1 ~ DAY 4 on the paper!)
+    const DAY_FIXED_PLANS = {
       1: {
-        day: 1, date: '12.12 (토)', title: '푸꾸옥 도착 & 중부 마트 · 야시장 투어',
-        zoneSummary: '공항 도착 후 15분 거리인 인터컨티넨탈에 짐을 풀고, 중부 킹콩마트와 야시장을 다녀오는 여유로운 첫날 코스',
-        routeSpotOrder: ['airport', 'hotel', 'kingkong', 'longbeach', 'nightmarket'],
-        timeline: [
-          { step: 1, time: '05:00 → 08:50', spotId: 'airport', title: '비행기 출발 → 08:50 푸꾸옥 공항 도착', memo: '와이프 메모: "5:00 비행기 / 8:50 푸꾸옥 도착"', isWife: true, nextTransit: '🚕 그랩/픽업차량 약 15분 (9km)' },
-          { step: 2, time: '09:30', spotId: 'hotel', title: '인터컨티넨탈 롱비치 리조트 얼리체크인', memo: '와이프 메모: "숙소 얼리체크인 (혹 안될시 짐보관 가능)"', isWife: true, nextTransit: '🚕 북쪽 중부 시내로 약 15분 이동' },
-          { step: 3, time: '오후 초반', spotId: 'kingkong', title: '킹콩마트 초반 방문 (후추 · 간식 장보기)', memo: '와이프 메모: "후추, 간식, 초반에 방문" — 숙소 간식·맥주·망고젤리 먼저 장보기', isWife: true, nextTransit: '🚕 리조트 해변으로 약 15분 복귀' },
-          { step: 4, time: '17:30', spotId: 'longbeach', title: '리조트 앞 롱비치 일몰 감상', memo: '와이프 체크리스트 #2: 숙소 전용 해변 또는 19층 루프탑 INK 360에서 선셋 감상', isWife: true, nextTransit: '🚕 즈엉동 시내로 약 18분 이동' },
-          { step: 5, time: '18:30 추천', spotId: 'nightmarket', title: '즈엉동 야시장 저녁 & 야시장 구경', memo: '와이프 메모: "즈엉동 야시장 - 18:30 추천"', isWife: true, nextTransit: null }
+        day: 1, date: '12.12 (토)', title: 'DAY 1 · 푸꾸옥 도착 & 인터컨티넨탈 얼리체크인',
+        zoneSummary: '와이프가 정해둔 고정 일정만 표시되어 있습니다. 아래 [가볼만한 곳] 버튼을 눌러 원하는 순서대로 오늘 일정에 추가해 보세요!',
+        defaultItems: [
+          { uid: 'fix-1-1', time: '05:00 → 08:50', spotId: 'airport', title: '✈️ 05:00 비행기 출발 → 08:50 푸꾸옥 도착', memo: '와이프 고정 일정: "5:00 비행기 / 8:50 푸꾸옥 도착"', isFixed: true },
+          { uid: 'fix-1-2', time: '08:50 이후', spotId: 'hotel', title: '🏨 숙소(인터컨티넨탈) 얼리체크인', memo: '와이프 고정 일정: "숙소 얼리체크인 (혹 안될시 짐보관 가능)"', isFixed: true }
         ]
       },
       2: {
-        day: 2, date: '12.13 (일)', title: '스노쿨링 호핑투어 & 남부 사오비치 · 선셋타운',
-        zoneSummary: '에메랄드빛 사오비치와 오후 스노쿨링 픽업 투어, 저녁 지중해풍 선셋타운까지 남부 핵심만 모은 힐링 데이',
-        routeSpotOrder: ['saobeach', 'hotel', 'sunsettown'],
-        timeline: [
-          { step: 1, time: '오전 여유', spotId: 'saobeach', title: '사오비치 해수욕 (또는 리조트 오전 수영)', memo: '와이프 체크리스트 #6: 밀가루 모래사장 사오비치 해수욕 & 야자수 그네', isWife: true, nextTransit: '🚕 리조트로 약 15분 이동 (투어 픽업 대기)' },
-          { step: 2, time: '12:30 ~ 17:45', spotId: 'hotel', title: '스노쿨링 픽업 & 바다 호핑투어', memo: '와이프 메모: "12:30 ~ 17:45 스노쿨링 픽업 (간단 간식 포함)"', isWife: true, nextTransit: '🚕 남단 선셋타운으로 약 20분 이동' },
-          { step: 3, time: '18:00 이후', spotId: 'sunsettown', title: '선셋타운 & 키스브릿지 야경 산책', memo: '와이프 체크리스트 #7: 유럽풍 해안 마을 산책 & 키스브릿지 노을/야경', isWife: true, nextTransit: null }
+        day: 2, date: '12.13 (일)', title: 'DAY 2 · 스노쿨링 투어 픽업 (12:30 ~ 17:45)',
+        zoneSummary: '와이프 고정 일정: 12:30~17:45 스노쿨링 픽업! 투어 전(오전)이나 후(저녁)에 갈 곳을 아래에서 추가하고 순서(▲/▼)를 맞춰보세요.',
+        defaultItems: [
+          { uid: 'fix-2-1', time: '12:30 ~ 17:45', spotId: 'hotel', title: '🤿 스노쿨링 픽업 투어 (간단 간식 포함)', memo: '와이프 고정 일정: "12:30 ~ 17:45 스노쿨링 픽업 (간단 간식 포함)"', isFixed: true }
         ]
       },
       3: {
-        day: 3, date: '12.14 (월)', title: '북부 빈펄사파리 오픈런 (41km) & 그랜드월드',
-        zoneSummary: '남부 숙소에서 북부까지 41km(1시간)를 올라가 사파리 오픈런과 그랜드월드 분수쇼까지 하루에 정복하는 날',
-        routeSpotOrder: ['hotel', 'safari', 'grandworld'],
-        timeline: [
-          { step: 1, time: '08:00 출발', spotId: 'hotel', title: '인터컨티넨탈 출발 → 북부 사파리 이동', memo: '와이프 지도 왼쪽 점선 메모: "41km / 1 hour" — 9시 오픈런을 위해 8시 출발', isWife: true, nextTransit: '🚗 북부까지 41km · 차량 약 1시간 이동' },
-          { step: 2, time: '09:00 ~ 16:00', spotId: 'safari', title: '오픈런! 빈펄 사파리 관람', memo: '와이프 메모: "9:00~16:00 / 먹이주기 일찍(유료) / 사파리, 주트램 포함 티켓 ok (왼쪽 탑승!)"', isWife: true, nextTransit: '🚌 무료 빈버스/그랩으로 5분 이동' },
-          { step: 3, time: '오후 ~ 저녁', spotId: 'grandworld', title: '그랜드월드 운하 야경 & 분수쇼 관람', memo: '와이프 체크리스트 #4: 베네치아 운하 산책 및 화려한 수상 분수쇼', isWife: true, nextTransit: null }
+        day: 3, date: '12.14 (월)', title: 'DAY 3 · 오픈런 빈펄 사파리 (09:00 ~ 16:00)',
+        zoneSummary: '와이프 고정 일정: 오픈런 빈펄 사파리 (숙소에서 41km · 1시간)! 사파리 이후 갈 곳(예: 그랜드월드 분수쇼)을 추가해 보세요.',
+        defaultItems: [
+          { uid: 'fix-3-1', time: '08:00 출발', spotId: 'hotel', title: '🚗 인터컨티넨탈 출발 → 북부 이동 (41km · 1시간)', memo: '와이프 지도 왼쪽 점선 메모: "41km / 1 hour"', isFixed: true },
+          { uid: 'fix-3-2', time: '09:00 ~ 16:00', spotId: 'safari', title: '🦒 오픈런 빈펄 사파리', memo: '와이프 고정 일정: "오픈런 빈펄 사파리 / 9:00~16:00 / 먹이주기 일찍(유료) / 주트램 왼쪽 탑승"', isFixed: true }
         ]
       },
       4: {
-        day: 4, date: '12.15 (화)', title: '인터컨티넨탈 12:00 체크아웃 & 마지막 쇼핑 후 귀국',
-        zoneSummary: '정오까지 5성급 리조트 수영장과 해변을 만끽한 뒤, 기념품 쇼핑과 마사지를 받고 20:45 비행기로 귀국',
-        routeSpotOrder: ['hotel', 'kingkong', 'airport'],
-        timeline: [
-          { step: 1, time: '12:00', spotId: 'hotel', title: '인터컨티넨탈 오전 휴식 & 12:00 체크아웃', memo: '와이프 메모: "12:00 체크아웃" (오전 리조트 수영장/해변 산책)', isWife: true, nextTransit: '🚕 중부 킹콩마트로 약 15분 이동' },
-          { step: 2, time: '오후 여유', spotId: 'kingkong', title: '킹콩마트 귀국 선물 쇼핑 & 마사지/저녁', memo: '1일차에 먹어보고 맛있었던 간식과 선물용 후추 추가 구매', isWife: false, nextTransit: '🚕 푸꾸옥 국제공항으로 약 12분 이동' },
-          { step: 3, time: '20:45 출발', spotId: 'airport', title: '20:45 푸꾸옥 공항 비행기 출발', memo: '와이프 메모: "20:45 비행기" — 즐거운 푸꾸옥 가족 여행 마무리!', isWife: true, nextTransit: null }
+        day: 4, date: '12.15 (화)', title: 'DAY 4 · 12:00 체크아웃 & 20:45 귀국 비행기',
+        zoneSummary: '와이프 고정 일정: 12:00 체크아웃 & 20:45 비행기! 체크아웃과 비행기 사이에 갈 곳을 추가하고 ▲ 버튼으로 순서를 끼워 넣으세요.',
+        defaultItems: [
+          { uid: 'fix-4-1', time: '12:00', spotId: 'hotel', title: '🧳 12:00 인터컨티넨탈 체크아웃', memo: '와이프 고정 일정: "12:00 체크아웃"', isFixed: true },
+          { uid: 'fix-4-2', time: '20:45', spotId: 'airport', title: '✈️ 20:45 비행기 출발 (귀국)', memo: '와이프 고정 일정: "20:45 비행기"', isFixed: true }
         ]
       }
     };
 
+    // 4. WIFE'S 7 FLEXIBLE BUCKET-LIST SPOTS (Top-right of her paper: Choose freely & order them!)
+    const FLEXIBLE_BUCKET_SPOTS = [
+      { spotId: 'safari', num: 1, title: '빈펄사파리', zoneLabel: '북부', note: '9:00~16:00 · 먹이주기 일찍(유료) · 주트램 왼쪽 탑승' },
+      { spotId: 'longbeach', num: 2, title: '롱비치 일몰', zoneLabel: '남부', note: '인터컨티넨탈 바로 앞 해변 일몰' },
+      { spotId: 'nightmarket', num: 3, title: '즈엉동 야시장', zoneLabel: '중부', note: '18:30 추천! 해산물 & 야시장 구경' },
+      { spotId: 'grandworld', num: 4, title: '그랜드월드 분수쇼', zoneLabel: '북부', note: '사파리 바로 옆 베네치아 운하 분수쇼' },
+      { spotId: 'kingkong', num: 5, title: '킹콩마트', zoneLabel: '중부', note: '후추, 간식, 초반에 방문!' },
+      { spotId: 'saobeach', num: 6, title: '사오비치 해수욕', zoneLabel: '남부', note: '밀가루 모래사장 에메랄드 해수욕' },
+      { spotId: 'sunsettown', num: 7, title: '선셋타운, 키스브릿지', zoneLabel: '남부', note: '유럽풍 마을 산책 & 키스브릿지' }
+    ];
+
     const INITIAL_CHECKLIST = [
-      { id: 'chk-1', spotId: 'safari', zone: '북부 · 3일차', title: '빈펄사파리', desc: '09:00~16:00 · 먹이주기 일찍(유료) · 주트램 왼쪽 탑승', checked: false },
-      { id: 'chk-2', spotId: 'longbeach', zone: '남부 · 1일차', title: '롱비치 일몰', desc: '인터컨티넨탈 리조트 앞 해변을 붉게 물들이는 선셋', checked: false },
-      { id: 'chk-3', spotId: 'nightmarket', zone: '중부 · 1일차', title: '야시장 (즈엉동 야시장)', desc: '18:30 방문 추천 · 해산물 & 야시장 먹거리 투어', checked: false },
-      { id: 'chk-4', spotId: 'grandworld', zone: '북부 · 3일차', title: '그랜드월드 분수쇼', desc: '베네치아 운하 야경과 화려한 수상 분수쇼 관람', checked: false },
-      { id: 'chk-5', spotId: 'kingkong', zone: '중부 · 1·4일차', title: '킹콩마트', desc: '후추 · 간식 쇼핑 · 여행 초반에 방문해서 장보기', checked: false },
-      { id: 'chk-6', spotId: 'saobeach', zone: '남부 · 2일차', title: '사오비치 해수욕', desc: '새하얀 모래사장과 에메랄드빛 바다에서 해수욕', checked: false },
-      { id: 'chk-7', spotId: 'sunsettown', zone: '남부 · 2일차', title: '선셋타운, 키스브릿지', desc: '유럽풍 해안 마을 산책 & 키스브릿지 포토 스팟', checked: false }
+      { id: 'chk-1', spotId: 'safari', zone: '북부 (3일차 오픈런 고정)', title: '빈펄사파리', desc: '09:00~16:00 · 먹이주기 일찍(유료) · 주트램 왼쪽 탑승', checked: false },
+      { id: 'chk-2', spotId: 'longbeach', zone: '남부 (유도리 선택)', title: '롱비치 일몰', desc: '인터컨티넨탈 리조트 앞 해변을 붉게 물들이는 선셋', checked: false },
+      { id: 'chk-3', spotId: 'nightmarket', zone: '중부 (유도리 선택)', title: '야시장 (즈엉동 야시장)', desc: '18:30 방문 추천 · 해산물 & 야시장 먹거리 투어', checked: false },
+      { id: 'chk-4', spotId: 'grandworld', zone: '북부 (유도리 선택)', title: '그랜드월드 분수쇼', desc: '베네치아 운하 야경과 화려한 수상 분수쇼 관람', checked: false },
+      { id: 'chk-5', spotId: 'kingkong', zone: '중부 (유도리 선택)', title: '킹콩마트', desc: '후추 · 간식 쇼핑 · 여행 초반에 방문해서 장보기', checked: false },
+      { id: 'chk-6', spotId: 'saobeach', zone: '남부 (유도리 선택)', title: '사오비치 해수욕', desc: '새하얀 모래사장과 에메랄드빛 바다에서 해수욕', checked: false },
+      { id: 'chk-7', spotId: 'sunsettown', zone: '남부 (유도리 선택)', title: '선셋타운, 키스브릿지', desc: '유럽풍 해안 마을 산책 & 키스브릿지 포토 스팟', checked: false }
     ];
 
     // STATE
@@ -783,8 +783,107 @@
     let leafletLayers = [];
     let sketchRotation = -90;
 
-    let checklistState = JSON.parse(localStorage.getItem('pq_wife_chk_v7')) || INITIAL_CHECKLIST;
-    let foodState = JSON.parse(localStorage.getItem('pq_wife_food_v7')) || DEFAULT_FOODS;
+    let checklistState = JSON.parse(localStorage.getItem('pq_wife_chk_v8')) || INITIAL_CHECKLIST;
+    let foodState = JSON.parse(localStorage.getItem('pq_wife_food_v8')) || DEFAULT_FOODS;
+
+    // Initial schedule starts ONLY with Wife's Fixed Schedule (zero arbitrary guesses!).
+    // User can add any of the 7 flexible places and reorder them (▲/▼) anywhere in the day's sequence!
+    function buildInitialDaySchedules() {
+      const init = {};
+      [1, 2, 3, 4].forEach(d => {
+        init[d] = DAY_FIXED_PLANS[d].defaultItems.map(item => ({ ...item }));
+      });
+      return init;
+    }
+
+    let customDaySchedules = JSON.parse(localStorage.getItem('pq_wife_custom_schedules_v1')) || buildInitialDaySchedules();
+
+    function saveCustomSchedules() {
+      localStorage.setItem('pq_wife_custom_schedules_v1', JSON.stringify(customDaySchedules));
+    }
+
+    function getDynamicDayPlan(dayNum) {
+      const base = DAY_FIXED_PLANS[dayNum];
+      const items = customDaySchedules[dayNum] || base.defaultItems;
+
+      // Build ordered timeline & routeSpotOrder in the exact sequence the user arranged!
+      const timeline = items.map((it, idx) => ({
+        ...it,
+        step: idx + 1,
+        badgeType: it.isFixed ? 'fixed' : 'flex'
+      }));
+
+      // Preserve exact visit order of spots for map numbering & route line
+      const routeSpotOrder = [];
+      timeline.forEach(t => {
+        if (!routeSpotOrder.includes(t.spotId)) {
+          routeSpotOrder.push(t.spotId);
+        }
+      });
+
+      return {
+        ...base,
+        routeSpotOrder,
+        timeline
+      };
+    }
+
+    // Add or Remove a flexible bucket spot on a specific Day
+    function toggleFlexSpotForDay(dayNum, spotId, event) {
+      if (event) event.stopPropagation();
+      const list = customDaySchedules[dayNum] || [];
+      const existingFlexIdx = list.findIndex(it => !it.isFixed && it.spotId === spotId);
+
+      if (existingFlexIdx >= 0) {
+        // Remove it
+        list.splice(existingFlexIdx, 1);
+      } else {
+        // Add it! (On Day 4, smartly insert before 20:45 Airport departure so user doesn't even have to press ▲)
+        const spot = SPOTS.find(s => s.id === spotId);
+        const bInfo = FLEXIBLE_BUCKET_SPOTS.find(b => b.spotId === spotId);
+        const newItem = {
+          uid: 'flex-' + dayNum + '-' + spotId + '-' + Date.now(),
+          time: spot.wifeTime || '자유 시간',
+          spotId: spot.id,
+          title: `${getSpotEmoji(spot.id)} ${spot.name}`,
+          memo: bInfo ? bInfo.note : spot.wifeNotes[0],
+          isFixed: false
+        };
+
+        if (dayNum === 4 && list.length > 0 && list[list.length - 1].spotId === 'airport') {
+          list.splice(list.length - 1, 0, newItem);
+        } else {
+          list.push(newItem);
+        }
+        selectedEntity = { type: 'spot', id: spotId };
+      }
+
+      customDaySchedules[dayNum] = list;
+      saveCustomSchedules();
+      renderAll();
+    }
+
+    // Move any item UP or DOWN in the day's visit order (순서 변경 ▲ / ▼)
+    function moveScheduleItem(dayNum, index, direction, event) {
+      if (event) event.stopPropagation();
+      const list = customDaySchedules[dayNum];
+      if (!list) return;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= list.length) return;
+
+      const temp = list[index];
+      list[index] = list[targetIndex];
+      list[targetIndex] = temp;
+
+      saveCustomSchedules();
+      renderAll();
+    }
+
+    function resetDayScheduleToFixedOnly(dayNum) {
+      customDaySchedules[dayNum] = DAY_FIXED_PLANS[dayNum].defaultItems.map(item => ({ ...item }));
+      saveCustomSchedules();
+      renderAll();
+    }
 
     function getZoneColor(zone) {
       if (zone === 'north') return { hex: '#059669', soft: '#ecfdf5', text: '#065f46', badge: 'bg-emerald-600' };
@@ -803,7 +902,7 @@
     function buildGoogleMapsCourseUrl(dayKey) {
       const orderIds = dayKey === 'all'
         ? ['safari', 'grandworld', 'nightmarket', 'kingkong', 'airport', 'hotel', 'saobeach', 'sunsettown']
-        : DAY_PLANS[dayKey].routeSpotOrder;
+        : getDynamicDayPlan(dayKey).routeSpotOrder;
 
       const coords = orderIds.map(id => {
         const s = SPOTS.find(sp => sp.id === id);
@@ -850,7 +949,7 @@
         switchMainTab('plan');
       }
       if (day !== 'all') {
-        const plan = DAY_PLANS[day];
+        const plan = getDynamicDayPlan(day);
         const mainSpotId = day === 3 ? 'safari' : plan.routeSpotOrder[0];
         selectedEntity = { type: 'spot', id: mainSpotId };
       }
@@ -893,10 +992,12 @@
           routeOrder: []
         };
       }
-      const plan = DAY_PLANS[activeDay];
+      const plan = getDynamicDayPlan(activeDay);
       const spots = SPOTS.filter(s => plan.routeSpotOrder.includes(s.id));
+      // Show on-route foods matching the zones of today's selected spots!
+      const activeZones = [...new Set(spots.map(s => s.zone))];
       const foods = showFoodOnMap
-        ? foodState.filter(f => f.days && f.days.includes(Number(activeDay)) && f.illustX)
+        ? foodState.filter(f => activeZones.includes(f.zone) && f.illustX)
         : [];
       return { spots, foods, routeOrder: plan.routeSpotOrder };
     }
@@ -916,8 +1017,8 @@
         gCourseLabel.textContent = '구글맵 전체 코스 ↗';
         badge41km.style.opacity = '1';
       } else {
-        const plan = DAY_PLANS[activeDay];
-        statusText.innerHTML = `<span class="text-teal-300">DAY ${activeDay} · ${plan.date}</span> <span class="font-medium text-slate-300 ml-1">(${spots.length}곳 동선)</span>`;
+        const plan = getDynamicDayPlan(activeDay);
+        statusText.innerHTML = `<span class="text-teal-300">DAY ${activeDay} · ${plan.date}</span> <span class="font-medium text-slate-300 ml-1">(고정+선택 ${spots.length}곳)</span>`;
         gCourseLabel.textContent = `구글맵 ${activeDay}일차 코스 ↗`;
         badge41km.style.opacity = activeDay === 3 ? '1' : '0.35';
       }
@@ -1244,14 +1345,14 @@
     }
 
     // =========================================================
-    // 6. RENDER PANEL 1: TRIPLE-STYLE CONNECTED DAY TIMELINE
+    // 6. RENDER PANEL 1: FIXED SCHEDULE + WIFE'S FLEXIBLE 7 CANDIDATE PICKER!
     // =========================================================
     function renderDayPlanPanel() {
       const headerEl = document.getElementById('day-plan-header');
       const bodyEl = document.getElementById('day-plan-body');
 
       const dayKey = activeDay === 'all' ? 1 : Number(activeDay);
-      const plan = DAY_PLANS[dayKey];
+      const plan = getDynamicDayPlan(dayKey);
       const hasPrev = dayKey > 1;
       const hasNext = dayKey < 4;
       const prevDay = dayKey - 1;
@@ -1269,6 +1370,41 @@
            </button>`
         : '';
 
+      // Flexible Candidate Chips (Wife's 7 Top-Right Spots: tap to add to today's schedule & reorder freely!)
+      const todayItems = plan.timeline;
+      const hasAddedFlex = todayItems.some(it => !it.isFixed);
+
+      const candidateChipsHtml = FLEXIBLE_BUCKET_SPOTS.map(b => {
+        const isFixedToday = todayItems.some(it => it.isFixed && it.spotId === b.spotId);
+        const isPickedToday = todayItems.some(it => !it.isFixed && it.spotId === b.spotId);
+        const emoji = getSpotEmoji(b.spotId);
+
+        if (isFixedToday) {
+          return `
+            <span class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-black flex items-center gap-1 opacity-90 cursor-default" title="이 날의 고정 일정입니다">
+              <span>📌 ${emoji} ${b.title} (고정됨)</span>
+            </span>
+          `;
+        }
+
+        // Check if picked on other days
+        const otherDays = [1, 2, 3, 4].filter(d => d !== dayKey && (customDaySchedules[d] || []).some(it => it.spotId === b.spotId));
+        const otherDayTag = otherDays.length > 0 ? `<span class="text-[9px] opacity-75">(${otherDays.join(',')}일차)</span>` : '';
+
+        return `
+          <button onclick="toggleFlexSpotForDay(${dayKey}, '${b.spotId}', event)"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1 border-2 ${
+                    isPickedToday
+                      ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                      : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                  }">
+            <span>${isPickedToday ? '✓ 추가됨' : '+ 추가'} · ${emoji} ${b.title}</span>
+            <span class="px-1 py-0.2 rounded text-[9px] ${isPickedToday ? 'bg-teal-800 text-teal-100' : 'bg-slate-100 text-slate-500'}">${b.zoneLabel}</span>
+            ${otherDayTag}
+          </button>
+        `;
+      }).join('');
+
       headerEl.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -1276,7 +1412,7 @@
               DAY ${plan.day}
             </span>
             <div>
-              <span class="text-[11px] font-bold text-slate-400 block">${plan.date} 일정</span>
+              <span class="text-[11px] font-bold text-slate-400 block">${plan.date} 정해진 일정</span>
               <h2 class="text-sm md:text-base font-black text-slate-900">${plan.title}</h2>
             </div>
           </div>
@@ -1285,36 +1421,75 @@
             ${topNextBtnHtml}
           </div>
         </div>
-        <p class="text-xs text-slate-600 mt-2.5 bg-slate-50 px-3 py-2 rounded-2xl border border-slate-200/70 font-medium">
-          💡 ${plan.zoneSummary}
-        </p>
+
+        <!-- Interactive Flexible Candidate Selector Box -->
+        <div class="mt-3 p-3 rounded-2xl bg-teal-50/70 border border-teal-200/90 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-teal-950 flex items-center gap-1">
+              ✨ 와이프 지도 우측 상단 [가볼만한 곳] — 오늘(${plan.day}일차) 갈 곳을 눌러 일정에 추가하고 순서(▲/▼)를 정하세요!
+            </span>
+            ${hasAddedFlex
+              ? `<button onclick="resetDayScheduleToFixedOnly(${dayKey})" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline shrink-0">고정 일정만 남기기 ↺</button>`
+              : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${candidateChipsHtml}
+          </div>
+        </div>
       `;
 
       bodyEl.innerHTML = '';
 
-      plan.timeline.forEach(item => {
+      plan.timeline.forEach((item, idx) => {
         const spot = SPOTS.find(s => s.id === item.spotId);
         const isSelected = selectedEntity.type === 'spot' && selectedEntity.id === spot.id;
         const isDrawerOpen = !!openNearbyDrawers[spot.id];
         const nearbyCount = spot.nearbyPlaces ? spot.nearbyPlaces.length : 0;
         const zCol = getZoneColor(spot.zone);
+        const isFixed = item.isFixed;
 
         const stepWrap = document.createElement('div');
         stepWrap.className = 'relative z-10 space-y-2';
 
-        const wifeBadge = item.isWife
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200">★ 와이프 메모</span>`
-          : '';
+        const typeBadge = isFixed
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-900 text-amber-300">📌 정해진 고정 일정</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-300">✨ 추가한 가볼만한 곳</span>`;
 
-        const transitPill = item.nextTransit
-          ? `<div class="ml-9 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/75 text-slate-600 text-[11px] font-bold">
-               <span>${item.nextTransit}</span>
-             </div>`
-          : '';
+        // Step Reordering Buttons (▲ 위로 / ▼ 아래로) + Remove button for added spots!
+        const canMoveUp = idx > 0;
+        const canMoveDown = idx < plan.timeline.length - 1;
+
+        const orderControlsHtml = `
+          <div class="inline-flex items-center gap-1 ml-auto" onclick="event.stopPropagation()">
+            <button onclick="moveScheduleItem(${dayKey}, ${idx}, -1, event)"
+                    ${!canMoveUp ? 'disabled' : ''}
+                    title="순서 위로 올리기"
+                    class="px-2 py-0.5 rounded-lg border text-[10px] font-black transition ${
+                      canMoveUp ? 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border-slate-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
+                    }">
+              ▲ 순서 위로
+            </button>
+            <button onclick="moveScheduleItem(${dayKey}, ${idx}, 1, event)"
+                    ${!canMoveDown ? 'disabled' : ''}
+                    title="순서 아래로 내리기"
+                    class="px-2 py-0.5 rounded-lg border text-[10px] font-black transition ${
+                      canMoveDown ? 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border-slate-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
+                    }">
+              ▼ 아래로
+            </button>
+            ${!isFixed
+              ? `<button onclick="toggleFlexSpotForDay(${dayKey}, '${spot.id}', event)"
+                         title="이 날 일정에서 빼기"
+                         class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-black transition">
+                   빼기 ✕
+                 </button>`
+              : ''}
+          </div>
+        `;
 
         stepWrap.innerHTML = `
           <div class="flex items-start gap-2.5">
-            <!-- Left Timeline Step Number Node (Clean Number Circle ONLY!) -->
+            <!-- Left Timeline Step Number Node -->
             <button onclick="selectEntityOnMap('spot', '${spot.id}')"
                     style="background-color: ${isSelected ? '#0f172a' : zCol.hex}; color: #ffffff;"
                     class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] shrink-0 mt-3.5 transition-transform ${isSelected ? 'scale-110' : ''}">
@@ -1327,16 +1502,20 @@
                  class="flex-1 bg-white rounded-3xl p-4 transition cursor-pointer ${
                    isSelected ? 'ring-2 ring-teal-600 shadow-md' : 'border border-slate-200/90 shadow-sm hover:border-slate-300'
                  }">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-slate-100">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${typeBadge}
+                  <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+                    ${spot.zoneLabel}
+                  </span>
+                  <span class="text-xs font-extrabold text-teal-700">${item.time}</span>
+                </div>
+                ${orderControlsHtml}
+              </div>
+
               <div class="flex items-start justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">
-                      ${spot.zoneLabel}
-                    </span>
-                    <span class="text-xs font-extrabold text-teal-700">${item.time}</span>
-                    ${wifeBadge}
-                  </div>
-                  <h4 class="text-sm md:text-base font-black text-slate-900 mt-1">${item.title}</h4>
+                  <h4 class="text-sm md:text-base font-black text-slate-900">${item.title}</h4>
                   <p class="text-xs text-slate-600 mt-1 leading-relaxed font-medium">${item.memo}</p>
                 </div>
 
@@ -1355,13 +1534,11 @@
               ${buildNearbyFoodDrawerHtml(spot)}
             </div>
           </div>
-
-          ${transitPill}
         `;
         bodyEl.appendChild(stepWrap);
       });
 
-      // Bottom Prev / Next Day App Buttons (Sequential 1 <-> 2 <-> 3 <-> 4 ONLY, no wrap-around!)
+      // Bottom Prev / Next Day App Buttons
       const bottomPrevBtnHtml = hasPrev
         ? `<button onclick="selectDaySubTab(${prevDay})"
                    class="flex-1 py-3 px-3 rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm hover:bg-slate-50 transition">
