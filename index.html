@@ -84,6 +84,8 @@
     /* Vertical Connected Timeline Line (Triple App Style!) */
     .timeline-track {
       position: relative;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .timeline-track::before {
       content: '';
@@ -94,6 +96,57 @@
       width: 2.5px;
       background: #e2e8f0;
       z-index: 0;
+    }
+    /* Long-Press Drag & Drop Styling */
+    .timeline-step-item {
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .timeline-step-item.is-dragging {
+      opacity: 0.35;
+      transform: scale(0.97);
+    }
+    .timeline-step-item.drag-insert-before::before {
+      content: '▼ 여기에 일정 끼워넣기';
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      margin-bottom: 10px;
+      margin-left: 36px;
+      border-radius: 16px;
+      border: 2px dashed #0d9488;
+      background-color: #ccfbf1;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 900;
+      animation: pulse 1s infinite;
+    }
+    .timeline-step-item.drag-insert-after::after {
+      content: '▲ 여기에 일정 끼워넣기';
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      margin-top: 10px;
+      margin-left: 36px;
+      border-radius: 16px;
+      border: 2px dashed #0d9488;
+      background-color: #ccfbf1;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 900;
+      animation: pulse 1s infinite;
+    }
+    #drag-floating-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: scale(1.03) rotate(-1deg);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28), 0 0 0 2px #0d9488;
+      border-radius: 24px;
+      background: #ffffff;
+      opacity: 0.96;
+      transition: none;
     }
 
     /* Map Pins */
@@ -829,7 +882,8 @@
       };
     }
 
-    // Open the position picker ("1번째, 2번째, 3번째... 어디에 넣을까요?") or remove if already added
+    // Tap [+ 추가] -> Immediately appends to the bottom of the Day's schedule!
+    // Tap again if already added -> Removes it!
     function toggleFlexSpotForDay(dayNum, spotId, event) {
       if (event) event.stopPropagation();
       const list = customDaySchedules[dayNum] || [];
@@ -838,80 +892,24 @@
       if (existingFlexIdx >= 0) {
         // Already added -> Remove it
         list.splice(existingFlexIdx, 1);
-        if (pendingInsertSpotId === spotId) pendingInsertSpotId = null;
-        customDaySchedules[dayNum] = list;
-        saveCustomSchedules();
-        renderAll();
       } else {
-        // Toggle position selector bar so user can choose 1번째, 2번째, 3번째... directly!
-        pendingInsertSpotId = (pendingInsertSpotId === spotId) ? null : spotId;
-        renderDayPlanPanel();
+        // Immediately append to the bottom of the schedule!
+        const spot = SPOTS.find(s => s.id === spotId);
+        const bInfo = FLEXIBLE_BUCKET_SPOTS.find(b => b.spotId === spotId);
+        if (!spot) return;
+
+        list.push({
+          uid: 'flex-' + dayNum + '-' + spotId + '-' + Date.now(),
+          time: spot.wifeTime || '자유 시간',
+          spotId: spot.id,
+          title: `${getSpotEmoji(spot.id)} ${spot.name}`,
+          memo: bInfo ? bInfo.note : spot.wifeNotes[0],
+          isFixed: false
+        });
+        selectedEntity = { type: 'spot', id: spotId };
       }
-    }
 
-    // Insert the chosen flexible spot at the exact 0-based index (0 = 1번째, 1 = 2번째, 2 = 3번째...)
-    function insertFlexSpotAtPosition(dayNum, spotId, targetIndex, event) {
-      if (event) event.stopPropagation();
-      const list = customDaySchedules[dayNum] || [];
-      const spot = SPOTS.find(s => s.id === spotId);
-      const bInfo = FLEXIBLE_BUCKET_SPOTS.find(b => b.spotId === spotId);
-      if (!spot) return;
-
-      const newItem = {
-        uid: 'flex-' + dayNum + '-' + spotId + '-' + Date.now(),
-        time: spot.wifeTime || '자유 시간',
-        spotId: spot.id,
-        title: `${getSpotEmoji(spot.id)} ${spot.name}`,
-        memo: bInfo ? bInfo.note : spot.wifeNotes[0],
-        isFixed: false
-      };
-
-      const safeIdx = Math.max(0, Math.min(targetIndex, list.length));
-      list.splice(safeIdx, 0, newItem);
-
-      pendingInsertSpotId = null;
-      selectedEntity = { type: 'spot', id: spotId };
       customDaySchedules[dayNum] = list;
-      saveCustomSchedules();
-      renderAll();
-    }
-
-    // Directly jump any existing schedule item to a new position (e.g. from 4번째 -> 2번째) via dropdown!
-    function changeScheduleItemPosition(dayNum, fromIndex, toIndexStr, event) {
-      if (event) event.stopPropagation();
-      const toIndex = Number(toIndexStr);
-      const list = customDaySchedules[dayNum];
-      if (!list || fromIndex === toIndex || toIndex < 0 || toIndex >= list.length) return;
-
-      const [movedItem] = list.splice(fromIndex, 1);
-      list.splice(toIndex, 0, movedItem);
-
-      saveCustomSchedules();
-      renderAll();
-    }
-
-    // Update custom time / memo note on any schedule item
-    function updateScheduleItemTime(dayNum, index, newTime, event) {
-      if (event) event.stopPropagation();
-      const list = customDaySchedules[dayNum];
-      if (!list || !list[index]) return;
-      list[index].time = newTime;
-      saveCustomSchedules();
-      renderAll();
-    }
-
-    // Move any item UP or DOWN in the day's visit order (순서 변경 ▲ / ▼)
-    function moveScheduleItem(dayNum, index, direction, event) {
-      if (event) event.stopPropagation();
-      const list = customDaySchedules[dayNum];
-      if (!list) return;
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= list.length) return;
-
-      const temp = list[index];
-      list[index] = list[targetIndex];
-      list[targetIndex] = temp;
-
       saveCustomSchedules();
       renderAll();
     }
@@ -920,6 +918,178 @@
       customDaySchedules[dayNum] = DAY_FIXED_PLANS[dayNum].defaultItems.map(item => ({ ...item }));
       saveCustomSchedules();
       renderAll();
+    }
+
+    // =========================================================
+    // LONG-PRESS DRAG & DROP REORDERING ENGINE (모바일 터치 꾹 누르기 & PC 마우스 꾹 누르기 완벽 지원!)
+    // =========================================================
+    let dragState = {
+      timer: null,
+      active: false,
+      dayNum: null,
+      fromIndex: null,
+      targetIndex: null,
+      insertAfter: false,
+      startX: 0,
+      startY: 0,
+      offsetY: 0,
+      itemEl: null,
+      ghostEl: null
+    };
+
+    function bindLongPressDragToStep(stepEl, dayNum, index) {
+      stepEl.dataset.stepIndex = index;
+
+      const onPointerDown = (e) => {
+        // Ignore if user clicked a button (like 맛집추천 or 빼기) inside the card
+        if (e.target.closest('button') || e.target.closest('a')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+
+        clearTimeout(dragState.timer);
+        dragState.startX = clientX;
+        dragState.startY = clientY;
+
+        // Long press threshold: 260ms
+        dragState.timer = setTimeout(() => {
+          startStepDrag(stepEl, dayNum, index, clientX, clientY);
+        }, 260);
+      };
+
+      const cancelBeforeStart = (e) => {
+        if (!dragState.active && dragState.timer) {
+          if (e && e.type === 'pointermove') {
+            const dx = Math.abs(e.clientX - dragState.startX);
+            const dy = Math.abs(e.clientY - dragState.startY);
+            if (dx > 10 || dy > 10) {
+              clearTimeout(dragState.timer);
+              dragState.timer = null;
+            }
+          } else {
+            clearTimeout(dragState.timer);
+            dragState.timer = null;
+          }
+        }
+      };
+
+      stepEl.addEventListener('pointerdown', onPointerDown);
+      stepEl.addEventListener('pointermove', cancelBeforeStart);
+      stepEl.addEventListener('pointerup', cancelBeforeStart);
+      stepEl.addEventListener('pointercancel', cancelBeforeStart);
+    }
+
+    function startStepDrag(stepEl, dayNum, index, clientX, clientY) {
+      dragState.active = true;
+      dragState.dayNum = dayNum;
+      dragState.fromIndex = index;
+      dragState.targetIndex = index;
+      dragState.insertAfter = false;
+      dragState.itemEl = stepEl;
+
+      if (navigator.vibrate) navigator.vibrate(35);
+
+      const rect = stepEl.getBoundingClientRect();
+      dragState.offsetY = clientY - rect.top;
+
+      // Create floating ghost clone
+      const ghost = stepEl.cloneNode(true);
+      ghost.id = 'drag-floating-ghost';
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.padding = '8px';
+      document.body.appendChild(ghost);
+      dragState.ghostEl = ghost;
+
+      stepEl.classList.add('is-dragging');
+
+      // Prevent touch scrolling while dragging
+      document.addEventListener('touchmove', preventTouchScrollDuringDrag, { passive: false });
+      document.addEventListener('pointermove', onStepDragMove);
+      document.addEventListener('pointerup', onStepDragEnd);
+      document.addEventListener('pointercancel', onStepDragEnd);
+    }
+
+    function preventTouchScrollDuringDrag(e) {
+      if (dragState.active) {
+        e.preventDefault();
+      }
+    }
+
+    function onStepDragMove(e) {
+      if (!dragState.active || !dragState.ghostEl) return;
+
+      const clientY = e.clientY;
+      dragState.ghostEl.style.top = `${clientY - dragState.offsetY}px`;
+
+      // Find which timeline step we are hovering over (between 1st & 2nd, etc.)
+      const allSteps = Array.from(document.querySelectorAll('#day-plan-body .timeline-step-item'));
+      allSteps.forEach(el => {
+        el.classList.remove('drag-insert-before', 'drag-insert-after');
+      });
+
+      let hoveredIdx = dragState.fromIndex;
+      let after = false;
+
+      for (let i = 0; i < allSteps.length; i++) {
+        const el = allSteps[i];
+        const r = el.getBoundingClientRect();
+        const midY = r.top + r.height / 2;
+
+        if (clientY < midY) {
+          hoveredIdx = i;
+          after = false;
+          el.classList.add('drag-insert-before');
+          break;
+        } else if (i === allSteps.length - 1) {
+          hoveredIdx = i;
+          after = true;
+          el.classList.add('drag-insert-after');
+        }
+      }
+
+      dragState.targetIndex = hoveredIdx;
+      dragState.insertAfter = after;
+    }
+
+    function onStepDragEnd() {
+      if (!dragState.active) return;
+
+      document.removeEventListener('touchmove', preventTouchScrollDuringDrag);
+      document.removeEventListener('pointermove', onStepDragMove);
+      document.removeEventListener('pointerup', onStepDragEnd);
+      document.removeEventListener('pointercancel', onStepDragEnd);
+
+      if (dragState.ghostEl) {
+        dragState.ghostEl.remove();
+        dragState.ghostEl = null;
+      }
+
+      const allSteps = Array.from(document.querySelectorAll('#day-plan-body .timeline-step-item'));
+      allSteps.forEach(el => {
+        el.classList.remove('is-dragging', 'drag-insert-before', 'drag-insert-after');
+      });
+
+      const { dayNum, fromIndex, targetIndex, insertAfter } = dragState;
+      dragState.active = false;
+      dragState.timer = null;
+
+      const list = customDaySchedules[dayNum];
+      if (!list || fromIndex === null || targetIndex === null) return;
+
+      let newIndex = insertAfter ? targetIndex + 1 : targetIndex;
+      if (fromIndex < newIndex) {
+        newIndex -= 1;
+      }
+
+      if (newIndex !== fromIndex && newIndex >= 0 && newIndex < list.length) {
+        const [moved] = list.splice(fromIndex, 1);
+        list.splice(newIndex, 0, moved);
+        saveCustomSchedules();
+        renderAll();
+      }
     }
 
     function getZoneColor(zone) {
@@ -1416,7 +1586,6 @@
         const isFixedToday = todayItems.some(it => it.isFixed && it.spotId === b.spotId);
         const pickedItemIdx = todayItems.findIndex(it => !it.isFixed && it.spotId === b.spotId);
         const isPickedToday = pickedItemIdx >= 0;
-        const isPendingInsert = pendingInsertSpotId === b.spotId;
         const emoji = getSpotEmoji(b.spotId);
 
         if (isFixedToday) {
@@ -1428,7 +1597,6 @@
           `;
         }
 
-        // Check if picked on other days
         const otherDays = [1, 2, 3, 4].filter(d => d !== dayKey && (customDaySchedules[d] || []).some(it => it.spotId === b.spotId));
         const otherDayTag = otherDays.length > 0 ? `<span class="text-[9px] opacity-75">(${otherDays.join(',')}일차)</span>` : '';
 
@@ -1437,60 +1605,14 @@
                   class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1 border-2 ${
                     isPickedToday
                       ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-                      : isPendingInsert
-                      ? 'bg-amber-400 text-slate-950 border-slate-900 ring-2 ring-amber-300 shadow-md'
                       : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                   }">
-            <span>${isPickedToday ? `✓ ${pickedItemIdx + 1}번째 일정 (터치 시 제거)` : isPendingInsert ? '▼ 아래에서 넣을 순서 선택' : '+ 추가'} · ${emoji} ${b.title}</span>
+            <span>${isPickedToday ? `✓ ${pickedItemIdx + 1}번째 추가됨` : '+ 추가'} · ${emoji} ${b.title}</span>
             <span class="px-1 py-0.2 rounded text-[9px] ${isPickedToday ? 'bg-teal-800 text-teal-100' : 'bg-slate-100 text-slate-500'}">${b.zoneLabel}</span>
             ${otherDayTag}
           </button>
         `;
       }).join('');
-
-      // Position Picker Bar (Shown when user taps a [+ 추가] chip: "1번째로 추가", "2번째로 추가", "3번째로 추가"...)
-      let positionPickerHtml = '';
-      if (pendingInsertSpotId) {
-        const pendingSpot = SPOTS.find(s => s.id === pendingInsertSpotId);
-        const totalSlots = todayItems.length + 1;
-        const slotBtns = [];
-
-        for (let pos = 0; pos < totalSlots; pos++) {
-          let contextHint = '';
-          if (pos === 0) {
-            contextHint = todayItems.length > 0 ? `(맨 처음 · ${SPOTS.find(s => s.id === todayItems[0].spotId)?.shortName || ''} 앞)` : '(첫 일정)';
-          } else if (pos === todayItems.length) {
-            contextHint = `(맨 마지막 · ${SPOTS.find(s => s.id === todayItems[pos - 1].spotId)?.shortName || ''} 뒤)`;
-          } else {
-            const prevName = SPOTS.find(s => s.id === todayItems[pos - 1].spotId)?.shortName || '';
-            const nextName = SPOTS.find(s => s.id === todayItems[pos].spotId)?.shortName || '';
-            contextHint = `(${prevName} 다음 · ${nextName} 앞)`;
-          }
-
-          slotBtns.push(`
-            <button onclick="insertFlexSpotAtPosition(${dayKey}, '${pendingInsertSpotId}', ${pos}, event)"
-                    class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-teal-600 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
-              <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black flex items-center justify-center">${pos + 1}</span>
-              <span>${pos + 1}번째 일정으로 넣기</span>
-              <span class="text-[10px] font-semibold text-slate-300">${contextHint}</span>
-            </button>
-          `);
-        }
-
-        positionPickerHtml = `
-          <div class="mt-2.5 p-3 rounded-2xl bg-amber-50 border-2 border-amber-400 shadow-sm space-y-2 animate-fadeIn">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-slate-900">
-                🎯 [${getSpotEmoji(pendingSpot.id)} ${pendingSpot.name}]을(를) ${plan.day}일차의 몇 번째 일정으로 넣을까요?
-              </span>
-              <button onclick="pendingInsertSpotId = null; renderDayPlanPanel();" class="text-xs font-bold text-slate-500 hover:text-slate-900">취소 ✕</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${slotBtns.join('')}
-            </div>
-          </div>
-        `;
-      }
 
       headerEl.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -1513,16 +1635,15 @@
         <div class="mt-3 p-3 rounded-2xl bg-teal-50/70 border border-teal-200/90 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-black text-teal-950 flex items-center gap-1">
-              ✨ 와이프의 [가볼만한 곳] — 장소를 누르면 1번째, 2번째, 3번째 등 원하는 위치에 바로 끼워 넣을 수 있어요!
+              ✨ 가볼만한 곳 (+ 누르면 맨 밑에 추가되고, 일정을 꾹 눌러 끌어서 첫 번째·두 번째 사이 어디든 이동하세요!)
             </span>
             ${hasAddedFlex
-              ? `<button onclick="resetDayScheduleToFixedOnly(${dayKey})" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline shrink-0">초기 고정 일정으로 리셋 ↺</button>`
+              ? `<button onclick="resetDayScheduleToFixedOnly(${dayKey})" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline shrink-0">고정 일정만 남기기 ↺</button>`
               : ''}
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${candidateChipsHtml}
           </div>
-          ${positionPickerHtml}
         </div>
       `;
 
@@ -1537,43 +1658,17 @@
         const isFixed = item.isFixed;
 
         const stepWrap = document.createElement('div');
-        stepWrap.className = 'relative z-10 space-y-2';
+        stepWrap.className = 'timeline-step-item relative z-10 space-y-2 cursor-grab active:cursor-grabbing';
 
         const typeBadge = isFixed
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-900 text-amber-300">📌 고정 일정</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-300">✨ 추가한 일정</span>`;
 
-        // Direct Step Position Dropdown ("1번째 순서", "2번째 순서", "3번째 순서"...) + ▲/▼ + Remove!
-        const canMoveUp = idx > 0;
-        const canMoveDown = idx < plan.timeline.length - 1;
-
-        const positionOptionsHtml = plan.timeline.map((_, optIdx) => `
-          <option value="${optIdx}" ${optIdx === idx ? 'selected' : ''}>${optIdx + 1}번째 순서로</option>
-        `).join('');
-
-        const orderControlsHtml = `
-          <div class="inline-flex items-center gap-1 ml-auto flex-wrap" onclick="event.stopPropagation()">
-            <select onchange="changeScheduleItemPosition(${dayKey}, ${idx}, this.value, event)"
-                    title="몇 번째 순서로 갈지 바로 선택"
-                    class="px-2 py-0.5 rounded-lg bg-teal-50 border border-teal-300 text-teal-900 text-[11px] font-black cursor-pointer focus:outline-none">
-              ${positionOptionsHtml}
-            </select>
-            <button onclick="moveScheduleItem(${dayKey}, ${idx}, -1, event)"
-                    ${!canMoveUp ? 'disabled' : ''}
-                    title="한 칸 위로"
-                    class="px-1.5 py-0.5 rounded-lg border text-[10px] font-black transition ${
-                      canMoveUp ? 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border-slate-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
-                    }">
-              ▲
-            </button>
-            <button onclick="moveScheduleItem(${dayKey}, ${idx}, 1, event)"
-                    ${!canMoveDown ? 'disabled' : ''}
-                    title="한 칸 아래로"
-                    class="px-1.5 py-0.5 rounded-lg border text-[10px] font-black transition ${
-                      canMoveDown ? 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border-slate-300' : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
-                    }">
-              ▼
-            </button>
+        const rightControlsHtml = `
+          <div class="inline-flex items-center gap-1.5 ml-auto">
+            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-0.5">
+              <span>☰ 꾹 눌러 이동</span>
+            </span>
             ${!isFixed
               ? `<button onclick="toggleFlexSpotForDay(${dayKey}, '${spot.id}', event)"
                          title="이 날 일정에서 빼기"
@@ -1596,7 +1691,7 @@
             <!-- Travel App Timeline Card -->
             <div onclick="selectEntityOnMap('spot', '${spot.id}')"
                  style="border-left: 4px solid ${zCol.hex};"
-                 class="flex-1 bg-white rounded-3xl p-4 transition cursor-pointer ${
+                 class="flex-1 bg-white rounded-3xl p-4 transition ${
                    isSelected ? 'ring-2 ring-teal-600 shadow-md' : 'border border-slate-200/90 shadow-sm hover:border-slate-300'
                  }">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-slate-100">
@@ -1607,7 +1702,7 @@
                   </span>
                   <span class="text-xs font-extrabold text-teal-700">${item.time}</span>
                 </div>
-                ${orderControlsHtml}
+                ${rightControlsHtml}
               </div>
 
               <div class="flex items-start justify-between gap-2.5">
@@ -1632,6 +1727,9 @@
             </div>
           </div>
         `;
+
+        // Bind Long-Press Drag & Drop to this card!
+        bindLongPressDragToStep(stepWrap, dayKey, idx);
         bodyEl.appendChild(stepWrap);
       });
 
