@@ -97,52 +97,42 @@
       background: #e2e8f0;
       z-index: 0;
     }
-    /* Long-Press Drag & Drop Styling */
+    /* Long-Press Drag & Drop with Live Smooth Card Shifting (iOS/Android Native Feel!) */
     .timeline-step-item {
-      transition: transform 0.18s ease, opacity 0.18s ease;
+      transition: transform 0.25s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.18s ease;
+      will-change: transform;
+    }
+    .timeline-step-item.no-transition {
+      transition: none !important;
     }
     .timeline-step-item.is-dragging {
-      opacity: 0.35;
-      transform: scale(0.97);
+      opacity: 0 !important;
+      pointer-events: none;
     }
-    .timeline-step-item.drag-insert-before::before {
-      content: '▼ 여기에 일정 끼워넣기';
+    /* Visual Drop Slot Indicator Box that follows the gap */
+    #drag-slot-placeholder {
+      position: absolute;
+      left: 36px;
+      right: 0;
+      border-radius: 24px;
+      border: 2.5px dashed #0d9488;
+      background-color: rgba(204, 251, 241, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 36px;
-      margin-bottom: 10px;
-      margin-left: 36px;
-      border-radius: 16px;
-      border: 2px dashed #0d9488;
-      background-color: #ccfbf1;
       color: #0f766e;
       font-size: 12px;
       font-weight: 900;
-      animation: pulse 1s infinite;
-    }
-    .timeline-step-item.drag-insert-after::after {
-      content: '▲ 여기에 일정 끼워넣기';
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 36px;
-      margin-top: 10px;
-      margin-left: 36px;
-      border-radius: 16px;
-      border: 2px dashed #0d9488;
-      background-color: #ccfbf1;
-      color: #0f766e;
-      font-size: 12px;
-      font-weight: 900;
-      animation: pulse 1s infinite;
+      pointer-events: none;
+      z-index: 5;
+      transition: top 0.22s cubic-bezier(0.2, 0.85, 0.25, 1), height 0.2s ease;
     }
     #drag-floating-ghost {
       position: fixed;
       z-index: 9999;
       pointer-events: none;
-      transform: scale(1.03) rotate(-1deg);
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28), 0 0 0 2px #0d9488;
+      transform: scale(1.03) rotate(-0.8deg);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.3), 0 0 0 2.5px #0d9488;
       border-radius: 24px;
       background: #ffffff;
       opacity: 0.96;
@@ -921,27 +911,32 @@
     }
 
     // =========================================================
-    // LONG-PRESS DRAG & DROP REORDERING ENGINE (모바일 터치 꾹 누르기 & PC 마우스 꾹 누르기 완벽 지원!)
+    // LONG-PRESS DRAG & DROP REORDERING ENGINE WITH LIVE SMOOTH CARD SHIFTING!
+    // When dragging an item between 1st & 2nd, existing cards physically slide up/down to open a full card-sized space!
     // =========================================================
     let dragState = {
       timer: null,
       active: false,
       dayNum: null,
       fromIndex: null,
-      targetIndex: null,
-      insertAfter: false,
+      currentSlotIndex: null,
       startX: 0,
       startY: 0,
       offsetY: 0,
+      shiftDistance: 0,
+      itemHeight: 0,
+      stepEls: [],
+      baseRects: [],
+      trackRectTop: 0,
       itemEl: null,
-      ghostEl: null
+      ghostEl: null,
+      placeholderEl: null
     };
 
     function bindLongPressDragToStep(stepEl, dayNum, index) {
       stepEl.dataset.stepIndex = index;
 
       const onPointerDown = (e) => {
-        // Ignore if user clicked a button (like 맛집추천 or 빼기) inside the card
         if (e.target.closest('button') || e.target.closest('a')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -952,10 +947,9 @@
         dragState.startX = clientX;
         dragState.startY = clientY;
 
-        // Long press threshold: 260ms
         dragState.timer = setTimeout(() => {
           startStepDrag(stepEl, dayNum, index, clientX, clientY);
-        }, 260);
+        }, 250);
       };
 
       const cancelBeforeStart = (e) => {
@@ -981,31 +975,60 @@
     }
 
     function startStepDrag(stepEl, dayNum, index, clientX, clientY) {
+      const trackEl = document.getElementById('day-plan-body');
+      const allSteps = Array.from(trackEl.querySelectorAll('.timeline-step-item'));
+      if (allSteps.length < 2) return;
+
       dragState.active = true;
       dragState.dayNum = dayNum;
       dragState.fromIndex = index;
-      dragState.targetIndex = index;
-      dragState.insertAfter = false;
+      dragState.currentSlotIndex = index;
       dragState.itemEl = stepEl;
+      dragState.stepEls = allSteps;
+
+      // Record original unshifted bounding rects for every card
+      const trackRect = trackEl.getBoundingClientRect();
+      dragState.trackRectTop = trackRect.top;
+      dragState.baseRects = allSteps.map(el => el.getBoundingClientRect());
+
+      const rect = dragState.baseRects[index];
+      dragState.itemHeight = rect.height;
+      // Compute exact vertical distance (card height + vertical gap) to shift sibling cards
+      if (allSteps.length > 1) {
+        const gap = index < allSteps.length - 1
+          ? (dragState.baseRects[index + 1].top - rect.bottom)
+          : (rect.top - dragState.baseRects[index - 1].bottom);
+        dragState.shiftDistance = rect.height + Math.max(8, gap);
+      } else {
+        dragState.shiftDistance = rect.height + 12;
+      }
+
+      dragState.offsetY = clientY - rect.top;
 
       if (navigator.vibrate) navigator.vibrate(35);
 
-      const rect = stepEl.getBoundingClientRect();
-      dragState.offsetY = clientY - rect.top;
+      // 1. Create visual drop-slot placeholder box that sits in the opened gap!
+      const placeholder = document.createElement('div');
+      placeholder.id = 'drag-slot-placeholder';
+      placeholder.style.height = `${rect.height}px`;
+      placeholder.style.top = `${rect.top - trackRect.top}px`;
+      placeholder.innerHTML = `<span>✨ 여기에 ${index + 1}번째 일정으로 놓기</span>`;
+      trackEl.appendChild(placeholder);
+      dragState.placeholderEl = placeholder;
 
-      // Create floating ghost clone
+      // 2. Create floating ghost card following the finger/cursor
       const ghost = stepEl.cloneNode(true);
       ghost.id = 'drag-floating-ghost';
       ghost.style.width = `${rect.width}px`;
       ghost.style.left = `${rect.left}px`;
       ghost.style.top = `${rect.top}px`;
-      ghost.style.padding = '8px';
+      ghost.style.padding = '6px';
       document.body.appendChild(ghost);
       dragState.ghostEl = ghost;
 
+      // Hide original card in-place so the gap is visible
       stepEl.classList.add('is-dragging');
 
-      // Prevent touch scrolling while dragging
       document.addEventListener('touchmove', preventTouchScrollDuringDrag, { passive: false });
       document.addEventListener('pointermove', onStepDragMove);
       document.addEventListener('pointerup', onStepDragEnd);
@@ -1018,40 +1041,75 @@
       }
     }
 
+    function updateShiftedCardsAndPlaceholder(newSlotIdx) {
+      const { fromIndex, stepEls, shiftDistance, baseRects, trackRectTop, itemHeight, placeholderEl } = dragState;
+
+      // Shift sibling cards smoothly via translateY to open up the space at newSlotIdx!
+      stepEls.forEach((el, i) => {
+        if (i === fromIndex) return;
+        let offset = 0;
+        if (fromIndex < newSlotIdx && i > fromIndex && i <= newSlotIdx) {
+          // Dragging downwards: cards between (fromIndex+1 .. newSlotIdx) slide UP
+          offset = -shiftDistance;
+        } else if (fromIndex > newSlotIdx && i >= newSlotIdx && i < fromIndex) {
+          // Dragging upwards: cards between (newSlotIdx .. fromIndex-1) slide DOWN to make room!
+          offset = shiftDistance;
+        }
+        el.style.transform = offset !== 0 ? `translateY(${offset}px)` : '';
+      });
+
+      // Move the dashed drop-slot placeholder into the newly opened gap
+      if (placeholderEl) {
+        let slotTop = 0;
+        if (newSlotIdx === fromIndex) {
+          slotTop = baseRects[fromIndex].top - trackRectTop;
+        } else if (newSlotIdx < fromIndex) {
+          slotTop = baseRects[newSlotIdx].top - trackRectTop;
+        } else {
+          // When dragging down, the slot lands at the bottom of newSlotIdx's original rect minus itemHeight
+          slotTop = (baseRects[newSlotIdx].bottom - itemHeight) - trackRectTop;
+        }
+        placeholderEl.style.top = `${slotTop}px`;
+        placeholderEl.innerHTML = `<span>✨ 여기에 ${newSlotIdx + 1}번째 순서로 끼워넣기</span>`;
+      }
+    }
+
     function onStepDragMove(e) {
       if (!dragState.active || !dragState.ghostEl) return;
 
       const clientY = e.clientY;
-      dragState.ghostEl.style.top = `${clientY - dragState.offsetY}px`;
+      const ghostTop = clientY - dragState.offsetY;
+      const ghostCenterY = ghostTop + dragState.itemHeight / 2;
+      dragState.ghostEl.style.top = `${ghostTop}px`;
 
-      // Find which timeline step we are hovering over (between 1st & 2nd, etc.)
-      const allSteps = Array.from(document.querySelectorAll('#day-plan-body .timeline-step-item'));
-      allSteps.forEach(el => {
-        el.classList.remove('drag-insert-before', 'drag-insert-after');
-      });
-
-      let hoveredIdx = dragState.fromIndex;
-      let after = false;
-
-      for (let i = 0; i < allSteps.length; i++) {
-        const el = allSteps[i];
-        const r = el.getBoundingClientRect();
+      // Determine target slot index based on the dragged card's center Y relative to original slot centers
+      const { baseRects } = dragState;
+      let newSlotIdx = 0;
+      for (let i = 0; i < baseRects.length; i++) {
+        const r = baseRects[i];
         const midY = r.top + r.height / 2;
-
-        if (clientY < midY) {
-          hoveredIdx = i;
-          after = false;
-          el.classList.add('drag-insert-before');
+        if (ghostCenterY > midY) {
+          newSlotIdx = i;
+        }
+      }
+      // Fine-tune upward drag so crossing the upper half of a card immediately pushes it down
+      for (let i = 0; i < baseRects.length; i++) {
+        const r = baseRects[i];
+        const midY = r.top + r.height / 2;
+        if (ghostCenterY < midY) {
+          newSlotIdx = i;
           break;
-        } else if (i === allSteps.length - 1) {
-          hoveredIdx = i;
-          after = true;
-          el.classList.add('drag-insert-after');
+        }
+        if (i === baseRects.length - 1) {
+          newSlotIdx = i;
         }
       }
 
-      dragState.targetIndex = hoveredIdx;
-      dragState.insertAfter = after;
+      if (newSlotIdx !== dragState.currentSlotIndex) {
+        dragState.currentSlotIndex = newSlotIdx;
+        if (navigator.vibrate) navigator.vibrate(12);
+        updateShiftedCardsAndPlaceholder(newSlotIdx);
+      }
     }
 
     function onStepDragEnd() {
@@ -1066,30 +1124,31 @@
         dragState.ghostEl.remove();
         dragState.ghostEl = null;
       }
+      if (dragState.placeholderEl) {
+        dragState.placeholderEl.remove();
+        dragState.placeholderEl = null;
+      }
 
-      const allSteps = Array.from(document.querySelectorAll('#day-plan-body .timeline-step-item'));
-      allSteps.forEach(el => {
-        el.classList.remove('is-dragging', 'drag-insert-before', 'drag-insert-after');
-      });
-
-      const { dayNum, fromIndex, targetIndex, insertAfter } = dragState;
+      const { dayNum, fromIndex, currentSlotIndex, stepEls } = dragState;
       dragState.active = false;
       dragState.timer = null;
 
+      // Reset temporary transforms without animation flicker before re-rendering
+      stepEls.forEach(el => {
+        el.classList.add('no-transition');
+        el.classList.remove('is-dragging');
+        el.style.transform = '';
+      });
+
       const list = customDaySchedules[dayNum];
-      if (!list || fromIndex === null || targetIndex === null) return;
+      if (!list || fromIndex === null || currentSlotIndex === null) return;
 
-      let newIndex = insertAfter ? targetIndex + 1 : targetIndex;
-      if (fromIndex < newIndex) {
-        newIndex -= 1;
-      }
-
-      if (newIndex !== fromIndex && newIndex >= 0 && newIndex < list.length) {
+      if (currentSlotIndex !== fromIndex && currentSlotIndex >= 0 && currentSlotIndex < list.length) {
         const [moved] = list.splice(fromIndex, 1);
-        list.splice(newIndex, 0, moved);
+        list.splice(currentSlotIndex, 0, moved);
         saveCustomSchedules();
-        renderAll();
       }
+      renderAll();
     }
 
     function getZoneColor(zone) {
