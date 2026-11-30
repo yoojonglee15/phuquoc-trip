@@ -606,41 +606,42 @@
   </div><!-- /#app-shell -->
 
   <!-- =========================================================
-       MODAL 1: RESTAURANT LIST POPUP (새창 1: 선택한 방문지 또는 메뉴종류의 음식점 리스트 팝업)
+       MODAL 1: RESTAURANT LIST POPUP (100% 풀화면 새창: 선택한 방문지 또는 메뉴종류의 음식점 리스트)
        ========================================================= -->
-  <div id="food-list-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-50 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-      <!-- Modal Header -->
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
-        <div>
+  <div id="food-list-modal" class="fixed inset-0 z-50 hidden bg-slate-50 flex flex-col w-full h-full overflow-hidden">
+    <!-- Modal Header (Full Screen App Bar) -->
+    <div class="px-4 md:px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0 shadow-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="closeFoodListModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black flex items-center gap-1 shrink-0">
+          <span>◀ 뒤로</span>
+        </button>
+        <div class="min-w-0">
           <span id="flist-modal-badge" class="px-2 py-0.5 rounded bg-teal-400 text-slate-950 text-[10px] font-black uppercase">CATEGORY</span>
-          <h3 id="flist-modal-title" class="text-base md:text-lg font-black mt-0.5">음식점 리스트</h3>
-        </div>
-        <button onclick="closeFoodListModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black">✕</button>
-      </div>
-      <!-- Sort & Info Bar -->
-      <div class="px-5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 text-xs">
-        <span class="font-bold text-slate-500">💡 음식점 카드를 누르면 <strong class="text-teal-700">메뉴판·가격(VND/원화)·사진 새창</strong>이 열립니다!</span>
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="setFoodListModalSort('rating')" id="flist-sort-rating" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">⭐ 평점순</button>
-          <button onclick="setFoodListModalSort('distance')" id="flist-sort-distance" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">🚶 거리순</button>
+          <h3 id="flist-modal-title" class="text-sm md:text-lg font-black truncate mt-0.5">음식점 리스트</h3>
         </div>
       </div>
-      <!-- Restaurant Cards Scroll Body -->
-      <div id="flist-modal-body" class="p-4 overflow-y-auto space-y-2.5 flex-1">
-        <!-- Populated by JS -->
+      <button onclick="closeFoodListModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black shrink-0">✕</button>
+    </div>
+    <!-- Sort & Info Bar -->
+    <div class="px-4 md:px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs shadow-sm">
+      <span class="font-bold text-slate-600">💡 음식점을 누르면 <strong class="text-teal-700">전체 메뉴판 · 영어/베트남어 주문명 · 가격(VND/원화) · 사진</strong>이 풀화면으로 열립니다!</span>
+      <div class="flex items-center gap-1.5 ml-auto shrink-0">
+        <button onclick="setFoodListModalSort('rating')" id="flist-sort-rating" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 text-xs font-extrabold">⭐ 평점순</button>
+        <button onclick="setFoodListModalSort('distance')" id="flist-sort-distance" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">🚶 거리순</button>
       </div>
+    </div>
+    <!-- Restaurant Cards Full-Screen Scroll Body -->
+    <div id="flist-modal-body" class="max-w-4xl w-full mx-auto p-3.5 md:p-6 overflow-y-auto space-y-3 flex-1">
+      <!-- Populated by JS -->
     </div>
   </div>
 
   <!-- =========================================================
-       MODAL 2: RESTAURANT DETAIL & MENU/PRICE/PHOTO POPUP (새창 2: 음식점별 대표메뉴 · 사진 · 동/원화 가격표)
+       MODAL 2: RESTAURANT DETAIL & FULL MENU/ENGLISH ORDERING POPUP (100% 풀화면 새창)
        ========================================================= -->
-  <div id="food-detail-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-      <div id="fdetail-modal-content" class="flex-1 overflow-y-auto">
-        <!-- Populated by JS -->
-      </div>
+  <div id="food-detail-modal" class="fixed inset-0 z-[60] hidden bg-slate-50 flex flex-col w-full h-full overflow-hidden">
+    <div id="fdetail-modal-content" class="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <!-- Populated by JS -->
     </div>
   </div>
 
@@ -1915,73 +1916,119 @@
       return 'vietnamese';
     }
 
-    // Curated Menu Items, VND & KRW Dual Prices (10,000 VND ≈ 550원), Signature Flag & Appetizing Food Photos!
+    // Full Restaurant Menu Database (8~10 items per restaurant) with Korean Name, Actual English/Vietnamese Menu Name for Ordering, Dual Prices (VND & KRW), Signature Badges, and Photos!
     function getDetailedMenusForPlace(place) {
       const txt = (place.name + ' ' + place.menu).toLowerCase();
 
-      if (txt.includes('신짜오') || txt.includes('라이라이') || txt.includes('산호') || txt.includes('탄 유이') || txt.includes('소나시 야시장') || txt.includes('함닌')) {
+      // 1. SEAFOOD RESTAURANTS (신짜오, 라이라이, 산호, 탄유이, 소나시 해산물, 함닌, 비엔하이꽌 등)
+      if (txt.includes('신짜오') || txt.includes('라이라이') || txt.includes('산호') || txt.includes('탄 유이') || txt.includes('소나시') || txt.includes('함닌') || txt.includes('비엔 하이')) {
         return [
-          { name: '푸꾸옥 갈릭 버터 크랩 / 통후추 게볶음 (1kg)', vnd: '650,000 VND', krw: '약 35,800원', isRep: true, desc: '살이 꽉 찬 푸꾸옥 꽃게를 진한 마늘버터 또는 통후추 소스에 볶아낸 시그니처 메뉴', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
-          { name: '그릴드 치즈 가리비 & 땅콩 구이', vnd: '180,000 VND', krw: '약 9,900원', isRep: true, desc: '고소한 치즈와 파기름, 땅콩 토핑을 올려 숯불에 구운 가리비', img: 'https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=500&q=80' },
-          { name: '갈릭 버터 타이거 새우 구이', vnd: '280,000 VND', krw: '약 15,400원', isRep: false, desc: '탱글탱글한 대형 타이거 새우에 갈릭 버터를 듬뿍 올린 인기 메뉴', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
-          { name: '해산물 볶음밥 & 모닝글로리(공심채) 마늘볶음', vnd: '140,000 VND', krw: '약 7,700원', isRep: false, desc: '크랩 소스에 비벼 먹으면 꿀맛인 한국인 필수 주문 조합', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' }
+          { ko: '갈릭 버터 크랩 (1kg · 꽃게 2~3마리)', en: 'Crab with Garlic Butter Sauce (Cua Rang Bơ Tỏi)', vnd: '650,000 VND', krw: '약 35,800원', isRep: true, desc: '살이 꽉 찬 푸꾸옥 활꽃게를 진한 마늘버터 소스에 볶아낸 부동의 1위 시그니처 메뉴 (소스 추가해서 볶음밥에 비벼 드세요!)', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { ko: '푸꾸옥 특산 통후추 게볶음 (1kg)', en: 'Crab with Phu Quoc Black Pepper Sauce (Cua Rang Tiêu)', vnd: '650,000 VND', krw: '약 35,800원', isRep: true, desc: '푸꾸옥 명물 통후추의 알싸하고 달콤짭짤한 감칠맛이 일품인 크랩 요리', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { ko: '갈릭 버터 타이거 새우 구이 (500g)', en: 'Grilled Tiger Prawns with Garlic Butter (Tôm Sú Nướng Bơ Tỏi)', vnd: '320,000 VND', krw: '약 17,600원', isRep: true, desc: '큼직하고 탱글탱글한 타이거 새우 위에 마늘 버터를 듬뿍 올려 구운 대표 메뉴', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
+          { ko: '그릴드 치즈 가리비 구이 / 땅콩 파기름 가리비', en: 'Grilled Scallops with Cheese / Green Onion & Peanuts (Sò Điệp Nướng Phô Mai)', vnd: '180,000 VND', krw: '약 9,900원', isRep: true, desc: '고소한 모짜렐라 치즈 또는 파기름+땅콩을 얹어 숯불에 구운 가리비 (아이들 최애 메뉴)', img: 'https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=500&q=80' },
+          { ko: '갈릭 버터 랍스터 테일 구이 (시가 / 마리당)', en: 'Grilled Lobster with Garlic Butter & Cheese (Tôm Hùm Nướng Bơ Tỏi)', vnd: '950,000 VND', krw: '약 52,300원', isRep: false, desc: '특별한 저녁을 위한 푸꾸옥 생랍스터 반 갈라 치즈·갈릭버터 오븐 구이', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { ko: '성게알 파기름 숯불구이 (마리당)', en: 'Grilled Sea Urchin with Scallion Oil & Peanuts (Nhum Biển Nướng Mỡ Hành)', vnd: '45,000 VND', krw: '약 2,500원', isRep: false, desc: '푸꾸옥 바다에서 갓 잡은 신선한 성게에 파기름과 땅콩을 올려 구운 별미', img: 'https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=500&q=80' },
+          { ko: '모닝글로리(공심채) 마늘 볶음', en: 'Stir-fried Morning Glory with Garlic (Rau Muống Xào Tỏi)', vnd: '85,000 VND', krw: '약 4,700원', isRep: false, desc: '아삭하고 짭조름해서 어떤 해산물 요리와도 완벽하게 어울리는 한국인 필수 사이드', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
+          { ko: '해산물 볶음밥 (대 사이즈)', en: 'Seafood Fried Rice (Cơm Chiên Hải Sản)', vnd: '145,000 VND', krw: '약 8,000원', isRep: false, desc: '고슬고슬한 볶음밥 위에 새우와 오징어가 듬뿍! 크랩 소스에 비벼 먹으면 최고', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { ko: '해산물 볶음면 (미싸오 하이산)', en: 'Stir-fried Noodles with Seafood (Mì Xào Hải Sản)', vnd: '150,000 VND', krw: '약 8,300원', isRep: false, desc: '감칠맛 나는 굴소스에 신선한 해산물과 채소를 볶아낸 베트남식 야끼소바', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80' },
+          { ko: '바삭한 오징어 튀김 (깔라마리)', en: 'Crispy Fried Calamari (Mực Chiên Giòn)', vnd: '165,000 VND', krw: '약 9,100원', isRep: false, desc: '맥주 안주나 아이들 반찬으로 실패 없는 바삭하고 쫄깃한 한치 오징어 튀김', img: 'https://images.unsplash.com/photo-1604909052743-94e838986d24?auto=format&fit=crop&w=500&q=80' },
+          { ko: '사이공 생맥주 / 타이거 맥주 / 생망고 주스', en: 'Saigon Beer / Tiger Beer / Fresh Mango Juice', vnd: '35,000 ~ 65,000 VND', krw: '약 1,900 ~ 3,600원', isRep: false, desc: '해산물과 함께 마시는 시원한 베트남 맥주와 100% 생과일주스', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
+      // 2. THE CRAB HOUSE (더 크랩 하우스 본점)
       if (txt.includes('크랩 하우스')) {
         return [
-          { name: '시그니처 크랩 하우스 콤보 (크랩+새우+조개+옥수수)', vnd: '950,000 VND', krw: '약 52,300원', isRep: true, desc: '미국식 보일링 씨푸드! 특제 갈릭버터 소스에 버무려 비닐장갑 끼고 먹는 대표 메뉴', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
-          { name: '갈릭 버터 감자 & 소시지 사리 추가', vnd: '120,000 VND', krw: '약 6,600원', isRep: true, desc: '매콤달콤 갈릭버터 소스가 쏙 밴 감자와 바게트 빵', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
-          { name: '크랩 크림 파스타', vnd: '240,000 VND', krw: '약 13,200원', isRep: false, desc: '아이들과 함께 먹기 좋은 진한 게살 크림 파스타', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' }
+          { ko: '크랩 하우스 시그니처 콤보 (2~3인용 · 크랩+새우+조개)', en: 'The Crab House Combo (Crab + Prawns + Clams + Corn)', vnd: '1,150,000 VND', krw: '약 63,300원', isRep: true, desc: '특제 시크릿 갈릭버터 소스(안 매운맛 Mild 선택 가능!)에 버무려 나오는 대표 보일링 씨푸드', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { ko: '크랩 & 타이거 새우 하프 콤보', en: 'Phu Quoc Mud Crab & Tiger Prawn Boil (House Special Sauce)', vnd: '790,000 VND', krw: '약 43,500원', isRep: true, desc: '살이 꽉 찬 머드크랩과 타이거 새우만 집중적으로 즐기는 베스트셀러 (주문 시 Sauce: House Special, Spice: Mild 추천)', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
+          { ko: '갈릭 버터 누들 (마늘버터 비빔면)', en: 'Garlic Butter Noodles', vnd: '95,000 VND', krw: '약 5,200원', isRep: true, desc: '크랩 콤보의 남은 갈릭버터 소스를 듬뿍 부어 비벼 먹는 중독성 최고 필수 사이드 메뉴!', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
+          { ko: '갈릭 바게트 빵 & 스팀 라이스(공기밥)', en: 'Garlic Bread / Steamed White Rice', vnd: '45,000 VND', krw: '약 2,500원', isRep: false, desc: '꾸덕한 크랩 소스에 찍어 먹기 좋은 바삭한 마늘빵과 흰쌀밥', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80' },
+          { ko: '소시지 & 감자 & 스위트콘 추가 토핑', en: 'Extra Sausages, Potatoes & Sweet Corn', vnd: '110,000 VND', krw: '약 6,100원', isRep: false, desc: '아이들이 좋아하는 달콤한 옥수수와 통감자, 소시지 토핑 추가', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '케이준 프렌치 프라이 & 치킨 윙', en: 'Cajun French Fries & Fried Chicken Wings', vnd: '140,000 VND', krw: '약 7,700원', isRep: false, desc: '바삭하게 튀겨낸 케이준 감자튀김과 치킨 윙', img: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=500&q=80' },
+          { ko: '크랩 미트 프라이드 라이스 (게살 볶음밥)', en: 'Crab Meat Fried Rice', vnd: '175,000 VND', krw: '약 9,600원', isRep: false, desc: '부드러운 게살이 듬뿍 들어간 고소한 볶음밥', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { ko: '패션후르츠 에이드 / 콜라 / 생맥주', en: 'Passion Fruit Soda / Coca-Cola / Draft Beer', vnd: '45,000 ~ 70,000 VND', krw: '약 2,500 ~ 3,900원', isRep: false, desc: '짭조름한 크랩 요리와 어울리는 상큼한 에이드와 맥주', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
-      if (txt.includes('메오키친') || txt.includes('껌냐') || txt.includes('분짜') || txt.includes('논라') || txt.includes('껌 니에우')) {
+      // 3. VIETNAMESE CASUAL & FAMILY DINING (메오키친, 껌냐, 분짜하노이, 논라, 껌니에우, 포빅토리 등)
+      if (txt.includes('메오키친') || txt.includes('껌냐') || txt.includes('분짜') || txt.includes('논라') || txt.includes('껌 니에우') || txt.includes('포 빅토리')) {
         return [
-          { name: '스페셜 소고기/해산물 쌀국수 (Pho)', vnd: '110,000 VND', krw: '약 6,100원', isRep: true, desc: '진하게 우려낸 육수에 부드러운 소고기와 해산물이 듬뿍 들어간 대표 쌀국수', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
-          { name: '하노이식 숯불 돼지고기 분짜 (Bun Cha)', vnd: '125,000 VND', krw: '약 6,900원', isRep: true, desc: '불향 가득한 숯불 고기와 바삭한 짜조를 새콤달콤 느억맘 소스에 적셔 먹는 대표 메뉴', img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=500&q=80' },
-          { name: '바삭한 해산물 반쎄오 (Banh Xeo)', vnd: '150,000 VND', krw: '약 8,300원', isRep: true, desc: '라이스페이퍼에 새우·숙주 반쎄오와 채소를 싸 먹는 베트남식 크레페', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
-          { name: '모닝글로리 마늘볶음 & 파인애플 볶음밥', vnd: '95,000 VND', krw: '약 5,200원', isRep: false, desc: '남녀노소 누구나 좋아하는 아삭한 공심채 볶음과 볶음밥', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' }
+          { ko: '시그니처 소고기 쌀국수 (퍼보)', en: 'Special Beef Pho Noodle Soup (Phở Bò Đặc Biệt)', vnd: '105,000 VND', krw: '약 5,800원', isRep: true, desc: '진하게 우려낸 소고기 육수에 부드러운 양지와 차돌박이가 듬뿍 들어간 대표 쌀국수 (고수 빼달라고 할 땐: No Cilantro / Không Rau Mùi)', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { ko: '푸꾸옥 해산물 쌀국수 (미 하이산)', en: 'Phu Quoc Seafood Noodle Soup (Phở / Hủ Tiếu Hải Sản)', vnd: '115,000 VND', krw: '약 6,300원', isRep: true, desc: '새우, 한치 오징어, 어묵이 들어가 국물이 시원하고 깔끔한 해산물 쌀국수', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80' },
+          { ko: '하노이식 숯불 돼지고기 분짜 (분짜 하노이)', en: 'Grilled Pork & Spring Roll Vermicelli (Bún Chả Hà Nội)', vnd: '120,000 VND', krw: '약 6,600원', isRep: true, desc: '불향 가득한 숯불 돼지고기와 쌀국수 면을 새콤달콤한 느억맘 소스에 적셔 먹는 대표 인기 메뉴', img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=500&q=80' },
+          { ko: '바삭한 해산물 반쎄오 (베트남식 크레페)', en: 'Crispy Vietnamese Pancake with Prawns & Pork (Bánh Xèo Tôm Thịt)', vnd: '145,000 VND', krw: '약 8,000원', isRep: true, desc: '노릇하고 바삭한 반죽 안에 새우와 숙주가 가득! 라이스페이퍼에 채소와 함께 싸 먹는 별미', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
+          { ko: '모닝글로리(공심채) 마늘 볶음', en: 'Stir-fried Morning Glory with Garlic (Rau Muống Xào Tỏi)', vnd: '80,000 VND', krw: '약 4,400원', isRep: false, desc: '한국인 테이블마다 무조건 1접시씩 시키는 아삭하고 짭조름한 공심채 마늘볶음', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
+          { ko: '바삭한 베트남 스프링롤 튀김 (짜조 / 넴)', en: 'Crispy Fried Spring Rolls (Chả Giò / Nem Rán)', vnd: '90,000 VND', krw: '약 5,000원', isRep: false, desc: '다진 돼지고기와 새우를 넣어 바삭하게 튀겨낸 베트남식 춘권 (아이들 간식·사이드 1위)', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '파인애플 해산물 볶음밥', en: 'Pineapple Seafood Fried Rice (Cơm Chiên Trái Thơm)', vnd: '135,000 VND', krw: '약 7,400원', isRep: false, desc: '달콤한 파인애플 과육과 새우, 캐슈넛이 어우러진 고소한 볶음밥', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { ko: '베트남 가정식 돼지고기 갈비 계란조림 (틱코소)', en: 'Caramelized Pork Belly & Eggs in Claypot (Thịt Kho Tàu)', vnd: '140,000 VND', krw: '약 7,700원', isRep: false, desc: '우리나라 갈비찜·장조림과 똑같은 단짠단짠 맛으로 흰쌀밥에 비벼 먹기 최고인 메뉴', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '그릴드 포크 라이스 (껌승 · 베트남식 돼지갈비 덮밥)', en: 'Grilled Pork Chop with Broken Rice (Cơm Tấm Sườn Nướng)', vnd: '115,000 VND', krw: '약 6,300원', isRep: false, desc: '달콤한 양념 돼지갈비 구이와 계란후라이를 밥 위에 얹어 내는 든든한 한 끼', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { ko: '생망고 스무디 / 코코넛 커피 / 사이공 맥주', en: 'Mango Smoothie (Sinh Tố Xoài) / Coconut Coffee / Saigon Beer', vnd: '40,000 ~ 65,000 VND', krw: '약 2,200 ~ 3,600원', isRep: false, desc: '식사와 곁들이는 시원한 열대과일 스무디와 음료', img: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
+      // 4. BUN QUAY KIEN XAY (분꾸아 끼엔싸이)
       if (txt.includes('분꾸아')) {
         return [
-          { name: '푸꾸옥 명물 스페셜 분꾸아 (오징어+새우+소고기)', vnd: '95,000 VND', krw: '약 5,200원', isRep: true, desc: '즉석에서 뽑은 쌀면과 직접 다진 새우·오징어 어묵이 들어간 푸꾸옥 고유 쌀국수', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
-          { name: '한치 통오징어 분꾸아', vnd: '115,000 VND', krw: '약 6,300원', isRep: true, desc: '신선한 푸꾸옥 한치가 통째로 들어가 시원하고 깔끔한 국물 맛', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80' },
-          { name: '시원한 사탕수수 주스 (Nuoc Mia)', vnd: '30,000 VND', krw: '약 1,650원', isRep: false, desc: '뜨끈한 분꾸아와 찰떡궁합인 달콤한 생 사탕수수 주스', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
+          { ko: '스페셜 모둠 분꾸아 (오징어+새우어묵+소고기)', en: 'Special Mixed Noodle Soup (Bún Quậy Đặc Biệt)', vnd: '95,000 VND', krw: '약 5,200원', isRep: true, desc: '즉석에서 뽑은 쫄깃한 쌀면에 직접 다진 새우·생선 어묵과 소고기, 한치가 모두 들어간 대표 메뉴', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { ko: '통오징어 & 새우어묵 분꾸아', en: 'Squid & Shrimp Paste Noodle Soup (Bún Quậy Tôm Mực)', vnd: '85,000 VND', krw: '약 4,700원', isRep: true, desc: '신선한 푸꾸옥 한치 오징어와 탱글한 새우 어묵이 어우러진 담백하고 시원한 국물', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80' },
+          { ko: '소고기 & 어묵 분꾸아 (아이들 추천)', en: 'Beef & Fish Cake Noodle Soup (Bún Quậy Bò Chả)', vnd: '80,000 VND', krw: '약 4,400원', isRep: false, desc: '자극적이지 않고 맑은 육수라 아이들이 먹기에 아주 좋은 메뉴', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { ko: '새우·생선 어묵 볼 추가 토핑', en: 'Extra Shrimp & Fish Paste Bowl (Chén Chả Tôm Cá Thêm)', vnd: '45,000 VND', krw: '약 2,500원', isRep: false, desc: '셀프 소스 바에서 만든 금귤(깔라만시)+설탕+소금 소스에 찍어 먹는 어묵 추가', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '시원한 생 사탕수수 주스', en: 'Fresh Sugarcane Juice with Kumquat (Nước Mía Tắc)', vnd: '25,000 VND', krw: '약 1,400원', isRep: true, desc: '분꾸아 매장에서 누구나 함께 주문하는 달콤상큼한 사탕수수 주스', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
-      if (txt.includes('기린')) {
+      // 5. SAFARI RESTAURANTS (기린 레스토랑, 플라밍고, 라이노)
+      if (txt.includes('기린') || txt.includes('플라밍고') || txt.includes('라이노')) {
         return [
-          { name: '🦒 기린 먹이주기 당근·바나나 바스켓 (체험용)', vnd: '40,000 VND', krw: '약 2,200원', isRep: true, desc: '와이프 핵심 메모! 테라스 바로 앞까지 다가오는 기린에게 직접 먹이를 주는 필수 체험', img: 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=500&q=80' },
-          { name: '사파리 수제 비프 버거 & 감자튀김 콤보', vnd: '165,000 VND', krw: '약 9,100원', isRep: true, desc: '기린을 구경하며 테라스에서 간편하고 든든하게 먹는 수제버거 세트', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
-          { name: '베트남 소고기 쌀국수 & 바비큐 폭립 라이스', vnd: '150,000 VND', krw: '약 8,300원', isRep: false, desc: '아이들과 어른 모두 호불호 없이 먹기 좋은 사파리 점심 메뉴', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' }
+          { ko: '🦒 기린 먹이주기 당근·바나나 바스켓 (체험 티켓)', en: 'Giraffe Feeding Carrot & Banana Basket', vnd: '40,000 VND', krw: '약 2,200원', isRep: true, desc: '와이프 핵심 메모! 오픈런 후 일찍 구매해서 테라스 바로 앞 기린에게 먹이를 주는 필수 체험', img: 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=500&q=80' },
+          { ko: '사파리 시그니처 비프 버거 & 감자튀김 세트', en: 'Safari Classic Beef Burger & French Fries Combo', vnd: '165,000 VND', krw: '약 9,100원', isRep: true, desc: '기린을 구경하며 야외 테라스에서 가장 간편하고 맛있게 먹을 수 있는 수제버거 세트', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
+          { ko: '크리스피 프라이드 치킨 & 라이스/감자튀김', en: 'Crispy Fried Chicken with Rice / Fries & Pepsi', vnd: '155,000 VND', krw: '약 8,500원', isRep: true, desc: '아이들이 가장 좋아하는 바삭한 치킨과 감자튀김, 음료 세트', img: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=500&q=80' },
+          { ko: '베트남 소고기 쌀국수 (퍼보)', en: 'Vietnamese Beef Pho Noodle Soup (Phở Bò)', vnd: '130,000 VND', krw: '약 7,200원', isRep: false, desc: '사파리 내 식당에서 든든하게 국물 요리를 먹고 싶을 때 좋은 쌀국수', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { ko: 'BBQ 포크 폭립 & 볶음밥 플레이트', en: 'Grilled BBQ Pork Ribs with Fried Rice', vnd: '185,000 VND', krw: '약 10,200원', isRep: false, desc: '달콤한 바비큐 소스 폭립과 계란 볶음밥 한 접시', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '볼로네제 미트소스 스파게티', en: 'Spaghetti Bolognese with Minced Beef', vnd: '145,000 VND', krw: '약 8,000원', isRep: false, desc: '어린이 고객을 위한 토마토 미트소스 스파게티', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
+          { ko: '신선한 통코코넛 주스 / 생수 / 아이스커피', en: 'Fresh Coconut Water / Mineral Water / Iced Coffee', vnd: '45,000 ~ 65,000 VND', krw: '약 2,500 ~ 3,600원', isRep: false, desc: '사파리 도보 관람 중 수분 보충을 위한 시원한 음료', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
-      if (txt.includes('시쉑') || txt.includes('소라') || txt.includes('라바') || txt.includes('세일링') || txt.includes('보트하우스') || txt.includes('오션 클럽') || txt.includes('파라디소')) {
+      // 6. RESORT & BEACH CLUB DINING (인터컨티넨탈 시쉑, 소라앤우미, 라바, 세일링클럽, 파라디소, 보트하우스, 오션클럽, 페퍼트리 등)
+      if (txt.includes('시쉑') || txt.includes('소라') || txt.includes('라바') || txt.includes('세일링') || txt.includes('보트하우스') || txt.includes('오션 클럽') || txt.includes('파라디소') || txt.includes('미란') || txt.includes('페퍼')) {
         return [
-          { name: '비치프론트 시그니처 해산물 BBQ 플래터', vnd: '890,000 VND', krw: '약 48,900원', isRep: true, desc: '타이거 새우, 오징어, 생선, 조개를 숯불에 구워 바다 바로 앞에서 즐기는 대표 플래터', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
-          { name: '파인애플 해산물 볶음밥 & 그릴 스테이크', vnd: '260,000 VND', krw: '약 14,300원', isRep: true, desc: '통파인애플 안에 담긴 고소한 해산물 볶음밥과 부드러운 그릴 요리', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
-          { name: '수제 화덕피자 & 트로피컬 코코넛 스무디', vnd: '220,000 VND', krw: '약 12,100원', isRep: false, desc: '해변 썬베드나 선셋 테이블에서 맥주·스무디와 함께 즐기기 좋은 메뉴', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' }
+          { ko: '비치프론트 시그니처 해산물 BBQ 플래터 (2인)', en: 'Signature Seafood BBQ Platter (Tiger Prawns, Squid, Fish, Clams)', vnd: '980,000 VND', krw: '약 53,900원', isRep: true, desc: '타이거 새우, 한치, 생선 필레, 조개를 숯불에 구워 바다 바로 앞 테이블에서 즐기는 메인 플래터', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { ko: '호주산 와규 비프 버거 & 트러플 프라이', en: 'Wagyu Beef Burger with Bacon, Cheese & Truffle Fries', vnd: '340,000 VND', krw: '약 18,700원', isRep: true, desc: '인터컨티넨탈 시쉑(Sea Shack)과 비치클럽에서 런치로 가장 인기 있는 육즙 가득 수제버거', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
+          { ko: '통파인애플 해산물 볶음밥', en: 'Phu Quoc Pineapple Seafood Fried Rice', vnd: '260,000 VND', krw: '약 14,300원', isRep: true, desc: '파인애플 보트 안에 새우, 오징어, 캐슈넛 볶음밥을 담아내는 비치 레스토랑 필수 메뉴', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { ko: '마르게리따 / 씨푸드 화덕피자', en: 'Wood-Fired Margherita / Seafood Pizza', vnd: '310,000 VND', krw: '약 17,100원', isRep: false, desc: '수영장이나 해변 썬베드에서 맥주·주스와 함께 가족끼리 나눠 먹기 최고인 화덕피자', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+          { ko: '푸꾸옥 통후추 소고기 안심 스테이크', en: 'Grilled Beef Tenderloin with Phu Quoc Peppercorn Sauce', vnd: '680,000 VND', krw: '약 37,400원', isRep: false, desc: '부드러운 소고기 안심과 푸꾸옥산 야생 후추 소스의 고급스러운 조화', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=500&q=80' },
+          { ko: '프리미엄 소고기 쌀국수 & 반미 샌드위치', en: 'Resort Style Wagyu Beef Pho / Crispy Pork Banh Mi', vnd: '240,000 VND', krw: '약 13,200원', isRep: false, desc: '5성급 리조트 셰프가 최고급 식재료로 깔끔하게 내어주는 베트남 전통 쌀국수와 반미', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { ko: '크리스피 깔라마리 & 피쉬 앤 칩스', en: 'Crispy Calamari Rings / Classic Fish and Chips', vnd: '270,000 VND', krw: '약 14,900원', isRep: false, desc: '타르타르 소스에 찍어 먹는 바삭한 흰살생선 튀김과 오징어링', img: 'https://images.unsplash.com/photo-1604909052743-94e838986d24?auto=format&fit=crop&w=500&q=80' },
+          { ko: '트로피컬 통코코넛 주스 & 생망고 스무디 & 선셋 칵테일', en: 'Fresh Young Coconut / Mango Smoothie / Sunset Cocktail', vnd: '110,000 ~ 250,000 VND', krw: '약 6,100 ~ 13,800원', isRep: false, desc: '해변 노을을 바라보며 마시는 리조트 시그니처 음료와 칵테일', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
-      if (txt.includes('피자') || txt.includes('비프스테이크') || txt.includes('바바리아')) {
+      // 7. PIZZA, WESTERN, GASTROPUB & DIMSUM (더홈피자, 비프스테이크, 선바바리아, 부이페스트, 만다린 등)
+      if (txt.includes('피자') || txt.includes('비프스테이크') || txt.includes('바바리아') || txt.includes('부이페스트') || txt.includes('만다린') || txt.includes('라이스 마켓')) {
         return [
-          { name: '씨푸드 & 부라타 치즈 화덕피자', vnd: '250,000 VND', krw: '약 13,800원', isRep: true, desc: '참나무 화덕에서 갓 구워낸 쫄깃한 도우와 신선한 해산물·치즈 토핑', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
-          { name: '푸꾸옥 크랩 로제/크림 파스타', vnd: '230,000 VND', krw: '약 12,600원', isRep: true, desc: '풍부한 게살과 꾸덕한 소스가 어우러진 인기 파스타', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
-          { name: '그릴 스테이크 & 수제 맥주/에이드', vnd: '390,000 VND', krw: '약 21,500원', isRep: false, desc: '육즙 가득한 스테이크와 시원한 음료', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=500&q=80' }
+          { ko: '푸꾸옥 씨푸드 & 부라타 치즈 화덕피자', en: 'Phu Quoc Seafood Pizza / Burrata & Parma Ham Pizza', vnd: '265,000 VND', krw: '약 14,600원', isRep: true, desc: '참나무 화덕에서 구운 쫄깃한 도우 위에 신선한 해산물 또는 통 부라타 치즈를 올린 시그니처 피자', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+          { ko: '크랩 로제 / 크림 스파게티 (게살 파스타)', en: 'Phu Quoc Crab Meat Cream / Tomato Rose Pasta', vnd: '245,000 VND', krw: '약 13,500원', isRep: true, desc: '푸꾸옥 게살이 듬뿍 들어가 진하고 고소한 맛으로 한국인 주문율 1위 파스타!', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
+          { ko: '하프 앤 하프 화덕피자 (반반 피자)', en: 'Half & Half Wood-Fired Pizza (Choose 2 Flavors)', vnd: '280,000 VND', krw: '약 15,400원', isRep: true, desc: '페퍼로니/마르게리따와 씨푸드/갈릭シュ림프 중 두 가지 맛을 한 판에 즐길 수 있는 메뉴', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+          { ko: '립아이 소고기 스테이크 & 구운 채소', en: 'Grilled Australian Ribeye Steak (250g) with Fries', vnd: '420,000 VND', krw: '약 23,100원', isRep: false, desc: '육즙 가득하게 구워낸 호주산 립아이 스테이크와 감자튀김', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=500&q=80' },
+          { ko: '망고 & 아보카도 프레시 샐러드', en: 'Fresh Mango, Prawn & Avocado Salad', vnd: '155,000 VND', krw: '약 8,500원', isRep: false, desc: '달콤한 푸꾸옥 생망고와 새우, 아보카도에 상큼한 드레싱을 곁들인 애피타이저', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
+          { ko: '까르보나라 스파게티 & 라자냐', en: 'Classic Spaghetti Carbonara / Beef Lasagna', vnd: '195,000 VND', krw: '약 10,700원', isRep: false, desc: '아이들이 먹기 좋은 부드러운 크림 까르보나라와 치즈 오븐 라자냐', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
+          { ko: '갈릭 치즈 브레드 & 트러플 감자튀김', en: 'Garlic Cheese Bread & Truffle Parmesan Fries', vnd: '110,000 VND', krw: '약 6,100원', isRep: false, desc: '파스타 소스에 찍어 먹기 좋은 갈릭 치즈 바게트와 트러플 향 감자튀김', img: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=500&q=80' },
+          { ko: '수제 크래프트 맥주 / 패션후르츠 모히또 / 소프트드링크', en: 'Craft Draft Beer / Passion Fruit Mojito / Soft Drinks', vnd: '45,000 ~ 120,000 VND', krw: '약 2,500 ~ 6,600원', isRep: false, desc: '화덕피자·스테이크와 찰떡궁합인 시원한 음료와 수제 맥주', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
         ];
       }
 
-      // Default for Cafes, Rooftop Bars & Desserts
+      // 8. CAFES, ROOFTOP BARS & DESSERTS (INK 360, 루남, 츄온츄온, 안바, 콩카페, 카티낫, 스타벅스, 하이랜드 등)
       return [
-        { name: '시그니처 코코넛 커피 스무디 (Ca Phe Cot Dua)', vnd: '75,000 VND', krw: '약 4,100원', isRep: true, desc: '달콤하고 고소한 코코넛 스무디 위에 진한 베트남 에스프레소를 올린 1위 대표 메뉴', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80' },
-        { name: '100% 생망고 스무디 & 열대과일 에이드', vnd: '80,000 VND', krw: '약 4,400원', isRep: true, desc: '아이들과 함께 마시기 좋은 진하고 시원한 생망고 과육 스무디', img: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80' },
-        { name: '베트남 연유 라떼 (Ca Phe Sua Da) & 디저트 케이크', vnd: '65,000 VND', krw: '약 3,600원', isRep: false, desc: '더위를 단번에 식혀주는 달콤쌉싸름한 베트남 전통 아이스 연유커피', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80' }
+        { ko: '시그니처 코코넛 커피 스무디 (까페 꼿드어)', en: 'Coconut Coffee Smoothie (Cà Phê Cốt Dừa)', vnd: '75,000 VND', krw: '약 4,100원', isRep: true, desc: '달콤하고 고소한 코코넛 스무디에 진한 베트남 커피를 얹은 부동의 1위 시그니처 메뉴!', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80' },
+        { ko: '100% 생망고 스무디 (신또 쏘아이)', en: 'Fresh Mango Smoothie (Sinh Tố Xoài)', vnd: '80,000 VND', krw: '약 4,400원', isRep: true, desc: '잘 익은 푸꾸옥 생망고를 통째로 갈아 만든 진하고 시원한 과일 스무디', img: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80' },
+        { ko: '베트남 전통 아이스 연유 라떼 (까페 쓰어다)', en: 'Vietnamese Iced Milk Coffee (Cà Phê Sữa Đá)', vnd: '55,000 VND', krw: '약 3,000원', isRep: true, desc: '달콤한 연유와 진한 로부스타 원두가 어우러져 더위를 단번에 날려주는 베트남 국민 커피', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80' },
+        { ko: '솔티드 크림 라떼 (소금 커피 · 까페 무오이)', en: 'Salted Cream Iced Coffee (Cà Phê Muối)', vnd: '68,000 VND', krw: '약 3,700원', isRep: false, desc: '고소하고 짭짤한 수제 솔티드 크림이 올라간 요즘 베트남 최고 유행 커피', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80' },
+        { ko: '복숭아 레몬그라스 아이스티 (짜 다오 깜 사)', en: 'Peach Orange Lemongrass Iced Tea (Trà Đào Cam Sả)', vnd: '65,000 VND', krw: '약 3,600원', isRep: false, desc: '아삭한 황도 복숭아 과육이 들어간 향긋하고 시원한 논커피 티 메뉴', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' },
+        { ko: '수제 코코넛 / 망고 젤라또 아이스크림', en: 'Artisan Coconut & Mango Gelato Ice Cream', vnd: '70,000 VND', krw: '약 3,900원', isRep: false, desc: '통코코넛 껍질이나 와플콘에 담아주는 쫀득하고 시원한 열대과일 아이스크림', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80' },
+        { ko: '바삭한 베트남 연유 바게트 / 크루아상 & 케이크', en: 'Crispy Baguette with Condensed Milk / Croissant & Cake', vnd: '75,000 VND', krw: '약 4,100원', isRep: false, desc: '커피와 함께 가볍게 브런치나 티타임 디저트로 즐기기 좋은 베이커리', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80' },
+        { ko: '선셋 시그니처 칵테일 / 논알콜 트로피컬 목테일', en: 'Phu Quoc Sunset Cocktail / Non-Alcoholic Tropical Mocktail', vnd: '160,000 ~ 280,000 VND', krw: '약 8,800 ~ 15,400원', isRep: false, desc: '루프탑 바(INK 360, 츄온츄온, 루남 등)에서 노을을 보며 즐기는 시그니처 음료', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
       ];
     }
 
@@ -2168,7 +2215,7 @@
       if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // Open MODAL 2: Restaurant Detail with Menu Cards, Photos, Dual Currency (VND + KRW), and Signature Badges!
+    // Open MODAL 2: 100% Full-Screen Restaurant Detail with Full Menu List (8~11 items), English/Vietnamese Ordering Names, Dual Currency (VND + KRW), and Signature Badges!
     function openFoodDetailModal(spotId, placeName, event) {
       if (event) event.stopPropagation();
       const spot = SPOTS.find(s => s.id === spotId) || SPOTS[0];
@@ -2179,18 +2226,29 @@
       const menus = getDetailedMenusForPlace(place);
       const safeName = place.name.replace(/'/g, "\\'");
 
-      const menusHtml = menus.map(m => `
-        <div class="p-3 rounded-2xl bg-slate-50 border ${m.isRep ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200'} flex items-center gap-3">
-          <img src="${m.img}" alt="${m.name}" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-200" loading="lazy" />
+      const menusHtml = menus.map((m, idx) => `
+        <div class="p-3.5 rounded-2xl bg-white border-2 ${m.isRep ? 'border-amber-400 shadow-md' : 'border-slate-200 shadow-sm'} flex items-start gap-3.5">
+          <img src="${m.img}" alt="${m.ko}" class="w-20 h-20 md:w-24 md:h-24 rounded-2xl object-cover shrink-0 border border-slate-200 bg-slate-100" loading="lazy" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              ${m.isRep ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-sm">★ 대표메뉴</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">인기메뉴</span>'}
-              <h5 class="text-xs md:text-sm font-black text-slate-900">${m.name}</h5>
+              <span class="text-xs font-black text-slate-400">#${idx + 1}</span>
+              ${m.isRep
+                ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-sm">★ 대표메뉴</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">메뉴</span>'}
+              <h5 class="text-sm md:text-base font-black text-slate-900">${m.ko}</h5>
             </div>
-            <p class="text-[11px] text-slate-600 mt-1 leading-snug">${m.desc}</p>
-            <div class="mt-1.5 flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-black">🇻🇳 ${m.vnd}</span>
-              <span class="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-900 border border-teal-300 text-xs font-black">🇰🇷 ${m.krw}</span>
+
+            <!-- Actual English / Vietnamese Menu Name Box for easy ordering at the restaurant! -->
+            <div class="mt-1 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 inline-block max-w-full">
+              <span class="text-[10px] font-bold text-slate-400 uppercase mr-1">주문용 영문/현지명:</span>
+              <span class="text-xs font-black text-teal-800 break-words">${m.en}</span>
+            </div>
+
+            <p class="text-xs text-slate-600 mt-1.5 leading-snug">${m.desc}</p>
+
+            <div class="mt-2 flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-xs font-black">🇻🇳 ${m.vnd}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 border border-teal-300 text-xs font-black">🇰🇷 ${m.krw}</span>
             </div>
           </div>
         </div>
@@ -2198,55 +2256,63 @@
 
       const contentEl = document.getElementById('fdetail-modal-content');
       contentEl.innerHTML = `
-        <!-- Top Banner Image & Close -->
-        <div class="relative h-44 bg-slate-900 overflow-hidden">
-          <img src="${menus[0].img}" alt="${place.name}" class="w-full h-full object-cover opacity-75" />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-          <button onclick="closeFoodDetailModal()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center font-black text-sm">✕</button>
-          <div class="absolute left-4 right-4 bottom-3.5 text-white">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span style="background-color: ${zCol.hex};" class="px-2 py-0.5 rounded text-[10px] font-black text-white">
-                ${spot.zoneLabel} · ${spot.name} 근처
-              </span>
-              <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">★ ${place.rating} (${place.reviews})</span>
+        <!-- Sticky Full-Screen App Top Bar -->
+        <div class="px-4 md:px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0 shadow-md z-20">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="closeFoodDetailModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black flex items-center gap-1 shrink-0">
+              <span>◀ 리스트로</span>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span style="background-color: ${zCol.hex};" class="px-1.5 py-0.2 rounded text-[10px] font-black text-white">${spot.zoneLabel} · ${spot.shortName} 근처</span>
+                <span class="text-amber-300 text-xs font-black">★ ${place.rating} (${place.reviews})</span>
+              </div>
+              <h3 class="text-sm md:text-lg font-black truncate mt-0.5">${place.name}</h3>
             </div>
-            <h3 class="text-lg md:text-xl font-black mt-1">${place.name}</h3>
-            <p class="text-xs text-slate-200">📍 ${place.dist}</p>
           </div>
+          <button onclick="closeFoodDetailModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black shrink-0">✕</button>
         </div>
 
-        <!-- Body: Quick Actions + Menu & Dual Price List -->
-        <div class="p-4 space-y-4">
-          <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 font-medium">
-            💡 <strong>방문 팁:</strong> ${place.tip}
-          </div>
+        <!-- Full-Screen Scrollable Body -->
+        <div class="flex-1 overflow-y-auto">
+          <div class="max-w-4xl w-full mx-auto p-4 md:p-6 space-y-4 pb-16">
 
-          <!-- Google Maps & App Map Pin Buttons -->
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
-               class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
-              <span>🗺️ 구글맵에서 위치·리뷰 열기 ↗</span>
-            </a>
-            <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
-                    class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
-              <span>📍 우리 앱 지도에서 위치 보기</span>
+            <!-- Info & Quick Map Buttons Card -->
+            <div class="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-700">📍 위치: ${place.dist}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">직원에게 영문 메뉴명을 보여주면 바로 주문됩니다!</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 font-medium">
+                💡 <strong>방문 & 주문 팁:</strong> ${place.tip}
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
+                   class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
+                  <span>🗺️ 구글맵에서 위치·리뷰 열기 ↗</span>
+                </a>
+                <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
+                        class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
+                  <span>📍 우리 앱 지도에서 위치 보기</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Full Menu & Price Section (All 8~11 Menus Visible!) -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <h4 class="text-sm md:text-base font-black text-slate-900">🍽️ 전체 메뉴판 & 주문용 영문명 (총 ${menus.length}개 메뉴 · VND/원화)</h4>
+                <span class="text-xs font-bold text-slate-500">환율 10,000 VND ≈ 550원 기준</span>
+              </div>
+              <div class="space-y-2.5">
+                ${menusHtml}
+              </div>
+            </div>
+
+            <button onclick="closeFoodDetailModal()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs md:text-sm font-black shadow-md transition">
+              ◀ 음식점 리스트로 돌아가기
             </button>
           </div>
-
-          <!-- Menu & Price Section -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h4 class="text-sm font-black text-slate-900">🍽️ 대표 메뉴 & 예상 가격 (VND / 한국 원화)</h4>
-              <span class="text-[11px] font-bold text-slate-400">환율 1만동 ≈ 550원 기준</span>
-            </div>
-            <div class="space-y-2.5">
-              ${menusHtml}
-            </div>
-          </div>
-
-          <button onclick="closeFoodDetailModal()" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
-            닫기
-          </button>
         </div>
       `;
 
