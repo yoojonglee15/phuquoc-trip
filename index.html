@@ -2111,15 +2111,25 @@
       }
     }
 
-    // Open MODAL 1: Restaurant List Popup for chosen Spot OR Menu Category
+    // Open MODAL 1: Restaurant List Popup for chosen Spot OR Menu Category (Pushes history state so Galaxy Back Button closes the modal instead of exiting app!)
     function openFoodListModal(mode, key) {
       currentFoodModalState = { mode, key, sort: 'rating' };
       renderFoodListModalContent();
-      document.getElementById('food-list-modal').classList.remove('hidden');
+      const modal = document.getElementById('food-list-modal');
+      const wasHidden = modal.classList.contains('hidden');
+      modal.classList.remove('hidden');
+      if (wasHidden) {
+        history.pushState({ modal: 'food-list' }, '');
+      }
     }
 
-    function closeFoodListModal() {
-      document.getElementById('food-list-modal').classList.add('hidden');
+    function closeFoodListModal(fromPopState = false) {
+      const modal = document.getElementById('food-list-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      if (!fromPopState && history.state && history.state.modal === 'food-list') {
+        history.back();
+      }
     }
 
     function setFoodListModalSort(sortMode) {
@@ -2208,8 +2218,8 @@
     }
 
     function pinRestaurantOnAppMap(spotId, placeName) {
-      closeFoodListModal();
-      closeFoodDetailModal();
+      document.getElementById('food-detail-modal').classList.add('hidden');
+      document.getElementById('food-list-modal').classList.add('hidden');
       selectEntityOnMap('spot', spotId);
       const mapEl = document.getElementById('illust-map-view');
       if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
@@ -2316,11 +2326,21 @@
         </div>
       `;
 
-      document.getElementById('food-detail-modal').classList.remove('hidden');
+      const modal = document.getElementById('food-detail-modal');
+      const wasHidden = modal.classList.contains('hidden');
+      modal.classList.remove('hidden');
+      if (wasHidden) {
+        history.pushState({ modal: 'food-detail' }, '');
+      }
     }
 
-    function closeFoodDetailModal() {
-      document.getElementById('food-detail-modal').classList.add('hidden');
+    function closeFoodDetailModal(fromPopState = false) {
+      const modal = document.getElementById('food-detail-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      if (!fromPopState && history.state && history.state.modal === 'food-detail') {
+        history.back();
+      }
     }
 
     // Smart Korean Keyword Lookup Dictionary for Custom Added Restaurants!
@@ -2552,12 +2572,49 @@
       if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 200);
     }
 
-    function openSketchModal() { document.getElementById('sketch-modal').classList.remove('hidden'); }
-    function closeSketchModal() { document.getElementById('sketch-modal').classList.add('hidden'); }
+    function openSketchModal() {
+      const modal = document.getElementById('sketch-modal');
+      const wasHidden = modal.classList.contains('hidden');
+      modal.classList.remove('hidden');
+      if (wasHidden) {
+        history.pushState({ modal: 'sketch' }, '');
+      }
+    }
+    function closeSketchModal(fromPopState = false) {
+      const modal = document.getElementById('sketch-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      if (!fromPopState && history.state && history.state.modal === 'sketch') {
+        history.back();
+      }
+    }
     function rotateSketch() {
       sketchRotation = (sketchRotation + 90) % 360;
       document.getElementById('sketch-img').style.transform = `rotate(${sketchRotation}deg)`;
     }
+
+    // =========================================================
+    // 9. ANDROID / GALAXY HARDWARE BACK BUTTON HANDLER (popstate)
+    // Closes open full-screen modals one by one instead of exiting the PWA app!
+    // =========================================================
+    window.addEventListener('popstate', () => {
+      const detailModal = document.getElementById('food-detail-modal');
+      const listModal = document.getElementById('food-list-modal');
+      const sketchModal = document.getElementById('sketch-modal');
+
+      if (detailModal && !detailModal.classList.contains('hidden')) {
+        detailModal.classList.add('hidden');
+        return;
+      }
+      if (listModal && !listModal.classList.contains('hidden')) {
+        listModal.classList.add('hidden');
+        return;
+      }
+      if (sketchModal && !sketchModal.classList.contains('hidden')) {
+        sketchModal.classList.add('hidden');
+        return;
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       switchMainTab('plan');
