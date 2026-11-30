@@ -484,32 +484,64 @@
         </div>
 
         <!-- =======================================================
-             PANEL 2: 권역별 맛집 가이드
+             PANEL 2: 권역별 맛집 가이드 (방문지별 / 메뉴종류별 선택 + 새창 팝업 리스트 + 메뉴·가격·이미지 상세창 + 하단 직접추가)
              ======================================================= -->
-        <div id="rpanel-food" class="hidden space-y-3.5">
-          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-[11px] font-extrabold text-teal-600 uppercase">PHU QUOC DINING GUIDE</span>
-                <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5">🍜 3대 권역별 맛집 & 카페 북마크</h2>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">총 52곳 수록</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">직접 찾은 우리 가족 맛집을 권역별로 추가해 두면 지도에도 자동 표시됩니다.</p>
+        <div id="rpanel-food" class="hidden space-y-4">
 
-            <form onsubmit="addCustomFood(event)" class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
-              <select id="food-zone" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-800">
-                <option value="north">🦒 북부 (3일차 사파리)</option>
-                <option value="central" selected>🛒 중부 (1·4일차 마트/야시장)</option>
-                <option value="south">🌅 남부 (1·2·4일차 숙소/해변)</option>
-              </select>
-              <input id="food-name" type="text" required placeholder="식당/카페 이름" class="flex-1 min-w-[110px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold" />
-              <input id="food-memo" type="text" placeholder="대표메뉴/메모" class="flex-1 min-w-[110px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold" />
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black">+ 추가</button>
-            </form>
+          <!-- 1. TOP SELECTOR: 방문지(스팟)별 보기 vs 메뉴 종류별 보기 -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold text-teal-600 uppercase">PHU QUOC DINING EXPLORER</span>
+                <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5">🍜 푸꾸옥 맛집 & 카페 가이드</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold">총 52곳 · 메뉴/가격 수록</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">원하는 분류 방식을 선택하고 항목을 누르면 새 창으로 맛집 리스트와 상세 메뉴판(베트남 동 VND · 한국 원화 KRW)이 열립니다.</p>
+
+            <!-- Mode Toggle Buttons -->
+            <div class="mt-3.5 grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+              <button onclick="switchFoodGuideMode('spot')" id="btn-fmode-spot"
+                      class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-black transition bg-teal-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+                <span>📍 방문지(스팟)별 보기</span>
+              </button>
+              <button onclick="switchFoodGuideMode('menu')" id="btn-fmode-menu"
+                      class="py-2.5 px-3 rounded-xl text-xs md:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                <span>🍽️ 메뉴 종류별 보기</span>
+              </button>
+            </div>
+
+            <!-- Category List Container (Spot List OR Menu Type List) -->
+            <div id="food-category-grid" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
           </div>
 
-          <div id="food-directory-list" class="space-y-3.5"></div>
+          <!-- 2. BOTTOM SECTION: 우리 가족 직접 맛집 추가 & 북마크 (한글 스마트 위치 검색 포함 · 맨 밑 배치) -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold text-amber-600 uppercase">CUSTOM BOOKMARK</span>
+                <h3 class="text-sm md:text-base font-black text-slate-900">⭐ 우리 가족 직접 맛집 추가 & 지도 핀 북마크</h3>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400">한글 이름 자동 위치 인식</span>
+            </div>
+            <p class="text-xs text-slate-500">블로그에서 찾은 식당 이름을 한글(예: 신짜오, 메오키친, 촌촌, 크랩하우스, 껌냐 등)이나 영어로 추가하면 실제 지도 위치에 자동 반영됩니다.</p>
+
+            <form onsubmit="addCustomFood(event)" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
+              <select id="food-zone" class="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-800">
+                <option value="north">🦒 북부 권역</option>
+                <option value="central" selected>🛒 중부 권역</option>
+                <option value="south">🌅 남부 권역</option>
+              </select>
+              <input id="food-name" type="text" required placeholder="식당/카페 이름 (한글·영어)" class="flex-1 min-w-[120px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" />
+              <input id="food-memo" type="text" placeholder="대표메뉴/메모" class="flex-1 min-w-[120px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-teal-600 text-white text-xs font-black transition">+ 북마크 추가</button>
+            </form>
+
+            <div id="food-directory-list" class="space-y-2.5"></div>
+          </div>
+
         </div>
 
         <!-- =======================================================
@@ -574,7 +606,46 @@
   </div><!-- /#app-shell -->
 
   <!-- =========================================================
-       MODAL: WIFE'S ORIGINAL HAND-DRAWN SKETCH
+       MODAL 1: RESTAURANT LIST POPUP (새창 1: 선택한 방문지 또는 메뉴종류의 음식점 리스트 팝업)
+       ========================================================= -->
+  <div id="food-list-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-50 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <span id="flist-modal-badge" class="px-2 py-0.5 rounded bg-teal-400 text-slate-950 text-[10px] font-black uppercase">CATEGORY</span>
+          <h3 id="flist-modal-title" class="text-base md:text-lg font-black mt-0.5">음식점 리스트</h3>
+        </div>
+        <button onclick="closeFoodListModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black">✕</button>
+      </div>
+      <!-- Sort & Info Bar -->
+      <div class="px-5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 text-xs">
+        <span class="font-bold text-slate-500">💡 음식점 카드를 누르면 <strong class="text-teal-700">메뉴판·가격(VND/원화)·사진 새창</strong>이 열립니다!</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="setFoodListModalSort('rating')" id="flist-sort-rating" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">⭐ 평점순</button>
+          <button onclick="setFoodListModalSort('distance')" id="flist-sort-distance" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">🚶 거리순</button>
+        </div>
+      </div>
+      <!-- Restaurant Cards Scroll Body -->
+      <div id="flist-modal-body" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: RESTAURANT DETAIL & MENU/PRICE/PHOTO POPUP (새창 2: 음식점별 대표메뉴 · 사진 · 동/원화 가격표)
+       ========================================================= -->
+  <div id="food-detail-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <div id="fdetail-modal-content" class="flex-1 overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: WIFE'S ORIGINAL HAND-DRAWN SKETCH
        ========================================================= -->
   <div id="sketch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
@@ -1545,8 +1616,10 @@
       const remainingCount = totalCount - visiblePlaces.length;
 
       const itemsHtml = visiblePlaces.map((place, idx) => {
+        const safeName = place.name.replace(/'/g, "\\'");
         return `
-          <div class="p-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start justify-between gap-2.5">
+          <div onclick="openFoodDetailModal('${spot.id}', '${safeName}', event)"
+               class="p-3 rounded-2xl bg-white border border-slate-200/90 hover:border-teal-500 shadow-sm flex items-start justify-between gap-2.5 cursor-pointer transition">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black">${idx + 1}위</span>
@@ -1556,11 +1629,14 @@
               </div>
               <p class="text-xs font-bold text-slate-800 mt-1">🍴 ${place.menu} <span class="font-normal text-slate-500">· ${place.dist}</span></p>
               <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${place.tip}</p>
+              <span class="inline-block mt-1 text-[10px] font-extrabold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">📋 메뉴판 · 가격(VND/원화) · 사진 보기 →</span>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank" onclick="event.stopPropagation()"
-               class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[11px] font-extrabold shrink-0 transition">
-              구글맵 ↗
-            </a>
+            <div class="flex flex-col gap-1 shrink-0">
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank" onclick="event.stopPropagation()"
+                 class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[11px] font-extrabold text-center transition">
+                구글맵 ↗
+              </a>
+            </div>
           </div>
         `;
       }).join('');
@@ -1814,72 +1890,468 @@
     }
 
     // =========================================================
-    // 7. RENDER PANELS 2, 3, 4: FOOD GUIDE, CHECKLIST, OVERVIEW
+    // 7. RENDER PANELS 2, 3, 4: FOOD GUIDE (방문지별/메뉴종류별 + 새창 리스트 + 메뉴·가격·사진 새창), CHECKLIST, OVERVIEW
     // =========================================================
+    let currentFoodGuideMode = 'spot'; // 'spot' | 'menu'
+    let currentFoodModalState = { mode: 'spot', key: 'safari', sort: 'rating' };
+
+    const MENU_CATEGORIES = [
+      { key: 'seafood', emoji: '🦀', title: '해산물 · 크랩 · 씨푸드 BBQ', desc: '갈릭버터 크랩, 통후추 게요리, 치즈 가리비, 해변 씨푸드 구이' },
+      { key: 'vietnamese', emoji: '🍜', title: '쌀국수 · 분짜 · 베트남 가정식', desc: '소고기 쌀국수, 분꾸아(오징어·새우 쌀국수), 분짜, 반쎄오, 모닝글로리' },
+      { key: 'western', emoji: '🍕', title: '화덕피자 · 스테이크 · 다이닝', desc: '해산물 화덕피자, 크랩 파스타, 리조트 스테이크, 수제버거, 학센' },
+      { key: 'cafe', emoji: '☕', title: '오션뷰 카페 · 루프탑 바 · 디저트', desc: '코코넛 커피, 생망고 스무디, 수제 젤라또, 19층 루프탑 선셋 바' }
+    ];
+
+    // Classify any restaurant/cafe into one of the 4 menu categories
+    function getPlaceMenuCategory(place) {
+      if (place.type === '카페') return 'cafe';
+      const txt = (place.name + ' ' + place.menu).toLowerCase();
+      if (txt.includes('피자') || txt.includes('스테이크') || txt.includes('버거') || txt.includes('파스타') || txt.includes('학센') || txt.includes('중식') || txt.includes('딤섬')) {
+        return 'western';
+      }
+      if (txt.includes('해산물') || txt.includes('크랩') || txt.includes('씨푸드') || txt.includes('랍스터') || txt.includes('새우') || txt.includes('꽃게') || txt.includes('가리비') || txt.includes('비치 클럽')) {
+        return 'seafood';
+      }
+      return 'vietnamese';
+    }
+
+    // Curated Menu Items, VND & KRW Dual Prices (10,000 VND ≈ 550원), Signature Flag & Appetizing Food Photos!
+    function getDetailedMenusForPlace(place) {
+      const txt = (place.name + ' ' + place.menu).toLowerCase();
+
+      if (txt.includes('신짜오') || txt.includes('라이라이') || txt.includes('산호') || txt.includes('탄 유이') || txt.includes('소나시 야시장') || txt.includes('함닌')) {
+        return [
+          { name: '푸꾸옥 갈릭 버터 크랩 / 통후추 게볶음 (1kg)', vnd: '650,000 VND', krw: '약 35,800원', isRep: true, desc: '살이 꽉 찬 푸꾸옥 꽃게를 진한 마늘버터 또는 통후추 소스에 볶아낸 시그니처 메뉴', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { name: '그릴드 치즈 가리비 & 땅콩 구이', vnd: '180,000 VND', krw: '약 9,900원', isRep: true, desc: '고소한 치즈와 파기름, 땅콩 토핑을 올려 숯불에 구운 가리비', img: 'https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=500&q=80' },
+          { name: '갈릭 버터 타이거 새우 구이', vnd: '280,000 VND', krw: '약 15,400원', isRep: false, desc: '탱글탱글한 대형 타이거 새우에 갈릭 버터를 듬뿍 올린 인기 메뉴', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
+          { name: '해산물 볶음밥 & 모닝글로리(공심채) 마늘볶음', vnd: '140,000 VND', krw: '약 7,700원', isRep: false, desc: '크랩 소스에 비벼 먹으면 꿀맛인 한국인 필수 주문 조합', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('크랩 하우스')) {
+        return [
+          { name: '시그니처 크랩 하우스 콤보 (크랩+새우+조개+옥수수)', vnd: '950,000 VND', krw: '약 52,300원', isRep: true, desc: '미국식 보일링 씨푸드! 특제 갈릭버터 소스에 버무려 비닐장갑 끼고 먹는 대표 메뉴', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80' },
+          { name: '갈릭 버터 감자 & 소시지 사리 추가', vnd: '120,000 VND', krw: '약 6,600원', isRep: true, desc: '매콤달콤 갈릭버터 소스가 쏙 밴 감자와 바게트 빵', img: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80' },
+          { name: '크랩 크림 파스타', vnd: '240,000 VND', krw: '약 13,200원', isRep: false, desc: '아이들과 함께 먹기 좋은 진한 게살 크림 파스타', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('메오키친') || txt.includes('껌냐') || txt.includes('분짜') || txt.includes('논라') || txt.includes('껌 니에우')) {
+        return [
+          { name: '스페셜 소고기/해산물 쌀국수 (Pho)', vnd: '110,000 VND', krw: '약 6,100원', isRep: true, desc: '진하게 우려낸 육수에 부드러운 소고기와 해산물이 듬뿍 들어간 대표 쌀국수', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { name: '하노이식 숯불 돼지고기 분짜 (Bun Cha)', vnd: '125,000 VND', krw: '약 6,900원', isRep: true, desc: '불향 가득한 숯불 고기와 바삭한 짜조를 새콤달콤 느억맘 소스에 적셔 먹는 대표 메뉴', img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=500&q=80' },
+          { name: '바삭한 해산물 반쎄오 (Banh Xeo)', vnd: '150,000 VND', krw: '약 8,300원', isRep: true, desc: '라이스페이퍼에 새우·숙주 반쎄오와 채소를 싸 먹는 베트남식 크레페', img: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80' },
+          { name: '모닝글로리 마늘볶음 & 파인애플 볶음밥', vnd: '95,000 VND', krw: '약 5,200원', isRep: false, desc: '남녀노소 누구나 좋아하는 아삭한 공심채 볶음과 볶음밥', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('분꾸아')) {
+        return [
+          { name: '푸꾸옥 명물 스페셜 분꾸아 (오징어+새우+소고기)', vnd: '95,000 VND', krw: '약 5,200원', isRep: true, desc: '즉석에서 뽑은 쌀면과 직접 다진 새우·오징어 어묵이 들어간 푸꾸옥 고유 쌀국수', img: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=500&q=80' },
+          { name: '한치 통오징어 분꾸아', vnd: '115,000 VND', krw: '약 6,300원', isRep: true, desc: '신선한 푸꾸옥 한치가 통째로 들어가 시원하고 깔끔한 국물 맛', img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80' },
+          { name: '시원한 사탕수수 주스 (Nuoc Mia)', vnd: '30,000 VND', krw: '약 1,650원', isRep: false, desc: '뜨끈한 분꾸아와 찰떡궁합인 달콤한 생 사탕수수 주스', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('기린')) {
+        return [
+          { name: '🦒 기린 먹이주기 당근·바나나 바스켓 (체험용)', vnd: '40,000 VND', krw: '약 2,200원', isRep: true, desc: '와이프 핵심 메모! 테라스 바로 앞까지 다가오는 기린에게 직접 먹이를 주는 필수 체험', img: 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=500&q=80' },
+          { name: '사파리 수제 비프 버거 & 감자튀김 콤보', vnd: '165,000 VND', krw: '약 9,100원', isRep: true, desc: '기린을 구경하며 테라스에서 간편하고 든든하게 먹는 수제버거 세트', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
+          { name: '베트남 소고기 쌀국수 & 바비큐 폭립 라이스', vnd: '150,000 VND', krw: '약 8,300원', isRep: false, desc: '아이들과 어른 모두 호불호 없이 먹기 좋은 사파리 점심 메뉴', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('시쉑') || txt.includes('소라') || txt.includes('라바') || txt.includes('세일링') || txt.includes('보트하우스') || txt.includes('오션 클럽') || txt.includes('파라디소')) {
+        return [
+          { name: '비치프론트 시그니처 해산물 BBQ 플래터', vnd: '890,000 VND', krw: '약 48,900원', isRep: true, desc: '타이거 새우, 오징어, 생선, 조개를 숯불에 구워 바다 바로 앞에서 즐기는 대표 플래터', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+          { name: '파인애플 해산물 볶음밥 & 그릴 스테이크', vnd: '260,000 VND', krw: '약 14,300원', isRep: true, desc: '통파인애플 안에 담긴 고소한 해산물 볶음밥과 부드러운 그릴 요리', img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=80' },
+          { name: '수제 화덕피자 & 트로피컬 코코넛 스무디', vnd: '220,000 VND', krw: '약 12,100원', isRep: false, desc: '해변 썬베드나 선셋 테이블에서 맥주·스무디와 함께 즐기기 좋은 메뉴', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      if (txt.includes('피자') || txt.includes('비프스테이크') || txt.includes('바바리아')) {
+        return [
+          { name: '씨푸드 & 부라타 치즈 화덕피자', vnd: '250,000 VND', krw: '약 13,800원', isRep: true, desc: '참나무 화덕에서 갓 구워낸 쫄깃한 도우와 신선한 해산물·치즈 토핑', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+          { name: '푸꾸옥 크랩 로제/크림 파스타', vnd: '230,000 VND', krw: '약 12,600원', isRep: true, desc: '풍부한 게살과 꾸덕한 소스가 어우러진 인기 파스타', img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=500&q=80' },
+          { name: '그릴 스테이크 & 수제 맥주/에이드', vnd: '390,000 VND', krw: '약 21,500원', isRep: false, desc: '육즙 가득한 스테이크와 시원한 음료', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=500&q=80' }
+        ];
+      }
+
+      // Default for Cafes, Rooftop Bars & Desserts
+      return [
+        { name: '시그니처 코코넛 커피 스무디 (Ca Phe Cot Dua)', vnd: '75,000 VND', krw: '약 4,100원', isRep: true, desc: '달콤하고 고소한 코코넛 스무디 위에 진한 베트남 에스프레소를 올린 1위 대표 메뉴', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80' },
+        { name: '100% 생망고 스무디 & 열대과일 에이드', vnd: '80,000 VND', krw: '약 4,400원', isRep: true, desc: '아이들과 함께 마시기 좋은 진하고 시원한 생망고 과육 스무디', img: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=500&q=80' },
+        { name: '베트남 연유 라떼 (Ca Phe Sua Da) & 디저트 케이크', vnd: '65,000 VND', krw: '약 3,600원', isRep: false, desc: '더위를 단번에 식혀주는 달콤쌉싸름한 베트남 전통 아이스 연유커피', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80' }
+      ];
+    }
+
+    function switchFoodGuideMode(mode) {
+      currentFoodGuideMode = mode;
+      const btnSpot = document.getElementById('btn-fmode-spot');
+      const btnMenu = document.getElementById('btn-fmode-menu');
+
+      if (mode === 'spot') {
+        btnSpot.className = 'py-2.5 px-3 rounded-xl text-xs md:text-sm font-black transition bg-teal-600 text-white shadow-sm flex items-center justify-center gap-1.5';
+        btnMenu.className = 'py-2.5 px-3 rounded-xl text-xs md:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+      } else {
+        btnMenu.className = 'py-2.5 px-3 rounded-xl text-xs md:text-sm font-black transition bg-teal-600 text-white shadow-sm flex items-center justify-center gap-1.5';
+        btnSpot.className = 'py-2.5 px-3 rounded-xl text-xs md:text-sm font-extrabold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+      }
+      renderFoodCategoryGrid();
+    }
+
+    function renderFoodCategoryGrid() {
+      const grid = document.getElementById('food-category-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (currentFoodGuideMode === 'spot') {
+        // List the 9 Visited Spots clearly; clicking one opens the Popup Modal with all its restaurants!
+        SPOTS.forEach(spot => {
+          const zCol = getZoneColor(spot.zone);
+          const emoji = getSpotEmoji(spot.id);
+          const count = spot.nearbyPlaces ? spot.nearbyPlaces.length : 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => openFoodListModal('spot', spot.id);
+          btn.className = 'p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-teal-400 transition text-left flex items-center justify-between gap-2.5 group shadow-sm';
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg bg-white border border-slate-200 shadow-sm shrink-0">${emoji}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold">${spot.zoneLabel}</span>
+                  <h4 class="text-xs md:text-sm font-black text-slate-900 truncate group-hover:text-teal-700">${spot.name}</h4>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">근처 음식점·카페 ${count}곳 리스트 열기</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white group-hover:bg-teal-600 text-slate-700 group-hover:text-white border border-slate-200 text-xs font-extrabold shrink-0 transition">
+              ${count}곳 보기 ↗
+            </span>
+          `;
+          grid.appendChild(btn);
+        });
+      } else {
+        // List the 4 Menu Categories; clicking one opens the Popup Modal with all matching restaurants across the island!
+        MENU_CATEGORIES.forEach(cat => {
+          let totalMatches = 0;
+          SPOTS.forEach(s => {
+            (s.nearbyPlaces || []).forEach(p => {
+              if (getPlaceMenuCategory(p) === cat.key) totalMatches++;
+            });
+          });
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => openFoodListModal('menu', cat.key);
+          btn.className = 'p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 transition text-left flex items-center justify-between gap-2.5 group shadow-sm';
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg bg-white border border-slate-200 shadow-sm shrink-0">${cat.emoji}</span>
+              <div class="min-w-0">
+                <h4 class="text-xs md:text-sm font-black text-slate-900 group-hover:text-amber-800">${cat.title}</h4>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">${cat.desc}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white group-hover:bg-amber-500 text-slate-700 group-hover:text-slate-950 border border-slate-200 text-xs font-extrabold shrink-0 transition">
+              ${totalMatches}곳 보기 ↗
+            </span>
+          `;
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    // Open MODAL 1: Restaurant List Popup for chosen Spot OR Menu Category
+    function openFoodListModal(mode, key) {
+      currentFoodModalState = { mode, key, sort: 'rating' };
+      renderFoodListModalContent();
+      document.getElementById('food-list-modal').classList.remove('hidden');
+    }
+
+    function closeFoodListModal() {
+      document.getElementById('food-list-modal').classList.add('hidden');
+    }
+
+    function setFoodListModalSort(sortMode) {
+      currentFoodModalState.sort = sortMode;
+      renderFoodListModalContent();
+    }
+
+    function renderFoodListModalContent() {
+      const { mode, key, sort } = currentFoodModalState;
+      const badgeEl = document.getElementById('flist-modal-badge');
+      const titleEl = document.getElementById('flist-modal-title');
+      const bodyEl = document.getElementById('flist-modal-body');
+      const btnRate = document.getElementById('flist-sort-rating');
+      const btnDist = document.getElementById('flist-sort-distance');
+
+      btnRate.className = sort === 'rating'
+        ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold'
+        : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold';
+      btnDist.className = sort === 'distance'
+        ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-teal-300 text-[11px] font-extrabold'
+        : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold';
+
+      let list = [];
+      if (mode === 'spot') {
+        const spot = SPOTS.find(s => s.id === key) || SPOTS[0];
+        badgeEl.textContent = `${spot.zoneLabel} 권역 · 방문지별 맛집`;
+        titleEl.textContent = `${getSpotEmoji(spot.id)} ${spot.name} 근처 맛집·카페 (${spot.nearbyPlaces.length}곳)`;
+        list = (spot.nearbyPlaces || []).map(p => ({ ...p, parentSpot: spot }));
+      } else {
+        const cat = MENU_CATEGORIES.find(c => c.key === key) || MENU_CATEGORIES[0];
+        badgeEl.textContent = '메뉴 종류별 맛집 모음';
+        SPOTS.forEach(spot => {
+          (spot.nearbyPlaces || []).forEach(p => {
+            if (getPlaceMenuCategory(p) === key) {
+              list.push({ ...p, parentSpot: spot });
+            }
+          });
+        });
+        titleEl.textContent = `${cat.emoji} ${cat.title} (${list.length}곳)`;
+      }
+
+      list.sort((a, b) => {
+        if (sort === 'distance') return (a.walkOrder || 99) - (b.walkOrder || 99);
+        if ((b.rating || 4.5) !== (a.rating || 4.5)) return (b.rating || 4.5) - (a.rating || 4.5);
+        return (a.walkOrder || 99) - (b.walkOrder || 99);
+      });
+
+      bodyEl.innerHTML = list.map((place, idx) => {
+        const spot = place.parentSpot;
+        const zCol = getZoneColor(spot.zone);
+        const safeName = place.name.replace(/'/g, "\\'");
+
+        return `
+          <div onclick="openFoodDetailModal('${spot.id}', '${safeName}', event)"
+               class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-teal-500 shadow-sm cursor-pointer transition flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-black">${idx + 1}위</span>
+                <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded text-[10px] font-extrabold">
+                  ${spot.zoneLabel} (${spot.shortName} 근처)
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
+                <span class="text-xs font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
+              </div>
+              <h4 class="text-sm md:text-base font-black text-slate-900 mt-1">${place.name}</h4>
+              <p class="text-xs font-bold text-teal-800 mt-0.5">🍴 대표: ${place.menu}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">📍 ${place.dist} · 💡 ${place.tip}</p>
+              <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold">
+                <span>📋 터치해서 대표메뉴 · 가격(VND/원화) · 사진 보기 →</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
+                 class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black text-center shadow-sm transition">
+                구글맵 ↗
+              </a>
+              <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
+                      class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white text-[11px] font-extrabold text-center transition">
+                앱 지도위치
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pinRestaurantOnAppMap(spotId, placeName) {
+      closeFoodListModal();
+      closeFoodDetailModal();
+      selectEntityOnMap('spot', spotId);
+      const mapEl = document.getElementById('illust-map-view');
+      if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Open MODAL 2: Restaurant Detail with Menu Cards, Photos, Dual Currency (VND + KRW), and Signature Badges!
+    function openFoodDetailModal(spotId, placeName, event) {
+      if (event) event.stopPropagation();
+      const spot = SPOTS.find(s => s.id === spotId) || SPOTS[0];
+      const place = (spot.nearbyPlaces || []).find(p => p.name === placeName) || spot.nearbyPlaces[0];
+      if (!place) return;
+
+      const zCol = getZoneColor(spot.zone);
+      const menus = getDetailedMenusForPlace(place);
+      const safeName = place.name.replace(/'/g, "\\'");
+
+      const menusHtml = menus.map(m => `
+        <div class="p-3 rounded-2xl bg-slate-50 border ${m.isRep ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200'} flex items-center gap-3">
+          <img src="${m.img}" alt="${m.name}" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-200" loading="lazy" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${m.isRep ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-sm">★ 대표메뉴</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">인기메뉴</span>'}
+              <h5 class="text-xs md:text-sm font-black text-slate-900">${m.name}</h5>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-snug">${m.desc}</p>
+            <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-black">🇻🇳 ${m.vnd}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-900 border border-teal-300 text-xs font-black">🇰🇷 ${m.krw}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const contentEl = document.getElementById('fdetail-modal-content');
+      contentEl.innerHTML = `
+        <!-- Top Banner Image & Close -->
+        <div class="relative h-44 bg-slate-900 overflow-hidden">
+          <img src="${menus[0].img}" alt="${place.name}" class="w-full h-full object-cover opacity-75" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+          <button onclick="closeFoodDetailModal()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center font-black text-sm">✕</button>
+          <div class="absolute left-4 right-4 bottom-3.5 text-white">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span style="background-color: ${zCol.hex};" class="px-2 py-0.5 rounded text-[10px] font-black text-white">
+                ${spot.zoneLabel} · ${spot.name} 근처
+              </span>
+              <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">★ ${place.rating} (${place.reviews})</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-black mt-1">${place.name}</h3>
+            <p class="text-xs text-slate-200">📍 ${place.dist}</p>
+          </div>
+        </div>
+
+        <!-- Body: Quick Actions + Menu & Dual Price List -->
+        <div class="p-4 space-y-4">
+          <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 font-medium">
+            💡 <strong>방문 팁:</strong> ${place.tip}
+          </div>
+
+          <!-- Google Maps & App Map Pin Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
+               class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
+              <span>🗺️ 구글맵에서 위치·리뷰 열기 ↗</span>
+            </a>
+            <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
+                    class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
+              <span>📍 우리 앱 지도에서 위치 보기</span>
+            </button>
+          </div>
+
+          <!-- Menu & Price Section -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black text-slate-900">🍽️ 대표 메뉴 & 예상 가격 (VND / 한국 원화)</h4>
+              <span class="text-[11px] font-bold text-slate-400">환율 1만동 ≈ 550원 기준</span>
+            </div>
+            <div class="space-y-2.5">
+              ${menusHtml}
+            </div>
+          </div>
+
+          <button onclick="closeFoodDetailModal()" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+            닫기
+          </button>
+        </div>
+      `;
+
+      document.getElementById('food-detail-modal').classList.remove('hidden');
+    }
+
+    function closeFoodDetailModal() {
+      document.getElementById('food-detail-modal').classList.add('hidden');
+    }
+
+    // Smart Korean Keyword Lookup Dictionary for Custom Added Restaurants!
+    const KOREAN_FOOD_COORDS_DICT = [
+      { keywords: ['신짜오', 'xinchao'], zone: 'central', illustX: 70, illustY: 40, lat: 10.2192, lng: 103.9565, near: '즈엉동 야시장 해변' },
+      { keywords: ['메오키친', 'meo'], zone: 'central', illustX: 72, illustY: 50, lat: 10.1978, lng: 103.9672, near: '킹콩마트 맞은편' },
+      { keywords: ['촌촌', '츄온츄온', 'chuon'], zone: 'central', illustX: 66, illustY: 43, lat: 10.2155, lng: 103.9660, near: '즈엉동 전망대 언덕' },
+      { keywords: ['크랩하우스', 'crab'], zone: 'central', illustX: 68, illustY: 42, lat: 10.2162, lng: 103.9585, near: '즈엉동 야시장 도보 4분' },
+      { keywords: ['껌냐', 'comnha'], zone: 'north', illustX: 28, illustY: 28, lat: 10.3268, lng: 103.8615, near: '그랜드월드 호수 옆' },
+      { keywords: ['기린', 'giraffe'], zone: 'north', illustX: 66, illustY: 15, lat: 10.3375, lng: 103.8920, near: '빈펄사파리 내부' },
+      { keywords: ['분꾸아', '끼엔싸이', 'kienxay'], zone: 'central', illustX: 65, illustY: 46, lat: 10.2120, lng: 103.9610, near: '즈엉동/그랜드월드' },
+      { keywords: ['안바', 'anba'], zone: 'central', illustX: 71, illustY: 52, lat: 10.1960, lng: 103.9680, near: '킹콩마트 도보 3분' },
+      { keywords: ['더홈피자', '홈피자', 'homepizza'], zone: 'central', illustX: 73, illustY: 51, lat: 10.1970, lng: 103.9675, near: '킹콩마트 옆' },
+      { keywords: ['산호', 'sanho'], zone: 'central', illustX: 70, illustY: 53, lat: 10.1955, lng: 103.9670, near: '킹콩마트 인근' },
+      { keywords: ['루남', 'runam'], zone: 'south', illustX: 75, illustY: 92, lat: 10.0328, lng: 104.0070, near: '선셋타운 키스브릿지 앞' },
+      { keywords: ['파라디소', '파라다이스', 'paradiso'], zone: 'south', illustX: 76, illustY: 72, lat: 10.0575, lng: 104.0372, near: '사오비치 해변' },
+      { keywords: ['잉크360', 'ink360', '시쉑', 'seashack'], zone: 'south', illustX: 25, illustY: 69, lat: 10.1055, lng: 103.9795, near: '인터컨티넨탈 리조트 내' },
+      { keywords: ['세일링', 'sailing'], zone: 'south', illustX: 26, illustY: 73, lat: 10.1110, lng: 103.9775, near: '인터컨티넨탈 옆 단지' }
+    ];
+
     function renderFoodDirectory() {
+      renderFoodCategoryGrid();
+
       const container = document.getElementById('food-directory-list');
+      if (!container) return;
       container.innerHTML = '';
 
       const groups = [
-        { key: 'north', title: '🦒 북부 권역 맛집 (3일차 사파리 · 그랜드월드 동선)', dayNum: 3, badge: 'bg-emerald-600' },
-        { key: 'central', title: '🛒 중부 권역 맛집 (1·4일차 킹콩마트 · 즈엉동 야시장 동선)', dayNum: 1, badge: 'bg-amber-500' },
-        { key: 'south', title: '🌅 남부 권역 맛집 (1·2·4일차 인터컨티넨탈 · 사오비치 · 선셋타운)', dayNum: 2, badge: 'bg-rose-600' }
+        { key: 'north', title: '🦒 북부 북마크', badge: 'bg-emerald-600' },
+        { key: 'central', title: '🛒 중부 북마크', badge: 'bg-amber-500' },
+        { key: 'south', title: '🌅 남부 북마크', badge: 'bg-rose-600' }
       ];
 
       groups.forEach(g => {
         const items = foodState.filter(f => f.zone === g.key);
+        if (items.length === 0) return;
         const cardsHtml = items.map(f => `
           <div onclick="if('${f.illustX}'){ selectEntityOnMap('food', '${f.id}'); }"
-               class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start justify-between gap-2 cursor-pointer hover:border-teal-500 transition">
+               class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 cursor-pointer hover:border-teal-500 transition">
             <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h5 class="text-sm font-black text-slate-900">${f.name}</h5>
-                ${f.nearSpot ? `<span class="text-xs text-slate-500 font-semibold">· ${f.nearSpot}</span>` : ''}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md ${g.badge} text-white text-[10px] font-extrabold">${g.title}</span>
+                <h5 class="text-xs md:text-sm font-black text-slate-900">${f.name}</h5>
+                ${f.nearSpot ? `<span class="text-[11px] text-slate-500 font-semibold">(${f.nearSpot})</span>` : ''}
               </div>
-              <p class="text-xs font-extrabold text-teal-700 mt-1">🍴 대표 메뉴: ${f.menu}</p>
-              ${f.tip ? `<p class="text-xs text-slate-500 mt-0.5">${f.tip}</p>` : ''}
+              <p class="text-xs font-extrabold text-teal-700 mt-1">🍴 ${f.menu}</p>
             </div>
-            <button onclick="event.stopPropagation(); deleteFood('${f.id}')" class="text-slate-300 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ' Phu Quoc')}" target="_blank" onclick="event.stopPropagation()"
+                 class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-extrabold">구글맵 ↗</a>
+              <button onclick="event.stopPropagation(); deleteFood('${f.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5">✕</button>
+            </div>
           </div>
         `).join('');
 
         const box = document.createElement('div');
-        box.className = 'space-y-2';
-        box.innerHTML = `
-          <div class="flex items-center justify-between px-1">
-            <span class="px-2.5 py-1 rounded-xl ${g.badge} text-white text-xs font-extrabold">${g.title}</span>
-            <button onclick="selectDaySubTab(${g.dayNum})" class="text-xs font-extrabold text-teal-700 hover:underline">${g.dayNum}일차 동선 →</button>
-          </div>
-          <div class="space-y-2">${cardsHtml}</div>
-        `;
+        box.className = 'space-y-1.5';
+        box.innerHTML = cardsHtml;
         container.appendChild(box);
       });
     }
 
     function addCustomFood(e) {
       e.preventDefault();
-      const zone = document.getElementById('food-zone').value;
+      let zone = document.getElementById('food-zone').value;
       const name = document.getElementById('food-name').value.trim();
       const memo = document.getElementById('food-memo').value.trim();
       if (!name) return;
 
-      const defaultCoords = {
-        north: { illustX: 46, illustY: 22, lat: 10.330, lng: 103.875, days: [3] },
-        central: { illustX: 52, illustY: 46, lat: 10.205, lng: 103.963, days: [1, 4] },
-        south: { illustX: 50, illustY: 75, lat: 10.085, lng: 103.995, days: [1, 2, 4] }
-      }[zone];
+      const lower = name.toLowerCase().replace(/\s+/g, '');
+      const matched = KOREAN_FOOD_COORDS_DICT.find(entry => entry.keywords.some(k => lower.includes(k)));
+
+      let coords;
+      let nearLabel = '직접 추가한 맛집';
+      if (matched) {
+        zone = matched.zone;
+        coords = { illustX: matched.illustX, illustY: matched.illustY, lat: matched.lat, lng: matched.lng };
+        nearLabel = matched.near + ' · 위치 자동인식 완료';
+      } else {
+        coords = {
+          north: { illustX: 46, illustY: 22, lat: 10.330, lng: 103.875 },
+          central: { illustX: 52, illustY: 46, lat: 10.205, lng: 103.963 },
+          south: { illustX: 50, illustY: 75, lat: 10.085, lng: 103.995 }
+        }[zone];
+      }
 
       foodState.unshift({
         id: 'custom-' + Date.now(),
         zone,
         name,
         shortPin: name.slice(0, 6),
-        nearSpot: '직접 추가',
-        menu: memo || '추천 메뉴',
-        tip: '우리 가족 추가 맛집',
-        ...defaultCoords
+        nearSpot: nearLabel,
+        menu: memo || '우리 가족 픽 메뉴',
+        tip: '직접 추가한 북마크 맛집',
+        ...coords
       });
-      localStorage.setItem('pq_wife_food_v7', JSON.stringify(foodState));
+      localStorage.setItem('pq_wife_food_v8', JSON.stringify(foodState));
       document.getElementById('food-name').value = '';
       document.getElementById('food-memo').value = '';
       renderAll();
@@ -1887,7 +2359,7 @@
 
     function deleteFood(id) {
       foodState = foodState.filter(f => f.id !== id);
-      localStorage.setItem('pq_wife_food_v7', JSON.stringify(foodState));
+      localStorage.setItem('pq_wife_food_v8', JSON.stringify(foodState));
       renderAll();
     }
 
