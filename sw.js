@@ -1,4 +1,4 @@
-const CACHE = 'pq-trip-shell-v13';
+const CACHE = 'pq-trip-shell-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

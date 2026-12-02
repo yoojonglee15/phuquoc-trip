@@ -90,11 +90,11 @@
     .timeline-track::before {
       content: '';
       position: absolute;
-      left: 15px;
+      left: 33px;
       top: 24px;
       bottom: 24px;
       width: 2.5px;
-      background: #e2e8f0;
+      background: #cbd5e1;
       z-index: 0;
     }
     /* Long-Press Drag & Drop with Live Smooth Card Shifting (iOS/Android Native Feel!) */
@@ -112,7 +112,7 @@
     /* Visual Drop Slot Indicator Box that follows the gap */
     #drag-slot-placeholder {
       position: absolute;
-      left: 36px;
+      left: 76px;
       right: 0;
       border-radius: 24px;
       border: 2.5px dashed #0d9488;
@@ -478,7 +478,7 @@
           </div>
 
           <!-- Connected Timeline List -->
-          <div id="day-plan-body" class="timeline-track space-y-3 pl-1">
+          <div id="day-plan-body" class="timeline-track space-y-3">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -681,6 +681,66 @@
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
         <button onclick="rotateSketch()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold text-slate-700">🔄 사진 90° 회전</button>
         <button onclick="closeSketchModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-extrabold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: SCHEDULE STEP TIME PICKER MODAL (1-Tap & Custom Time)
+       ========================================================= -->
+  <div id="step-time-modal" class="fixed inset-0 z-[65] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeStepTimeModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span id="stime-modal-sub" class="text-[10px] font-extrabold text-amber-300 block">DAY 1 · 3번째 일정 시간 설정</span>
+          <h3 id="stime-modal-title" class="text-sm md:text-base font-black truncate mt-0.5">⏰ 방문 시간 정하기</h3>
+        </div>
+        <button onclick="closeStepTimeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3.5 max-h-[78vh] overflow-y-auto">
+        <!-- Context Info (Prev / Next step times so user sees the time gap clearly) -->
+        <div id="stime-context-box" class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1"></div>
+
+        <!-- Custom Start / End Time Selectors -->
+        <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-teal-950">⏱️ 직접 시간 지정 (시작 ~ 종료)</span>
+            <button type="button" onclick="clearStepEndTime()" class="text-[10px] font-extrabold text-teal-700 underline">종료시간 비우기</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-extrabold text-slate-500 block mb-1">시작 시각 (필수)</label>
+              <input type="time" id="stime-input-start" step="900"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-teal-300 text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="text-[10px] font-extrabold text-slate-500 block mb-1">종료 시각 (선택)</label>
+              <input type="time" id="stime-input-end" step="900"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-black text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Tap Quick Time Presets -->
+        <div class="space-y-2">
+          <span class="text-xs font-black text-slate-800 block">⚡ 원터치 빠른 시각 선택 (누르면 바로 적용!)</span>
+          <div id="stime-quick-chips" class="grid grid-cols-4 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button type="button" onclick="resetStepTimeAuto()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-extrabold hover:bg-slate-100">
+          추천시간 자동맞춤 ↺
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="closeStepTimeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-extrabold">취소</button>
+          <button type="button" onclick="saveStepTimeFromInputs()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm">
+            ✓ 이 시간으로 저장
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -939,16 +999,134 @@
       localStorage.setItem('pq_wife_custom_schedules_v1', JSON.stringify(customDaySchedules));
     }
 
+    // =========================================================
+    // SMART SCHEDULE CLOCK & STEP TIME SETTER ENGINE
+    // =========================================================
+    const SPOT_DEFAULT_CLOCKS = {
+      safari: { start: '09:00', end: '16:00' },
+      kingkong: { start: '11:00', end: '' },
+      saobeach: { start: '14:00', end: '' },
+      longbeach: { start: '17:30', end: '' },
+      sunsettown: { start: '18:00', end: '' },
+      nightmarket: { start: '18:30', end: '' },
+      grandworld: { start: '19:30', end: '' },
+      airport: { start: '08:50', end: '' },
+      hotel: { start: '09:30', end: '' }
+    };
+
+    function padHHMM(t) {
+      if (!t) return '';
+      const parts = t.trim().split(':');
+      if (parts.length < 2) return t;
+      return parts[0].padStart(2, '0') + ':' + parts[1].padStart(2, '0');
+    }
+
+    function hhmmToMins(hhmm) {
+      if (!hhmm) return null;
+      const m = hhmm.match(/(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function minsToHHMM(mins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 45, Math.round(mins)));
+      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const m = String(clamped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function extractExplicitClock(item) {
+      if (item.startTime) {
+        return { start: padHHMM(item.startTime), end: item.endTime ? padHHMM(item.endTime) : '' };
+      }
+      const raw = item.time || '';
+      if (raw === '08:50 이후') {
+        return { start: '09:30', end: '' };
+      }
+      const matches = raw.match(/\d{1,2}:\d{2}/g);
+      if (matches && matches.length >= 2) {
+        return { start: padHHMM(matches[0]), end: padHHMM(matches[1]) };
+      }
+      if (matches && matches.length === 1) {
+        return { start: padHHMM(matches[0]), end: '' };
+      }
+      return null;
+    }
+
+    function assignTimelineClocks(items) {
+      // First pass: resolve fixed or explicitly set clocks
+      const resolved = items.map(it => {
+        if (it.customTimeSet && it.startTime) {
+          return { start: padHHMM(it.startTime), end: it.endTime ? padHHMM(it.endTime) : '' };
+        }
+        if (it.isFixed) {
+          return extractExplicitClock(it) || SPOT_DEFAULT_CLOCKS[it.spotId] || { start: '10:00', end: '' };
+        }
+        return null;
+      });
+
+      // Second pass: fill unpinned flexible items smartly based on neighbor times & spot character!
+      for (let i = 0; i < items.length; i++) {
+        if (resolved[i]) continue;
+        const it = items[i];
+        const nat = SPOT_DEFAULT_CLOCKS[it.spotId] || { start: '14:00', end: '' };
+        const natM = hhmmToMins(nat.start);
+
+        let prevEndM = null;
+        for (let p = i - 1; p >= 0; p--) {
+          if (resolved[p]) {
+            prevEndM = hhmmToMins(resolved[p].end || resolved[p].start);
+            break;
+          }
+        }
+        let nextStartM = null;
+        for (let n = i + 1; n < items.length; n++) {
+          if (resolved[n]) {
+            nextStartM = hhmmToMins(resolved[n].start);
+            break;
+          }
+        }
+
+        let chosenM = natM;
+        const fitsPrev = (prevEndM === null) || (natM >= prevEndM + 30);
+        const fitsNext = (nextStartM === null) || (natM <= nextStartM - 30);
+
+        if (!(fitsPrev && fitsNext)) {
+          if (prevEndM !== null && nextStartM !== null) {
+            if (nextStartM > prevEndM + 30) {
+              chosenM = Math.round(((prevEndM + nextStartM) / 2) / 30) * 30;
+            } else {
+              chosenM = prevEndM + 30;
+            }
+          } else if (nextStartM !== null) {
+            chosenM = Math.max(8 * 60, Math.round((nextStartM - 120) / 30) * 30);
+          } else if (prevEndM !== null) {
+            chosenM = Math.min(22 * 60, Math.round((prevEndM + 90) / 30) * 30);
+          }
+        }
+        resolved[i] = { start: minsToHHMM(chosenM), end: '' };
+      }
+      return resolved;
+    }
+
     function getDynamicDayPlan(dayNum) {
       const base = DAY_FIXED_PLANS[dayNum];
       const items = customDaySchedules[dayNum] || base.defaultItems;
+      const clocks = assignTimelineClocks(items);
 
       // Build ordered timeline & routeSpotOrder in the exact sequence the user arranged!
-      const timeline = items.map((it, idx) => ({
-        ...it,
-        step: idx + 1,
-        badgeType: it.isFixed ? 'fixed' : 'flex'
-      }));
+      const timeline = items.map((it, idx) => {
+        const clk = clocks[idx];
+        const displayRange = clk.end ? `${clk.start} ~ ${clk.end}` : clk.start;
+        return {
+          ...it,
+          step: idx + 1,
+          clockStart: clk.start,
+          clockEnd: clk.end,
+          displayTime: it.customTimeSet ? displayRange : (it.isFixed ? it.time : `${displayRange} (${it.time || '자유 일정'})`),
+          badgeType: it.isFixed ? 'fixed' : 'flex'
+        };
+      });
 
       // Preserve exact visit order of spots for map numbering & route line
       const routeSpotOrder = [];
@@ -963,6 +1141,138 @@
         routeSpotOrder,
         timeline
       };
+    }
+
+    let editingStepTimeTarget = { dayNum: 1, index: 0 };
+
+    function openStepTimeModal(dayNum, index, event) {
+      if (event) event.stopPropagation();
+      const plan = getDynamicDayPlan(dayNum);
+      const item = plan.timeline[index];
+      if (!item) return;
+
+      editingStepTimeTarget = { dayNum, index };
+      document.getElementById('stime-modal-sub').textContent = `DAY ${dayNum} (${plan.date}) · 현재 ${index + 1}번째 순서`;
+      document.getElementById('stime-modal-title').textContent = `⏰ ${item.title}`;
+
+      const prevItem = index > 0 ? plan.timeline[index - 1] : null;
+      const nextItem = index < plan.timeline.length - 1 ? plan.timeline[index + 1] : null;
+      const ctxEl = document.getElementById('stime-context-box');
+      ctxEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-400">▲ 앞 일정:</span>
+          <span class="font-extrabold text-slate-700 truncate max-w-[72%]">${prevItem ? `${prevItem.clockStart}${prevItem.clockEnd ? '~' + prevItem.clockEnd : ''} · ${prevItem.title}` : '없음 (하루 첫 일정)'}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-400">▼ 뒤 일정:</span>
+          <span class="font-extrabold text-slate-700 truncate max-w-[72%]">${nextItem ? `${nextItem.clockStart}${nextItem.clockEnd ? '~' + nextItem.clockEnd : ''} · ${nextItem.title}` : '없음 (하루 마지막 일정)'}</span>
+        </div>
+        <label class="pt-1.5 mt-1 border-t border-slate-200 flex items-center gap-2 cursor-pointer text-teal-900 font-extrabold">
+          <input type="checkbox" id="stime-auto-reorder" checked class="w-4 h-4 accent-teal-600 rounded" />
+          <span>설정한 시간 순서에 맞춰 일정 위치도 자동 배치하기</span>
+        </label>
+      `;
+
+      document.getElementById('stime-input-start').value = item.clockStart || '10:00';
+      document.getElementById('stime-input-end').value = item.clockEnd || '';
+
+      const presets = [
+        { t: '08:00', tag: '오전' }, { t: '09:00', tag: '오픈런' }, { t: '10:00', tag: '오전' }, { t: '11:00', tag: '브런치' },
+        { t: '12:00', tag: '점심' }, { t: '13:30', tag: '오후' }, { t: '14:30', tag: '해수욕' }, { t: '16:00', tag: '오후' },
+        { t: '17:00', tag: '선셋전' }, { t: '17:30', tag: '일몰명당' }, { t: '18:30', tag: '야시장' }, { t: '19:30', tag: '저녁' },
+        { t: '20:30', tag: '야경' }, { t: '21:30', tag: '분수쇼' }
+      ];
+      document.getElementById('stime-quick-chips').innerHTML = presets.map(p => {
+        const active = item.clockStart === p.t;
+        return `
+          <button type="button" onclick="applyQuickStepTime('${p.t}')"
+                  class="py-2 px-1.5 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+                    active
+                      ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                      : 'bg-slate-50 hover:bg-teal-50 text-slate-800 border-slate-200 hover:border-teal-400'
+                  }">
+            <span class="text-xs font-black">${p.t}</span>
+            <span class="text-[9px] ${active ? 'text-teal-100' : 'text-slate-400'} font-bold">${p.tag}</span>
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('step-time-modal');
+      const wasHidden = modal.classList.contains('hidden');
+      modal.classList.remove('hidden');
+      if (wasHidden) {
+        history.pushState({ modal: 'step-time' }, '');
+      }
+    }
+
+    function clearStepEndTime() {
+      document.getElementById('stime-input-end').value = '';
+    }
+
+    function applyQuickStepTime(hhmm) {
+      document.getElementById('stime-input-start').value = hhmm;
+      saveStepTimeFromInputs();
+    }
+
+    function saveStepTimeFromInputs() {
+      const { dayNum, index } = editingStepTimeTarget;
+      const list = customDaySchedules[dayNum];
+      if (!list || !list[index]) return;
+
+      const startVal = document.getElementById('stime-input-start').value;
+      const endVal = document.getElementById('stime-input-end').value;
+      if (!startVal) return;
+
+      const targetItem = list[index];
+      targetItem.startTime = padHHMM(startVal);
+      targetItem.endTime = endVal ? padHHMM(endVal) : '';
+      targetItem.customTimeSet = true;
+
+      const autoReorderEl = document.getElementById('stime-auto-reorder');
+      if (autoReorderEl && autoReorderEl.checked) {
+        sortScheduleListByClock(dayNum);
+      }
+
+      saveCustomSchedules();
+      closeStepTimeModal();
+      renderAll();
+    }
+
+    function resetStepTimeAuto() {
+      const { dayNum, index } = editingStepTimeTarget;
+      const list = customDaySchedules[dayNum];
+      if (!list || !list[index]) return;
+      delete list[index].startTime;
+      delete list[index].endTime;
+      delete list[index].customTimeSet;
+      saveCustomSchedules();
+      closeStepTimeModal();
+      renderAll();
+    }
+
+    function sortScheduleListByClock(dayNum, event) {
+      if (event) event.stopPropagation();
+      const list = customDaySchedules[dayNum];
+      if (!list || list.length < 2) return;
+      const clocks = assignTimelineClocks(list);
+      const paired = list.map((it, idx) => ({
+        it,
+        mins: hhmmToMins(clocks[idx].start) ?? 720,
+        origIdx: idx
+      }));
+      paired.sort((a, b) => a.mins !== b.mins ? a.mins - b.mins : a.origIdx - b.origIdx);
+      customDaySchedules[dayNum] = paired.map(p => p.it);
+      saveCustomSchedules();
+      renderAll();
+    }
+
+    function closeStepTimeModal(fromPopState = false) {
+      const modal = document.getElementById('step-time-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      if (!fromPopState && history.state && history.state.modal === 'step-time') {
+        history.back();
+      }
     }
 
     // Tap [+ 추가] -> Immediately appends to the bottom of the Day's schedule!
@@ -1239,6 +1549,18 @@
       if (currentSlotIndex !== fromIndex && currentSlotIndex >= 0 && currentSlotIndex < list.length) {
         const [moved] = list.splice(fromIndex, 1);
         list.splice(currentSlotIndex, 0, moved);
+        // If a flexible item had a custom time that conflicts with its newly dragged position, auto-fit to the new slot!
+        if (!moved.isFixed && moved.customTimeSet && moved.startTime) {
+          const clocksBefore = assignTimelineClocks(list.map((it, idx) => idx === currentSlotIndex ? { ...it, customTimeSet: false, startTime: '' } : it));
+          const movedM = hhmmToMins(moved.startTime);
+          const prevM = currentSlotIndex > 0 ? hhmmToMins(clocksBefore[currentSlotIndex - 1].end || clocksBefore[currentSlotIndex - 1].start) : null;
+          const nextM = currentSlotIndex < list.length - 1 ? hhmmToMins(clocksBefore[currentSlotIndex + 1].start) : null;
+          if ((prevM !== null && movedM < prevM) || (nextM !== null && movedM > nextM)) {
+            delete moved.startTime;
+            delete moved.endTime;
+            delete moved.customTimeSet;
+          }
+        }
         saveCustomSchedules();
       }
       renderAll();
@@ -1764,6 +2086,7 @@
         const otherDays = [1, 2, 3, 4].filter(d => d !== dayKey && (customDaySchedules[d] || []).some(it => it.spotId === b.spotId));
         const otherDayTag = otherDays.length > 0 ? `<span class="text-[9px] opacity-75">(${otherDays.join(',')}일차)</span>` : '';
 
+        const pickedItem = isPickedToday ? todayItems[pickedItemIdx] : null;
         return `
           <button onclick="toggleFlexSpotForDay(${dayKey}, '${b.spotId}', event)"
                   class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1 border-2 ${
@@ -1771,7 +2094,7 @@
                       ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                       : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                   }">
-            <span>${isPickedToday ? `✓ ${pickedItemIdx + 1}번째 추가됨` : '+ 추가'} · ${emoji} ${b.title}</span>
+            <span>${isPickedToday ? `✓ ${pickedItemIdx + 1}번째(${pickedItem.clockStart})` : '+ 추가'} · ${emoji} ${b.title}</span>
             <span class="px-1 py-0.2 rounded text-[9px] ${isPickedToday ? 'bg-teal-800 text-teal-100' : 'bg-slate-100 text-slate-500'}">${b.zoneLabel}</span>
             ${otherDayTag}
           </button>
@@ -1797,13 +2120,18 @@
 
         <!-- Interactive Flexible Candidate Selector Box -->
         <div class="mt-3 p-3 rounded-2xl bg-teal-50/70 border border-teal-200/90 space-y-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-black text-teal-950 flex items-center gap-1">
-              ✨ 가볼만한 곳 (+ 누르면 맨 밑에 추가되고, 일정을 꾹 눌러 끌어서 첫 번째·두 번째 사이 어디든 이동하세요!)
+              ✨ 가볼만한 곳 (+ 추가 후 좌측 [시간 배지]를 눌러 몇 시에 갈지 정하거나, 카드를 꾹 눌러 이동하세요!)
             </span>
-            ${hasAddedFlex
-              ? `<button onclick="resetDayScheduleToFixedOnly(${dayKey})" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline shrink-0">고정 일정만 남기기 ↺</button>`
-              : ''}
+            <div class="flex items-center gap-2 ml-auto shrink-0">
+              ${todayItems.length > 1
+                ? `<button onclick="sortScheduleListByClock(${dayKey}, event)" class="px-2 py-0.5 rounded-lg bg-white border border-teal-300 text-[11px] font-extrabold text-teal-800 hover:bg-teal-600 hover:text-white transition">⏰ 시간순 정렬</button>`
+                : ''}
+              ${hasAddedFlex
+                ? `<button onclick="resetDayScheduleToFixedOnly(${dayKey})" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline">초기화 ↺</button>`
+                : ''}
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${candidateChipsHtml}
@@ -1830,7 +2158,11 @@
 
         const rightControlsHtml = `
           <div class="inline-flex items-center gap-1.5 ml-auto">
-            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-0.5">
+            <button onclick="openStepTimeModal(${dayKey}, ${idx}, event)"
+                    class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[10px] font-extrabold transition">
+              ⏰ 시간변경
+            </button>
+            <span class="text-[10px] font-bold text-slate-400 hidden sm:flex items-center gap-0.5">
               <span>☰ 꾹 눌러 이동</span>
             </span>
             ${!isFixed
@@ -1845,17 +2177,32 @@
 
         stepWrap.innerHTML = `
           <div class="flex items-start gap-2.5">
-            <!-- Left Timeline Step Number Node -->
-            <button onclick="selectEntityOnMap('spot', '${spot.id}')"
-                    style="background-color: ${isSelected ? '#0f172a' : zCol.hex}; color: #ffffff;"
-                    class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] shrink-0 mt-3.5 transition-transform ${isSelected ? 'scale-110' : ''}">
-              ${item.step}
-            </button>
+            <!-- Left Timeline Step Number + Direct Clock Time Rail -->
+            <div class="w-[68px] shrink-0 flex flex-col items-center pt-2 z-10">
+              <button onclick="selectEntityOnMap('spot', '${spot.id}')"
+                      style="background-color: ${isSelected ? '#0f172a' : zCol.hex}; color: #ffffff;"
+                      class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] transition-transform ${isSelected ? 'scale-110' : ''}">
+                ${item.step}
+              </button>
+              <button onclick="openStepTimeModal(${dayKey}, ${idx}, event)"
+                      title="터치해서 방문 시각 변경"
+                      class="mt-1.5 w-full px-1 py-1 rounded-xl border shadow-sm flex flex-col items-center justify-center leading-tight transition ${
+                        item.customTimeSet
+                          ? 'bg-teal-600 text-white border-teal-700 hover:bg-teal-700'
+                          : 'bg-white hover:bg-teal-50 text-slate-900 border-slate-300 hover:border-teal-500'
+                      }">
+                <span class="text-[11px] font-black tracking-tight">${item.clockStart}</span>
+                ${item.clockEnd
+                  ? `<span class="text-[9px] font-bold ${item.customTimeSet ? 'text-teal-100' : 'text-slate-400'}">~${item.clockEnd}</span>`
+                  : ''}
+                <span class="text-[8.5px] font-extrabold ${item.customTimeSet ? 'text-amber-200' : 'text-teal-600'} mt-0.5">시간설정 ✎</span>
+              </button>
+            </div>
 
             <!-- Travel App Timeline Card -->
             <div onclick="selectEntityOnMap('spot', '${spot.id}')"
                  style="border-left: 4px solid ${zCol.hex};"
-                 class="flex-1 bg-white rounded-3xl p-4 transition ${
+                 class="flex-1 min-w-0 bg-white rounded-3xl p-4 transition ${
                    isSelected ? 'ring-2 ring-teal-600 shadow-md' : 'border border-slate-200/90 shadow-sm hover:border-slate-300'
                  }">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-slate-100">
@@ -1864,7 +2211,7 @@
                   <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">
                     ${spot.zoneLabel}
                   </span>
-                  <span class="text-xs font-extrabold text-teal-700">${item.time}</span>
+                  <span class="text-xs font-extrabold text-teal-700">🕒 ${item.displayTime}</span>
                 </div>
                 ${rightControlsHtml}
               </div>
@@ -1913,7 +2260,7 @@
         : '';
 
       const bottomNav = document.createElement('div');
-      bottomNav.className = 'pt-3 pb-2 flex items-center justify-between gap-2.5 pl-8';
+      bottomNav.className = 'pt-3 pb-2 flex items-center justify-between gap-2.5 pl-[78px]';
       bottomNav.innerHTML = `${bottomPrevBtnHtml}${bottomNextBtnHtml}`;
       bodyEl.appendChild(bottomNav);
     }
@@ -2758,12 +3105,17 @@
     // =========================================================
     window.addEventListener('popstate', () => {
       const photoBox = document.getElementById('venue-photo-lightbox');
+      const timeModal = document.getElementById('step-time-modal');
       const detailModal = document.getElementById('food-detail-modal');
       const listModal = document.getElementById('food-list-modal');
       const sketchModal = document.getElementById('sketch-modal');
 
       if (photoBox && !photoBox.classList.contains('hidden')) {
         photoBox.classList.add('hidden');
+        return;
+      }
+      if (timeModal && !timeModal.classList.contains('hidden')) {
+        timeModal.classList.add('hidden');
         return;
       }
       if (detailModal && !detailModal.classList.contains('hidden')) {
