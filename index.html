@@ -90,10 +90,10 @@
     .timeline-track::before {
       content: '';
       position: absolute;
-      left: 33px;
+      left: 18px;
       top: 24px;
       bottom: 24px;
-      width: 2.5px;
+      width: 2px;
       background: #cbd5e1;
       z-index: 0;
     }
@@ -112,7 +112,7 @@
     /* Visual Drop Slot Indicator Box that follows the gap */
     #drag-slot-placeholder {
       position: absolute;
-      left: 76px;
+      left: 44px;
       right: 0;
       border-radius: 24px;
       border: 2.5px dashed #0d9488;
@@ -466,7 +466,7 @@
       </div>
 
       <!-- RIGHT / BOTTOM: TRAVEL APP CONTENT PANELS -->
-      <div class="px-3 pt-3.5 lg:p-0">
+      <div class="px-2.5 pt-3.5 lg:p-0">
 
         <!-- =======================================================
              PANEL 1: 일정 타임라인 (Triple App Connected Timeline!)
@@ -686,45 +686,110 @@
   </div>
 
   <!-- =========================================================
-       MODAL 4: SCHEDULE STEP TIME PICKER MODAL (1-Tap & Custom Time)
+       MODAL 4: SCHEDULE STEP NUMERIC TIME INPUT MODAL (Pure Keypad UI, No Clock Dial!)
        ========================================================= -->
-  <div id="step-time-modal" class="fixed inset-0 z-[65] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeStepTimeModal()">
+  <div id="step-time-modal" class="fixed inset-0 z-[65] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="closeStepTimeModal()">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
         <div class="min-w-0">
           <span id="stime-modal-sub" class="text-[10px] font-extrabold text-amber-300 block">DAY 1 · 3번째 일정 시간 설정</span>
-          <h3 id="stime-modal-title" class="text-sm md:text-base font-black truncate mt-0.5">⏰ 방문 시간 정하기</h3>
+          <h3 id="stime-modal-title" class="text-sm md:text-base font-black truncate mt-0.5">방문 시간 숫자로 입력</h3>
         </div>
         <button onclick="closeStepTimeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-sm font-black shrink-0">✕</button>
       </div>
 
-      <div class="p-4 space-y-3.5 max-h-[78vh] overflow-y-auto">
+      <div class="p-4 space-y-3.5 max-h-[80vh] overflow-y-auto">
         <!-- Context Info (Prev / Next step times so user sees the time gap clearly) -->
         <div id="stime-context-box" class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1"></div>
 
-        <!-- Custom Start / End Time Selectors -->
-        <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+        <!-- Digital Numeric Keypad Input Card (Zero Browser Clock Dial!) -->
+        <div class="p-3.5 rounded-2xl bg-gradient-to-b from-teal-50/90 to-white border-2 border-teal-200 space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-teal-950">⏱️ 직접 시간 지정 (시작 ~ 종료)</span>
-            <button type="button" onclick="clearStepEndTime()" class="text-[10px] font-extrabold text-teal-700 underline">종료시간 비우기</button>
+            <span class="text-xs font-black text-teal-950">🔢 숫자로 직접 시간 입력 (24시간 기준)</span>
+            <span class="text-[10px] font-bold text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full">예: 09:30 / 14:00 / 18:30</span>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="text-[10px] font-extrabold text-slate-500 block mb-1">시작 시각 (필수)</label>
-              <input type="time" id="stime-input-start" step="900"
-                     class="w-full px-3 py-2 rounded-xl bg-white border border-teal-300 text-sm font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+
+          <!-- Start Time Big Digital Boxes -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-600">시작 시각</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setNumericMinute('start', '00')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-[10px] font-extrabold transition">:00</button>
+                <button type="button" onclick="setNumericMinute('start', '15')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-[10px] font-extrabold transition">:15</button>
+                <button type="button" onclick="setNumericMinute('start', '30')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-[10px] font-extrabold transition">:30</button>
+                <button type="button" onclick="setNumericMinute('start', '45')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 text-[10px] font-extrabold transition">:45</button>
+              </div>
             </div>
-            <div>
-              <label class="text-[10px] font-extrabold text-slate-500 block mb-1">종료 시각 (선택)</label>
-              <input type="time" id="stime-input-end" step="900"
-                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-black text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+
+            <div class="flex items-center justify-center gap-2 bg-slate-900 p-2.5 rounded-2xl shadow-inner">
+              <div class="flex-1 flex items-center justify-center gap-1.5 bg-white rounded-xl px-2 py-2 border-2 border-transparent focus-within:border-amber-400">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" id="stime-start-hh" placeholder="09"
+                       onfocus="this.select()"
+                       oninput="handleHourDigitInput(this, 'stime-start-mm')"
+                       onblur="padNumericField(this, 23)"
+                       onkeydown="handleNumericEnter(event)"
+                       class="w-14 text-center text-2xl font-black text-slate-900 tracking-wider focus:outline-none bg-transparent" style="font-variant-numeric: tabular-nums;" />
+                <span class="text-xs font-extrabold text-slate-400">시</span>
+              </div>
+              <span class="text-2xl font-black text-amber-400 pb-0.5">:</span>
+              <div class="flex-1 flex items-center justify-center gap-1.5 bg-white rounded-xl px-2 py-2 border-2 border-transparent focus-within:border-amber-400">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" id="stime-start-mm" placeholder="30"
+                       onfocus="this.select()"
+                       oninput="handleMinuteDigitInput(this)"
+                       onblur="padNumericField(this, 59)"
+                       onkeydown="handleNumericEnter(event)"
+                       class="w-14 text-center text-2xl font-black text-slate-900 tracking-wider focus:outline-none bg-transparent" style="font-variant-numeric: tabular-nums;" />
+                <span class="text-xs font-extrabold text-slate-400">분</span>
+              </div>
             </div>
           </div>
+
+          <!-- Optional End Time Toggle & Boxes -->
+          <div>
+            <button type="button" id="stime-end-toggle-btn" onclick="toggleEndTimeSection()"
+                    class="w-full py-1.5 px-3 rounded-xl bg-white border border-dashed border-slate-300 hover:border-teal-500 text-[11px] font-extrabold text-slate-600 hover:text-teal-700 transition">
+              + 종료 시각도 함께 입력하기 (선택)
+            </button>
+
+            <div id="stime-end-wrap" class="hidden space-y-1.5 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-600">종료 시각 (선택)</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="setNumericMinute('end', '00')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-600 text-[10px] font-bold">:00</button>
+                  <button type="button" onclick="setNumericMinute('end', '30')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-600 text-[10px] font-bold">:30</button>
+                  <button type="button" onclick="clearStepEndTime()" class="ml-1 text-[10px] font-extrabold text-rose-600 underline">종료시간 빼기 ✕</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2 bg-slate-100 p-2 rounded-2xl border border-slate-200">
+                <div class="flex-1 flex items-center justify-center gap-1 bg-white rounded-xl px-2 py-1.5 border border-slate-200 focus-within:border-teal-500">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" id="stime-end-hh" placeholder="11"
+                         onfocus="this.select()"
+                         oninput="handleHourDigitInput(this, 'stime-end-mm')"
+                         onblur="padNumericField(this, 23)"
+                         onkeydown="handleNumericEnter(event)"
+                         class="w-12 text-center text-xl font-black text-slate-800 focus:outline-none bg-transparent" style="font-variant-numeric: tabular-nums;" />
+                  <span class="text-xs font-bold text-slate-400">시</span>
+                </div>
+                <span class="text-xl font-black text-slate-400">:</span>
+                <div class="flex-1 flex items-center justify-center gap-1 bg-white rounded-xl px-2 py-1.5 border border-slate-200 focus-within:border-teal-500">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" id="stime-end-mm" placeholder="00"
+                         onfocus="this.select()"
+                         oninput="handleMinuteDigitInput(this)"
+                         onblur="padNumericField(this, 59)"
+                         onkeydown="handleNumericEnter(event)"
+                         class="w-12 text-center text-xl font-black text-slate-800 focus:outline-none bg-transparent" style="font-variant-numeric: tabular-nums;" />
+                  <span class="text-xs font-bold text-slate-400">분</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p id="stime-error-msg" class="hidden text-[11px] font-extrabold text-rose-600 text-center"></p>
         </div>
 
         <!-- 1-Tap Quick Time Presets -->
-        <div class="space-y-2">
-          <span class="text-xs font-black text-slate-800 block">⚡ 원터치 빠른 시각 선택 (누르면 바로 적용!)</span>
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-extrabold text-slate-500 block">⚡ 자주 쓰는 시간대 한 번에 선택 (누르면 바로 저장!)</span>
           <div id="stime-quick-chips" class="grid grid-cols-4 gap-1.5">
             <!-- Populated by JS -->
           </div>
@@ -733,12 +798,12 @@
 
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
         <button type="button" onclick="resetStepTimeAuto()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-extrabold hover:bg-slate-100">
-          추천시간 자동맞춤 ↺
+          자동추천 ↺
         </button>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="closeStepTimeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-extrabold">취소</button>
           <button type="button" onclick="saveStepTimeFromInputs()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm">
-            ✓ 이 시간으로 저장
+            ✓ 입력한 시간 저장
           </button>
         </div>
       </div>
@@ -1173,13 +1238,28 @@
         </label>
       `;
 
-      document.getElementById('stime-input-start').value = item.clockStart || '10:00';
-      document.getElementById('stime-input-end').value = item.clockEnd || '';
+      const [sHH, sMM] = (item.clockStart || '10:00').split(':');
+      document.getElementById('stime-start-hh').value = sHH || '10';
+      document.getElementById('stime-start-mm').value = sMM || '00';
+
+      const errEl = document.getElementById('stime-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+
+      if (item.clockEnd) {
+        const [eHH, eMM] = item.clockEnd.split(':');
+        document.getElementById('stime-end-hh').value = eHH || '';
+        document.getElementById('stime-end-mm').value = eMM || '00';
+        toggleEndTimeSection(true);
+      } else {
+        document.getElementById('stime-end-hh').value = '';
+        document.getElementById('stime-end-mm').value = '';
+        toggleEndTimeSection(false);
+      }
 
       const presets = [
-        { t: '08:00', tag: '오전' }, { t: '09:00', tag: '오픈런' }, { t: '10:00', tag: '오전' }, { t: '11:00', tag: '브런치' },
+        { t: '08:00', tag: '오전' }, { t: '09:00', tag: '오픈런' }, { t: '10:00', tag: '오전' }, { t: '11:00', tag: '오전' },
         { t: '12:00', tag: '점심' }, { t: '13:30', tag: '오후' }, { t: '14:30', tag: '해수욕' }, { t: '16:00', tag: '오후' },
-        { t: '17:00', tag: '선셋전' }, { t: '17:30', tag: '일몰명당' }, { t: '18:30', tag: '야시장' }, { t: '19:30', tag: '저녁' },
+        { t: '17:00', tag: '선셋전' }, { t: '17:30', tag: '일몰' }, { t: '18:30', tag: '야시장' }, { t: '19:30', tag: '저녁' },
         { t: '20:30', tag: '야경' }, { t: '21:30', tag: '분수쇼' }
       ];
       document.getElementById('stime-quick-chips').innerHTML = presets.map(p => {
@@ -1191,7 +1271,7 @@
                       ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
                       : 'bg-slate-50 hover:bg-teal-50 text-slate-800 border-slate-200 hover:border-teal-400'
                   }">
-            <span class="text-xs font-black">${p.t}</span>
+            <span class="text-xs font-black" style="font-variant-numeric: tabular-nums;">${p.t}</span>
             <span class="text-[9px] ${active ? 'text-teal-100' : 'text-slate-400'} font-bold">${p.tag}</span>
           </button>
         `;
@@ -1205,12 +1285,95 @@
       }
     }
 
+    function handleHourDigitInput(el, nextId) {
+      const errEl = document.getElementById('stime-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+      let v = el.value.replace(/\D/g, '').slice(0, 2);
+      if (v.length === 1 && parseInt(v, 10) >= 3) {
+        v = '0' + v;
+      }
+      if (v.length === 2) {
+        if (parseInt(v, 10) > 23) v = '23';
+        el.value = v;
+        const nxt = document.getElementById(nextId);
+        if (nxt) {
+          nxt.focus();
+          nxt.select();
+        }
+        return;
+      }
+      el.value = v;
+    }
+
+    function handleMinuteDigitInput(el) {
+      const errEl = document.getElementById('stime-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+      let v = el.value.replace(/\D/g, '').slice(0, 2);
+      if (v.length === 1 && parseInt(v, 10) >= 6) {
+        v = '0' + v;
+      }
+      if (v.length === 2 && parseInt(v, 10) > 59) {
+        v = '59';
+      }
+      el.value = v;
+    }
+
+    function padNumericField(el, maxVal) {
+      let v = el.value.replace(/\D/g, '');
+      if (!v) return;
+      let num = Math.min(maxVal, Math.max(0, parseInt(v, 10)));
+      el.value = String(num).padStart(2, '0');
+    }
+
+    function setNumericMinute(which, mm) {
+      const hhEl = document.getElementById(`stime-${which}-hh`);
+      const mmEl = document.getElementById(`stime-${which}-mm`);
+      if (hhEl && !hhEl.value) {
+        hhEl.value = which === 'start' ? '10' : '12';
+      }
+      if (mmEl) mmEl.value = mm;
+    }
+
+    function toggleEndTimeSection(forceShow) {
+      const wrap = document.getElementById('stime-end-wrap');
+      const btn = document.getElementById('stime-end-toggle-btn');
+      const show = typeof forceShow === 'boolean' ? forceShow : wrap.classList.contains('hidden');
+      if (show) {
+        wrap.classList.remove('hidden');
+        btn.classList.add('hidden');
+        const eHH = document.getElementById('stime-end-hh');
+        const eMM = document.getElementById('stime-end-mm');
+        if (!eHH.value) {
+          const sH = parseInt(document.getElementById('stime-start-hh').value || '10', 10);
+          eHH.value = String(Math.min(23, sH + 2)).padStart(2, '0');
+          eMM.value = document.getElementById('stime-start-mm').value || '00';
+        }
+      } else {
+        wrap.classList.add('hidden');
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function handleNumericEnter(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveStepTimeFromInputs();
+      }
+    }
+
     function clearStepEndTime() {
-      document.getElementById('stime-input-end').value = '';
+      document.getElementById('stime-end-hh').value = '';
+      document.getElementById('stime-end-mm').value = '';
+      toggleEndTimeSection(false);
     }
 
     function applyQuickStepTime(hhmm) {
-      document.getElementById('stime-input-start').value = hhmm;
+      const [h, m] = hhmm.split(':');
+      document.getElementById('stime-start-hh').value = h;
+      document.getElementById('stime-start-mm').value = m;
+      document.getElementById('stime-end-hh').value = '';
+      document.getElementById('stime-end-mm').value = '';
+      toggleEndTimeSection(false);
       saveStepTimeFromInputs();
     }
 
@@ -1219,13 +1382,36 @@
       const list = customDaySchedules[dayNum];
       if (!list || !list[index]) return;
 
-      const startVal = document.getElementById('stime-input-start').value;
-      const endVal = document.getElementById('stime-input-end').value;
-      if (!startVal) return;
+      const sHHRaw = document.getElementById('stime-start-hh').value.replace(/\D/g, '');
+      const sMMRaw = document.getElementById('stime-start-mm').value.replace(/\D/g, '') || '00';
+      const errEl = document.getElementById('stime-error-msg');
+
+      if (!sHHRaw) {
+        if (errEl) {
+          errEl.textContent = '시작 시각(시)을 숫자로 입력해 주세요! (예: 09, 14, 18)';
+          errEl.classList.remove('hidden');
+        }
+        document.getElementById('stime-start-hh').focus();
+        return;
+      }
+
+      const sH = Math.min(23, Math.max(0, parseInt(sHHRaw, 10)));
+      const sM = Math.min(59, Math.max(0, parseInt(sMMRaw, 10)));
+      const startFormatted = `${String(sH).padStart(2, '0')}:${String(sM).padStart(2, '0')}`;
+
+      let endFormatted = '';
+      const endWrapVisible = !document.getElementById('stime-end-wrap').classList.contains('hidden');
+      const eHHRaw = document.getElementById('stime-end-hh').value.replace(/\D/g, '');
+      const eMMRaw = document.getElementById('stime-end-mm').value.replace(/\D/g, '') || '00';
+      if (endWrapVisible && eHHRaw) {
+        const eH = Math.min(23, Math.max(0, parseInt(eHHRaw, 10)));
+        const eM = Math.min(59, Math.max(0, parseInt(eMMRaw, 10)));
+        endFormatted = `${String(eH).padStart(2, '0')}:${String(eM).padStart(2, '0')}`;
+      }
 
       const targetItem = list[index];
-      targetItem.startTime = padHHMM(startVal);
-      targetItem.endTime = endVal ? padHHMM(endVal) : '';
+      targetItem.startTime = startFormatted;
+      targetItem.endTime = endFormatted;
       targetItem.customTimeSet = true;
 
       const autoReorderEl = document.getElementById('stime-auto-reorder');
@@ -2158,11 +2344,7 @@
 
         const rightControlsHtml = `
           <div class="inline-flex items-center gap-1.5 ml-auto">
-            <button onclick="openStepTimeModal(${dayKey}, ${idx}, event)"
-                    class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[10px] font-extrabold transition">
-              ⏰ 시간변경
-            </button>
-            <span class="text-[10px] font-bold text-slate-400 hidden sm:flex items-center gap-0.5">
+            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-0.5">
               <span>☰ 꾹 눌러 이동</span>
             </span>
             ${!isFixed
@@ -2176,33 +2358,33 @@
         `;
 
         stepWrap.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <!-- Left Timeline Step Number + Direct Clock Time Rail -->
-            <div class="w-[68px] shrink-0 flex flex-col items-center pt-2 z-10">
+          <div class="flex items-start gap-1.5">
+            <!-- Ultra-Slim Left Spine (38px -> Preserves full wide schedule card while showing Step # + Clock!) -->
+            <div class="w-[38px] shrink-0 flex flex-col items-center pt-2.5 z-10">
               <button onclick="selectEntityOnMap('spot', '${spot.id}')"
                       style="background-color: ${isSelected ? '#0f172a' : zCol.hex}; color: #ffffff;"
-                      class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] transition-transform ${isSelected ? 'scale-110' : ''}">
+                      class="w-6 h-6 rounded-full text-[11px] font-black flex items-center justify-center shadow-md ring-4 ring-[#f4f6f8] transition-transform ${isSelected ? 'scale-110' : ''}">
                 ${item.step}
               </button>
               <button onclick="openStepTimeModal(${dayKey}, ${idx}, event)"
-                      title="터치해서 방문 시각 변경"
-                      class="mt-1.5 w-full px-1 py-1 rounded-xl border shadow-sm flex flex-col items-center justify-center leading-tight transition ${
+                      title="터치해서 시간 숫자로 입력"
+                      style="font-variant-numeric: tabular-nums;"
+                      class="mt-1 w-full py-1 px-0.5 rounded-lg border shadow-sm flex flex-col items-center justify-center leading-none transition ${
                         item.customTimeSet
                           ? 'bg-teal-600 text-white border-teal-700 hover:bg-teal-700'
-                          : 'bg-white hover:bg-teal-50 text-slate-900 border-slate-300 hover:border-teal-500'
+                          : 'bg-white hover:bg-teal-50 text-slate-800 border-slate-300 hover:border-teal-500'
                       }">
-                <span class="text-[11px] font-black tracking-tight">${item.clockStart}</span>
+                <span class="text-[10px] font-black tracking-tighter">${item.clockStart}</span>
                 ${item.clockEnd
-                  ? `<span class="text-[9px] font-bold ${item.customTimeSet ? 'text-teal-100' : 'text-slate-400'}">~${item.clockEnd}</span>`
+                  ? `<span class="text-[8px] font-bold mt-0.5 tracking-tighter ${item.customTimeSet ? 'text-teal-100' : 'text-slate-400'}">~${item.clockEnd}</span>`
                   : ''}
-                <span class="text-[8.5px] font-extrabold ${item.customTimeSet ? 'text-amber-200' : 'text-teal-600'} mt-0.5">시간설정 ✎</span>
               </button>
             </div>
 
-            <!-- Travel App Timeline Card -->
+            <!-- Wide Full-Size Travel App Timeline Card -->
             <div onclick="selectEntityOnMap('spot', '${spot.id}')"
                  style="border-left: 4px solid ${zCol.hex};"
-                 class="flex-1 min-w-0 bg-white rounded-3xl p-4 transition ${
+                 class="flex-1 min-w-0 bg-white rounded-3xl p-3.5 sm:p-4 transition ${
                    isSelected ? 'ring-2 ring-teal-600 shadow-md' : 'border border-slate-200/90 shadow-sm hover:border-slate-300'
                  }">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-slate-100">
@@ -2211,7 +2393,12 @@
                   <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold">
                     ${spot.zoneLabel}
                   </span>
-                  <span class="text-xs font-extrabold text-teal-700">🕒 ${item.displayTime}</span>
+                  <button onclick="openStepTimeModal(${dayKey}, ${idx}, event)"
+                          class="px-2 py-0.5 rounded-lg bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 text-[11px] font-extrabold transition flex items-center gap-1"
+                          style="font-variant-numeric: tabular-nums;">
+                    <span>${item.displayTime}</span>
+                    <span class="text-[9px] opacity-75">✎</span>
+                  </button>
                 </div>
                 ${rightControlsHtml}
               </div>
@@ -2260,7 +2447,7 @@
         : '';
 
       const bottomNav = document.createElement('div');
-      bottomNav.className = 'pt-3 pb-2 flex items-center justify-between gap-2.5 pl-[78px]';
+      bottomNav.className = 'pt-3 pb-2 flex items-center justify-between gap-2.5 pl-[44px]';
       bottomNav.innerHTML = `${bottomPrevBtnHtml}${bottomNextBtnHtml}`;
       bodyEl.appendChild(bottomNav);
     }
