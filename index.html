@@ -495,7 +495,7 @@
                 <span class="text-[11px] font-extrabold text-teal-600 uppercase">PHU QUOC DINING EXPLORER</span>
                 <h2 class="text-base md:text-lg font-black text-slate-900 mt-0.5">🍜 푸꾸옥 맛집 & 카페 가이드</h2>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold">총 52곳 · 메뉴/가격 수록</span>
+              <span id="food-guide-count" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold"></span>
             </div>
             <p class="text-xs text-slate-500 mt-1">원하는 분류 방식을 선택하고 항목을 누르면 새 창으로 맛집 리스트와 상세 메뉴판(베트남 동 VND · 한국 원화 KRW)이 열립니다.</p>
 
@@ -624,7 +624,7 @@
     </div>
     <!-- Sort & Info Bar -->
     <div class="px-4 md:px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs shadow-sm">
-      <span class="font-bold text-slate-600">💡 음식점을 누르면 <strong class="text-teal-700">매장 현지 실제 사진 · 전체 메뉴판 · 영어/베트남어 주문명 · 가격(VND/원화)</strong>이 풀화면으로 열립니다!</span>
+      <span id="flist-modal-help" class="font-bold text-slate-600">가게를 누르면 메뉴와 가격을 볼 수 있어요.</span>
       <div class="flex items-center gap-1.5 ml-auto shrink-0">
         <button onclick="setFoodListModalSort('rating')" id="flist-sort-rating" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 text-xs font-extrabold">⭐ 평점순</button>
         <button onclick="setFoodListModalSort('distance')" id="flist-sort-distance" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">🚶 거리순</button>
@@ -813,6 +813,7 @@
   <!-- =========================================================
        SCRIPT: TRAVEL APP ENGINE
        ========================================================= -->
+  <script src="./mango-places.js"></script>
   <script>
     // 1. PLANNED TRAVEL SPOTS (With rich 5~7 nearbyPlaces per spot)
     const SPOTS = [
@@ -963,6 +964,10 @@
     ];
 
     // 2. ON-ROUTE RESTAURANTS FOR MAP PINS
+    SPOTS.forEach(spot => {
+      spot.nearbyPlaces.push(...MANGO_PLACES.filter(place => place.spotId === spot.id));
+    });
+
     const DEFAULT_FOODS = [
       { id: 'f-meo', zone: 'central', days: [1, 4], name: '메오키친 (Meo Kitchen)', shortPin: '메오키친', nearSpot: '킹콩마트 맞은편 도보 1분', menu: '해산물 쌀국수, 분짜, 반쎄오', tip: '1일차 킹콩마트 장보기 전후 점심 동선 1순위', illustX: 72, illustY: 50, lat: 10.1978, lng: 103.9672 },
       { id: 'f-xinchao', zone: 'central', days: [1], name: '신짜오 해산물 식당 (Xin Chao)', shortPin: '신짜오', nearSpot: '즈엉동 야시장 도보 3분', menu: '갈릭 버터 크랩, 모닝글로리, 볶음밥', tip: '1일차 18:30 야시장 코스에서 바다 보며 저녁 식사', illustX: 70, illustY: 40, lat: 10.2192, lng: 103.9565 },
@@ -2136,7 +2141,7 @@
 
       const sortedPlaces = [...spot.nearbyPlaces].sort((a, b) => {
         if (nearbySortMode === 'distance') return (a.walkOrder || 99) - (b.walkOrder || 99);
-        if ((b.rating || 4.5) !== (a.rating || 4.5)) return (b.rating || 4.5) - (a.rating || 4.5);
+        if ((b.rating ?? 0) !== (a.rating ?? 0)) return (b.rating ?? 0) - (a.rating ?? 0);
         return (a.walkOrder || 99) - (b.walkOrder || 99);
       });
 
@@ -2162,7 +2167,7 @@
                 <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black">${idx + 1}위</span>
                 <span class="text-xs md:text-sm font-extrabold text-slate-900">${place.name}</span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
-                <span class="text-[11px] font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
+                ${place.rating ? `<span class="text-[11px] font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>` : ''}
               </div>
               <p class="text-xs font-bold text-slate-800 mt-1">🍴 ${place.menu} <span class="font-normal text-slate-500">· ${place.dist}</span></p>
               <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${place.tip}</p>
@@ -2459,14 +2464,15 @@
     let currentFoodModalState = { mode: 'spot', key: 'safari', sort: 'rating' };
 
     const MENU_CATEGORIES = [
+      { key: 'mango', emoji: '🥭', title: '생망고', desc: '손질 망고, 통망고, 생망고를 올린 디저트' },
       { key: 'seafood', emoji: '🦀', title: '해산물 · 크랩 · 씨푸드 BBQ', desc: '갈릭버터 크랩, 통후추 게요리, 치즈 가리비, 해변 씨푸드 구이' },
       { key: 'vietnamese', emoji: '🍜', title: '쌀국수 · 분짜 · 베트남 가정식', desc: '소고기 쌀국수, 분꾸아(오징어·새우 쌀국수), 분짜, 반쎄오, 모닝글로리' },
       { key: 'western', emoji: '🍕', title: '화덕피자 · 스테이크 · 다이닝', desc: '해산물 화덕피자, 크랩 파스타, 리조트 스테이크, 수제버거, 학센' },
       { key: 'cafe', emoji: '☕', title: '오션뷰 카페 · 루프탑 바 · 디저트', desc: '코코넛 커피, 생망고 스무디, 수제 젤라또, 19층 루프탑 선셋 바' }
     ];
 
-    // Classify any restaurant/cafe into one of the 4 menu categories
     function getPlaceMenuCategory(place) {
+      if (place.category) return place.category;
       if (place.type === '카페') return 'cafe';
       const txt = (place.name + ' ' + place.menu).toLowerCase();
       if (txt.includes('피자') || txt.includes('스테이크') || txt.includes('버거') || txt.includes('파스타') || txt.includes('학센') || txt.includes('중식') || txt.includes('딤섬')) {
@@ -2623,6 +2629,7 @@
     }
 
     function getDetailedMenusForPlace(place) {
+      if (place.menuItems) return place.menuItems;
       const slug = getVenueSlug(place);
       let group = Object.keys(VENUE_MENU_GROUP).find(g => VENUE_MENU_GROUP[g].includes(slug));
       if (!group) group = place.type === '카페' ? 'cafe_dessert' : 'vietnamese';
@@ -2651,6 +2658,8 @@
       const grid = document.getElementById('food-category-grid');
       if (!grid) return;
       grid.innerHTML = '';
+      const total = SPOTS.reduce((count, spot) => count + spot.nearbyPlaces.length, 0);
+      document.getElementById('food-guide-count').textContent = `총 ${total}곳 · 메뉴/가격 수록`;
 
       if (currentFoodGuideMode === 'spot') {
         // List the 9 Visited Spots clearly; clicking one opens the Popup Modal with all its restaurants!
@@ -2658,6 +2667,7 @@
           const zCol = getZoneColor(spot.zone);
           const emoji = getSpotEmoji(spot.id);
           const count = spot.nearbyPlaces ? spot.nearbyPlaces.length : 0;
+          const mangoCount = spot.nearbyPlaces.filter(place => place.category === 'mango').length;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2671,7 +2681,7 @@
                   <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold">${spot.zoneLabel}</span>
                   <h4 class="text-xs md:text-sm font-black text-slate-900 truncate group-hover:text-teal-700">${spot.name}</h4>
                 </div>
-                <p class="text-[11px] text-slate-500 truncate mt-0.5">근처 음식점·카페 ${count}곳 리스트 열기</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">주변 ${count}곳${mangoCount ? ` · <strong class="text-amber-800">🥭 생망고 ${mangoCount}곳</strong>` : ''}</p>
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-xl bg-white group-hover:bg-teal-600 text-slate-700 group-hover:text-white border border-slate-200 text-xs font-extrabold shrink-0 transition">
@@ -2681,7 +2691,6 @@
           grid.appendChild(btn);
         });
       } else {
-        // List the 4 Menu Categories; clicking one opens the Popup Modal with all matching restaurants across the island!
         MENU_CATEGORIES.forEach(cat => {
           let totalMatches = 0;
           SPOTS.forEach(s => {
@@ -2726,10 +2735,11 @@
     function closeFoodListModal(fromPopState = false) {
       const modal = document.getElementById('food-list-modal');
       if (modal.classList.contains('hidden')) return;
-      modal.classList.add('hidden');
       if (!fromPopState && history.state && history.state.modal === 'food-list') {
         history.back();
+        return;
       }
+      modal.classList.add('hidden');
     }
 
     function setFoodListModalSort(sortMode) {
@@ -2744,6 +2754,12 @@
       const bodyEl = document.getElementById('flist-modal-body');
       const btnRate = document.getElementById('flist-sort-rating');
       const btnDist = document.getElementById('flist-sort-distance');
+      const isMangoList = mode === 'menu' && key === 'mango';
+      document.getElementById('flist-modal-help').textContent = isMangoList
+        ? '바로 먹을 수 있는 손질 망고부터 살펴보세요.'
+        : '가게를 누르면 사진, 메뉴, 주문용 현지어와 가격을 볼 수 있어요.';
+      btnRate.textContent = isMangoList ? '🥭 추천순' : '⭐ 평점순';
+      btnDist.hidden = isMangoList;
 
       btnRate.className = sort === 'rating'
         ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold'
@@ -2756,7 +2772,7 @@
       if (mode === 'spot') {
         const spot = SPOTS.find(s => s.id === key) || SPOTS[0];
         badgeEl.textContent = `${spot.zoneLabel} 권역 · 방문지별 맛집`;
-        titleEl.textContent = `${getSpotEmoji(spot.id)} ${spot.name} 근처 맛집·카페 (${spot.nearbyPlaces.length}곳)`;
+        titleEl.textContent = `${getSpotEmoji(spot.id)} ${spot.name} 주변 (${spot.nearbyPlaces.length}곳)`;
         list = (spot.nearbyPlaces || []).map(p => ({ ...p, parentSpot: spot }));
       } else {
         const cat = MENU_CATEGORIES.find(c => c.key === key) || MENU_CATEGORIES[0];
@@ -2772,8 +2788,9 @@
       }
 
       list.sort((a, b) => {
+        if (isMangoList) return a.mangoOrder - b.mangoOrder;
         if (sort === 'distance') return (a.walkOrder || 99) - (b.walkOrder || 99);
-        if ((b.rating || 4.5) !== (a.rating || 4.5)) return (b.rating || 4.5) - (a.rating || 4.5);
+        if ((b.rating ?? 0) !== (a.rating ?? 0)) return (b.rating ?? 0) - (a.rating ?? 0);
         return (a.walkOrder || 99) - (b.walkOrder || 99);
       });
 
@@ -2785,7 +2802,7 @@
 
         return `
           <div onclick="openFoodDetailModal('${spot.id}', '${safeName}', event)"
-               class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-teal-500 shadow-sm cursor-pointer transition flex items-start justify-between gap-3">
+               class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-teal-500 shadow-sm cursor-pointer transition ${place.category === 'mango' ? 'grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto]' : 'flex'} items-start justify-between gap-3">
             ${mainPhoto ? `
               <div class="relative shrink-0">
                 <img src="${mainPhoto}" alt="${place.name}" loading="lazy"
@@ -2800,27 +2817,28 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-black">${idx + 1}위</span>
                 <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded text-[10px] font-extrabold">
-                  ${spot.zoneLabel} (${spot.shortName} 근처)
+                  ${place.area || `${spot.zoneLabel} (${spot.shortName} 근처)`}
                 </span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
-                <span class="text-xs font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>
+                ${place.category === 'mango' ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">🥭 ${place.mangoType}</span>` : ''}
+                ${place.rating ? `<span class="text-xs font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>` : ''}
               </div>
               <h4 class="text-sm md:text-base font-black text-slate-900 mt-1">${place.name}</h4>
               <p class="text-xs font-bold text-teal-800 mt-0.5">🍴 대표: ${place.menu}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">📍 ${place.dist} · 💡 ${place.tip}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">📍 ${place.dist}${place.category === 'mango' ? '' : ` · 💡 ${place.tip}`}</p>
               <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold">
-                <span>📸 매장 현지사진 · 메뉴판 · 가격(VND/원화) 보기 →</span>
+                <span>${place.category === 'mango' ? '메뉴·가격·사진 보기 →' : '📸 매장 현지사진 · 메뉴판 · 가격(VND/원화) 보기 →'}</span>
               </div>
             </div>
 
-            <div class="flex flex-col gap-1.5 shrink-0" onclick="event.stopPropagation()">
+            <div class="${place.category === 'mango' ? 'col-span-2 sm:col-span-1 flex sm:flex-col' : 'flex flex-col'} gap-1.5 shrink-0" onclick="event.stopPropagation()">
               <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
                  class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black text-center shadow-sm transition">
                 구글맵 ↗
               </a>
               <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
                       class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white text-[11px] font-extrabold text-center transition">
-                앱 지도위치
+                ${place.category === 'mango' ? '앱에서 주변 방문지 보기' : '앱 지도위치'}
               </button>
             </div>
           </div>
@@ -2876,10 +2894,11 @@
     function closeVenuePhotoViewer(fromPopState = false) {
       const box = document.getElementById('venue-photo-lightbox');
       if (box.classList.contains('hidden')) return;
-      box.classList.add('hidden');
       if (!fromPopState && history.state && history.state.modal === 'venue-photo') {
         history.back();
+        return;
       }
+      box.classList.add('hidden');
     }
 
     // Open MODAL 2: 100% Full-Screen Restaurant Detail with Authentic Local Venue Photos, Full Menu List (8~11 items), English/Vietnamese Ordering Names, and Dual Currency (VND + KRW)!
@@ -2893,25 +2912,27 @@
       const menus = getDetailedMenusForPlace(place);
       const safeName = place.name.replace(/'/g, "\\'");
       const venuePhotos = place.photos || [];
+      const photoTitle = place.photoTitle || '푸꾸옥 매장 현지 사진';
+      const isMango = place.category === 'mango';
       activeVenueLightbox = { title: place.name, photos: venuePhotos, index: 0 };
       currentDetailPhotoSets = {
-        venue: { title: `${place.name} · 현지 매장 사진`, photos: venuePhotos, captions: venuePhotos.map((_, i) => `매장 사진 ${i + 1}`) },
-        menu: { title: place.name, photos: menus.map(m => m.img).filter(Boolean), captions: menus.filter(m => m.img).map(m => `${m.ko} · ${m.en}`) }
+        venue: { title: `${place.name} · ${photoTitle}`, photos: venuePhotos, captions: place.photoCaptions || venuePhotos.map((_, i) => `매장 사진 ${i + 1}`) },
+        menu: { title: place.name, photos: menus.filter(m => m.img).map(m => m.img), captions: menus.filter(m => m.img).map(m => `${m.ko} · ${m.en}`) }
       };
 
       const venueGalleryHtml = venuePhotos.length > 0 ? `
         <div class="p-3.5 md:p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2 px-0.5">
             <h4 class="text-xs md:text-sm font-black text-slate-900 flex items-center gap-1.5">
-              <span>📸 푸꾸옥 매장 현지 실제 사진 (${venuePhotos.length}장)</span>
+              <span>📸 ${photoTitle} (${venuePhotos.length}장)</span>
             </h4>
             <span class="text-[11px] font-extrabold text-teal-700">사진 터치 시 크게 확대 🔍</span>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
             ${venuePhotos.map((src, pIdx) => `
               <button type="button" onclick="openVenuePhotoViewer(${pIdx}, event)"
-                      class="${pIdx === 0 ? 'col-span-2 md:col-span-1 aspect-[16/10] md:aspect-[3/2]' : 'col-span-1 aspect-[3/2]'} relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group focus:outline-none shadow-sm">
-                <img src="${src}" alt="${place.name} 현지사진 ${pIdx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                      class="${pIdx === 0 ? `col-span-2 ${venuePhotos.length === 1 ? 'md:col-span-3' : 'md:col-span-1'} aspect-[16/10] md:aspect-[3/2]` : 'col-span-1 aspect-[3/2]'} relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group focus:outline-none shadow-sm">
+                <img src="${src}" alt="${place.photoCaptions?.[pIdx] || `${place.name} 현지사진 ${pIdx + 1}`}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-slate-950/80 text-white text-[10px] font-extrabold">
                   현지실사 #${pIdx + 1} 확대 ↗
                 </span>
@@ -2921,10 +2942,11 @@
         </div>
       ` : '';
 
+      let menuPhotoIndex = 0;
       const menusHtml = menus.map((m, idx) => `
         <div class="p-3.5 rounded-2xl bg-white border-2 ${m.isRep ? 'border-amber-400 shadow-md' : 'border-slate-200 shadow-sm'} flex items-start gap-3">
           ${m.img ? `
-            <button type="button" onclick="openMenuPhotoViewer(${idx}, event)" class="relative shrink-0 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm focus:outline-none">
+            <button type="button" onclick="openMenuPhotoViewer(${menuPhotoIndex++}, event)" class="relative shrink-0 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm focus:outline-none">
               <img src="${m.img}" alt="${m.ko}" loading="lazy" class="w-24 h-24 md:w-28 md:h-28 object-cover" onerror="this.parentElement.style.display='none'" />
               <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/75 text-white text-[9px] font-extrabold">🔍 확대</span>
             </button>
@@ -2964,8 +2986,8 @@
             </button>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span style="background-color: ${zCol.hex};" class="px-1.5 py-0.2 rounded text-[10px] font-black text-white">${spot.zoneLabel} · ${spot.shortName} 근처</span>
-                <span class="text-amber-300 text-xs font-black">★ ${place.rating} (${place.reviews})</span>
+                <span style="background-color: ${zCol.hex};" class="px-1.5 py-0.2 rounded text-[10px] font-black text-white">${place.area || `${spot.zoneLabel} · ${spot.shortName} 근처`}</span>
+                ${place.rating ? `<span class="text-amber-300 text-xs font-black">★ ${place.rating} (${place.reviews})</span>` : ''}
               </div>
               <h3 class="text-sm md:text-lg font-black truncate mt-0.5">${place.name}</h3>
             </div>
@@ -2984,7 +3006,7 @@
             <div class="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-slate-700">📍 위치: ${place.dist}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">직원에게 영문 메뉴명을 보여주면 바로 주문됩니다!</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">${isMango ? `🥭 ${place.mangoType}` : '직원에게 영문 메뉴명을 보여주면 바로 주문됩니다!'}</span>
               </div>
               <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 font-medium">
                 💡 <strong>방문 & 주문 팁:</strong> ${place.tip}
@@ -2996,7 +3018,7 @@
                 </a>
                 <button onclick="pinRestaurantOnAppMap('${spot.id}', '${safeName}')"
                         class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
-                  <span>📍 우리 앱 지도에서 위치 보기</span>
+                  <span>${isMango ? '📍 앱에서 주변 방문지 보기' : '📍 우리 앱 지도에서 위치 보기'}</span>
                 </button>
               </div>
             </div>
@@ -3004,12 +3026,16 @@
             <!-- Full Menu & Price Section (All 8~11 Menus Visible!) -->
             <div class="space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                <h4 class="text-sm md:text-base font-black text-slate-900">🍽️ 전체 메뉴판 & 주문용 영문명 (총 ${menus.length}개 메뉴 · VND/원화)</h4>
+                <h4 class="text-sm md:text-base font-black text-slate-900">${isMango ? '🥭 생망고와 대표 메뉴' : `🍽️ 전체 메뉴판 & 주문용 영문명 (총 ${menus.length}개 메뉴 · VND/원화)`}</h4>
                 <span class="text-xs font-bold text-slate-500">환율 10,000 VND ≈ 550원 기준</span>
               </div>
+              ${place.priceNote ? `<p class="px-1 text-xs font-semibold text-slate-600">${place.priceNote}</p>` : ''}
               <div class="space-y-2.5">
                 ${menusHtml}
               </div>
+              ${place.sources ? `<div class="flex flex-wrap gap-2 px-1" aria-label="가격과 사진 출처">
+                ${place.sources.map(({ label, url }) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-teal-800 text-xs font-bold">${label} ↗</a>`).join('')}
+              </div>` : ''}
             </div>
 
             <button onclick="closeFoodDetailModal()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs md:text-sm font-black shadow-md transition">
@@ -3030,10 +3056,11 @@
     function closeFoodDetailModal(fromPopState = false) {
       const modal = document.getElementById('food-detail-modal');
       if (modal.classList.contains('hidden')) return;
-      modal.classList.add('hidden');
       if (!fromPopState && history.state && history.state.modal === 'food-detail') {
         history.back();
+        return;
       }
+      modal.classList.add('hidden');
     }
 
     // Smart Korean Keyword Lookup Dictionary for Custom Added Restaurants!
