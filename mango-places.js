@@ -1,9 +1,11 @@
+const MANGO_GOOGLE_RATING_DATE = '2026.12.06';
 const MANGO_PLACES = [
   {
     spotId: 'kingkong', walkOrder: 1, type: '반미 식당', mangoType: '손질 망고',
     name: '엠어이 반미 (EMOI Bánh Mì)', area: '중부 · 킹콩마트',
     dist: '킹콩마트 본점 맞은편 · 116 Trần Hưng Đạo',
     gmap: 'EMOI Bánh Mì 116 Trần Hưng Đạo Phú Quốc',
+    mapCid: '15662155110988401786', googleRating: 4.4,
     tip: '바로 먹을 손질 망고는 400~500g 한 팩. 망고 컵에는 코코넛 플레이크가 들어갑니다.',
     menu: '손질 망고 80,000동 / 400~500g',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
@@ -25,6 +27,7 @@ const MANGO_PLACES = [
     name: '방고 반미 & 망고 (BANGO)', area: '중부 · 소나시',
     dist: '소나시 킹콩마트 앞 · Sonasea Villas & Resort, Đường Bào',
     gmap: 'BANGO Banh mi Mango Bingsu Sonasea Phu Quoc',
+    mapCid: '14541746246953693883', googleRating: 4.8,
     tip: '반미와 함께 손질 망고를 주문할 수 있습니다. 컵 메뉴는 코코넛이 들어갑니다.',
     menu: '손질 망고 80,000동 · 망고 컵 40,000동',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
@@ -46,6 +49,7 @@ const MANGO_PLACES = [
     name: '카페 그린 선셋타운점 (Cafe Green)', area: '남부 · 선셋타운',
     dist: '선셋타운 시계탑 앞 · 88 Amafi',
     gmap: 'CAFE GREEN SUNSET TOWN 88 Amafi Phú Quốc',
+    mapCid: '8516669909496455547', googleRating: 4.7,
     tip: '망고만 먹고 싶으면 메뉴의 과일 코너에서 망고를 주문하면 됩니다.',
     menu: '손질 망고 70,000동 · 생망고 빙수 200,000동',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
@@ -65,6 +69,7 @@ const MANGO_PLACES = [
     name: '로로 베이커리 & 카페 (Lolo)', area: '중부 · 소나시',
     dist: '소나시 빌라 & 리조트 상가 S11–S12 · Đường Bào',
     gmap: 'LOLO BAKERY & CAFE Sonasea Phú Quốc',
+    mapCid: '15941288028399601779', googleRating: 4.4,
     tip: '과일 메뉴에서 망고만 따로 주문할 수 있습니다. 빙수는 방문 후기에서 매장 M 사이즈 200,000동으로 확인했습니다.',
     menu: '생망고 70,000동 · 생망고 빙수 220,000동',
     priceNote: '아래 가격은 EAT IT 배달 메뉴 기준 · 배달료 별도',
@@ -85,6 +90,7 @@ const MANGO_PLACES = [
     name: '망고언니 (Mango Sister)', area: '중부 · 킹콩마트',
     dist: '킹콩마트 본점 건너편 · 돌담의 108번지 표지와 초록색 한글 간판',
     gmap: 'Mango Sister 푸꾸옥 망고언니 King Kong Mart Trần Hưng Đạo Phú Quốc',
+    mapCid: '3759979728750579117', googleRating: 4.4,
     tip: '노랗게 익은 망고를 골라 무게를 달아 삽니다. 손질이 필요하면 먼저 부탁해 보세요.',
     menu: '잘 익은 생망고 40,000~50,000동 / kg',
     priceNote: '2026년 10월 2일 방문 기록 · 당일 시세에 따라 변동',
@@ -99,6 +105,7 @@ const MANGO_PLACES = [
     name: '킹콩마트 즈엉동 본점 (King Kong Mart)', area: '중부 · 킹콩마트',
     dist: '킹콩마트 본점 과일 코너 · 141A Trần Hưng Đạo',
     gmap: 'King Kong Mart 141A Trần Hưng Đạo Dương Đông Phú Quốc',
+    mapCid: '10141486557940620243', googleRating: 4.4,
     tip: '과일 코너에서 냉장 손질 팩과 통망고를 찾을 수 있습니다. 손질 팩은 중량을 함께 비교하세요.',
     menu: '손질 망고 20,000~34,000동 / 팩 · 통망고 40,000동 / kg',
     priceNote: '손질 팩은 2026년 11월 매장 참고가 · 통망고는 EAT IT 배달 가격',
@@ -119,6 +126,7 @@ const MANGO_PLACES = [
     name: '마담 칸 선셋타운점 (Madam Khanh)', area: '남부 · 선셋타운',
     dist: '선셋타운 · 164 Amafil, An Thới',
     gmap: 'Madam Khanh 164 Amafil Sunset Town An Thoi Phu Quoc',
+    mapCid: '5282871166576467114', googleRating: 4.8,
     tip: '해산물·베트남 요리 식당으로 신선한 과일 메뉴에 깟쭈 망고를 올려놓고 있습니다. 손질이 필요하면 주문할 때 확인하세요.',
     menu: '깟쭈 생망고 100,000동 / kg',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
@@ -162,6 +170,7 @@ const MANGO_PLACES = [
     name: '안터이 시장 (Chợ An Thới)', area: '남부 · 안터이',
     dist: '안터이 항구 근처 · Nguyễn Văn Cừ',
     gmap: 'Chợ An Thới Nguyễn Văn Cừ Phu Quoc',
+    mapCid: '17363706602299494993', googleRating: 4.1, googleRatingScope: '시장 전체',
     tip: '과일 노점에서 잘 익은 망고인 “xoài chín”이나 깟 망고인 “xoài cát”을 찾으세요.',
     menu: '깟 망고 약 40,000~60,000동 / kg · 시장 참고가',
     priceNote: '현지 가이드가 소개한 시장 시세 · 품종과 가판대에 따라 변동',
@@ -176,6 +185,7 @@ const MANGO_PLACES = [
     name: '즈엉동 아침시장 과일 코너 (Chợ Dương Đông)', area: '중부 · 즈엉동',
     dist: '즈엉동 강 건너편 · 21 Trần Phú',
     gmap: 'Chợ Dương Đông 21 Trần Phú Phú Quốc',
+    mapCid: '17084729101629020860', googleRating: 4.3, googleRatingScope: '시장 전체',
     tip: '과일을 고르려면 오전에 들르세요. 아이에게 줄 달콤한 망고는 잘 익은 것을 뜻하는 “xoài chín”으로 부탁하면 됩니다.',
     menu: '현지 깟 망고 25,000~40,000동 / kg · 제철 참고가',
     priceNote: '현지 가이드의 깟 망고 제철(5~7월) 참고가 · 여행 당일 재고와 시세는 현장 확인',
@@ -194,6 +204,7 @@ const MANGO_PLACES = [
     name: '카페 그린 그랜드월드점 (Cafe Green)', area: '북부 · 그랜드월드',
     dist: '그랜드월드 테디베어 박물관 1층',
     gmap: 'CAFE GREEN GRAND WORLD Teddy Bear Museum Phu Quoc',
+    mapCid: '2592982126300527646', googleRating: 4.6,
     tip: '그랜드월드 구경 중에 들러 생망고가 수북이 올라간 빙수를 나눠 먹기 좋습니다.',
     menu: '생망고 빙수 200,000동',
     priceNote: '그랜드월드점 메뉴판과 방문 후기 기준',
@@ -210,7 +221,7 @@ const MANGO_PLACES = [
     spotId: 'kingkong', walkOrder: 1, type: '카페', mangoType: '생망고 디저트',
     name: '킴다방 (KIMDABANG · 마담킴 2층)', area: '중부 · 킹콩마트',
     dist: '마담킴 식당 2층 · 114 Trần Hưng Đạo',
-    gmap: 'KIMDABANG Madam Kim 114 Trần Hưng Đạo Phú Quốc',
+    gmap: 'MADAMKIM 114 Trần Hưng Đạo Phú Quốc',
     tip: '깍둑 썬 생망고가 올라가고 연유는 별도 잔으로 나옵니다.',
     menu: '생망고 빙수 180,000동',
     priceNote: '2026년 9월 매장 메뉴판 기준',
@@ -225,6 +236,7 @@ const MANGO_PLACES = [
     name: '사바이 사바이 (Sabai Sabai)', area: '중부 · 소나시',
     dist: '더 레지던스 리조트 TR Mall 4층 · Đường Bào',
     gmap: 'Sabai Sabai Thai Restaurant The Residence Resort TR Mall Phu Quoc',
+    mapCid: '15358830947110590130', googleRating: 4.8,
     tip: '태국식 식사 후 잘 익은 생망고를 곁들인 찹쌀밥을 디저트로 먹을 수 있습니다.',
     menu: '망고 찹쌀밥 170,100동',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
@@ -243,6 +255,7 @@ const MANGO_PLACES = [
     name: '빙수빙수 (Bingsu Bingsu)', area: '북부 · 그랜드월드',
     dist: '그랜드월드 상가 안',
     gmap: 'Bingsu Bingsu Grand World Phu Quoc',
+    mapCid: '3903026140187721755', googleRating: 3.6,
     tip: '망고를 올린 눈꽃 빙수와 김밥, 떡볶이 같은 분식을 함께 주문할 수 있습니다.',
     menu: '생망고 빙수 190,000동',
     priceNote: '비엣스폿에 공개된 매장 메뉴 가격',
@@ -252,10 +265,9 @@ const MANGO_PLACES = [
       { ko: '생망고 눈꽃빙수 (1그릇)', en: 'Mango bingsu · Bingsu xoài', price: 190000, desc: '눈꽃 얼음 위에 먹기 좋게 썬 생망고를 올린 메뉴.', photo: 'bingsu_menu' }
     ]
   }
-].map((place, index) => ({
+].map(place => ({
   ...place,
   category: 'mango',
-  mangoOrder: index + 1,
   photos: place.photos.map(photo => `images/mango/${photo}.jpg`),
   menuItems: place.items.map(({ price, maxPrice, photo, ...item }, itemIndex) => {
     const won = dong => Math.round(dong * 0.055 / 10) * 10;

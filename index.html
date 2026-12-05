@@ -2164,9 +2164,10 @@
             ` : ''}
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black">${idx + 1}위</span>
+                ${place.category === 'mango' ? '' : `<span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-black">${idx + 1}위</span>`}
                 <span class="text-xs md:text-sm font-extrabold text-slate-900">${place.name}</span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
+                ${place.category === 'mango' ? `<span class="text-[11px] font-extrabold text-slate-600">${getMangoGoogleRatingText(place)}</span>` : ''}
                 ${place.rating ? `<span class="text-[11px] font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>` : ''}
               </div>
               <p class="text-xs font-bold text-slate-800 mt-1">🍴 ${place.menu} <span class="font-normal text-slate-500">· ${place.dist}</span></p>
@@ -2174,7 +2175,7 @@
               <span class="inline-block mt-1 text-[10px] font-extrabold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">📸 매장 현지사진 · 메뉴판 · 가격(VND/원화) 보기 →</span>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
-              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank" onclick="event.stopPropagation()"
+              <a href="${getFoodGoogleMapsUrl(place)}" target="_blank" onclick="event.stopPropagation()"
                  class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[11px] font-extrabold text-center transition">
                 구글맵 ↗
               </a>
@@ -2471,6 +2472,18 @@
       { key: 'cafe', emoji: '☕', title: '오션뷰 카페 · 루프탑 바 · 디저트', desc: '코코넛 커피, 생망고 스무디, 수제 젤라또, 19층 루프탑 선셋 바' }
     ];
 
+    function getFoodGoogleMapsUrl(place) {
+      return place.mapCid
+        ? `https://www.google.com/maps?cid=${place.mapCid}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}`;
+    }
+
+    function getMangoGoogleRatingText(place) {
+      if (!place.googleRating) return '구글 지도 평점 미확인';
+      const scope = place.googleRatingScope ? ` · ${place.googleRatingScope}` : '';
+      return `구글 지도 ★ ${place.googleRating.toFixed(1)}${scope}`;
+    }
+
     function getPlaceMenuCategory(place) {
       if (place.category) return place.category;
       if (place.type === '카페') return 'cafe';
@@ -2756,9 +2769,9 @@
       const btnDist = document.getElementById('flist-sort-distance');
       const isMangoList = mode === 'menu' && key === 'mango';
       document.getElementById('flist-modal-help').textContent = isMangoList
-        ? '바로 먹을 수 있는 손질 망고부터 살펴보세요.'
+        ? `구글 지도 평점 ${MANGO_GOOGLE_RATING_DATE} 확인 · 같은 평점은 공동 순위`
         : '가게를 누르면 사진, 메뉴, 주문용 현지어와 가격을 볼 수 있어요.';
-      btnRate.textContent = isMangoList ? '🥭 추천순' : '⭐ 평점순';
+      btnRate.textContent = isMangoList ? '⭐ 구글 평점순' : '⭐ 평점순';
       btnDist.hidden = isMangoList;
 
       btnRate.className = sort === 'rating'
@@ -2788,17 +2801,28 @@
       }
 
       list.sort((a, b) => {
-        if (isMangoList) return a.mangoOrder - b.mangoOrder;
+        if (isMangoList) {
+          return (b.googleRating ?? 0) - (a.googleRating ?? 0) || a.name.localeCompare(b.name, 'ko');
+        }
         if (sort === 'distance') return (a.walkOrder || 99) - (b.walkOrder || 99);
         if ((b.rating ?? 0) !== (a.rating ?? 0)) return (b.rating ?? 0) - (a.rating ?? 0);
         return (a.walkOrder || 99) - (b.walkOrder || 99);
       });
+
+      const mangoRanks = new Map();
+      if (isMangoList) {
+        list.forEach(({ googleRating }, index) => {
+          if (googleRating && !mangoRanks.has(googleRating)) mangoRanks.set(googleRating, index + 1);
+        });
+      }
 
       bodyEl.innerHTML = list.map((place, idx) => {
         const spot = place.parentSpot;
         const zCol = getZoneColor(spot.zone);
         const safeName = place.name.replace(/'/g, "\\'");
         const mainPhoto = (place.photos && place.photos[0]) ? place.photos[0] : '';
+        const isMangoPlace = place.category === 'mango';
+        const rank = isMangoPlace ? mangoRanks.get(place.googleRating) : idx + 1;
 
         return `
           <div onclick="openFoodDetailModal('${spot.id}', '${safeName}', event)"
@@ -2815,12 +2839,15 @@
 
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-black">${idx + 1}위</span>
+                ${rank ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-black">${rank}위</span>` : ''}
                 <span style="background-color: ${zCol.soft}; color: ${zCol.hex};" class="px-2 py-0.5 rounded text-[10px] font-extrabold">
                   ${place.area || `${spot.zoneLabel} (${spot.shortName} 근처)`}
                 </span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
-                ${place.category === 'mango' ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">🥭 ${place.mangoType}</span>` : ''}
+                ${isMangoPlace ? `
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">🥭 ${place.mangoType}</span>
+                  <span class="text-xs font-extrabold ${place.googleRating ? 'text-amber-800' : 'text-slate-500'}">${getMangoGoogleRatingText(place)}</span>
+                ` : ''}
                 ${place.rating ? `<span class="text-xs font-extrabold text-amber-600">★ ${place.rating} <span class="font-normal text-slate-400">(${place.reviews})</span></span>` : ''}
               </div>
               <h4 class="text-sm md:text-base font-black text-slate-900 mt-1">${place.name}</h4>
@@ -2832,7 +2859,7 @@
             </div>
 
             <div class="${place.category === 'mango' ? 'col-span-2 sm:col-span-1 flex sm:flex-col' : 'flex flex-col'} gap-1.5 shrink-0" onclick="event.stopPropagation()">
-              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
+              <a href="${getFoodGoogleMapsUrl(place)}" target="_blank"
                  class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black text-center shadow-sm transition">
                 구글맵 ↗
               </a>
@@ -3008,11 +3035,12 @@
                 <span class="text-xs font-extrabold text-slate-700">📍 위치: ${place.dist}</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">${isMango ? `🥭 ${place.mangoType}` : '직원에게 영문 메뉴명을 보여주면 바로 주문됩니다!'}</span>
               </div>
+              ${isMango ? `<p class="text-xs font-bold text-slate-700">${getMangoGoogleRatingText(place)}${place.googleRating ? ` · ${MANGO_GOOGLE_RATING_DATE} 확인` : ''}</p>` : ''}
               <div class="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-teal-950 font-medium">
                 💡 <strong>방문 & 주문 팁:</strong> ${place.tip}
               </div>
               <div class="grid grid-cols-2 gap-2.5">
-                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.gmap)}" target="_blank"
+                <a href="${getFoodGoogleMapsUrl(place)}" target="_blank"
                    class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black text-center shadow-sm transition flex items-center justify-center gap-1">
                   <span>🗺️ 구글맵에서 위치·리뷰 열기 ↗</span>
                 </a>
