@@ -1,4 +1,4 @@
-const CACHE = 'pq-trip-shell-v17';
+const CACHE = 'pq-trip-shell-v18';
 const SHELL = ['./', './index.html', './mango-places.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
