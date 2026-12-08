@@ -130,7 +130,7 @@ const MANGO_PLACES = [
     tip: '해산물·베트남 요리 식당으로 신선한 과일 메뉴에 깟쭈 망고를 올려놓고 있습니다. 손질이 필요하면 주문할 때 확인하세요.',
     menu: '깟쭈 생망고 100,000동 / kg',
     priceNote: 'EAT IT 배달 메뉴 가격 · 배달료 별도',
-    photos: ['madam_cut'], photoTitle: '매장 배달 메뉴 사진', photoCaptions: ['마담 칸의 깟쭈 망고 상품 사진'],
+    photos: ['madam_store'], photoTitle: '선셋타운 마담 칸 매장 사진', photoCaptions: ['선셋타운 마담 칸(Madam Khanh) 매장 외관'],
     sources: [{ label: '메뉴·가격·상품 사진 · EAT IT', url: 'https://eatit.vn/ko/venue/madam-khanh/' }],
     items: [
       { ko: '깟쭈 생망고 (1kg · 2~3개)', en: 'Cat Chu mango · Xoài cát chu', price: 100000, desc: '1kg에 2~3개로 안내된 생망고.', photo: 'madam_cut' },
@@ -177,7 +177,7 @@ const MANGO_PLACES = [
     photos: ['anthoi_market'], photoTitle: '안터이 시장 현지 사진', photoCaptions: ['안터이 항구 옆 재래시장 전경'],
     sources: [{ label: '시장 위치·가격·현장 사진 · Sovaba Travel', url: 'https://sovaba.travel/blog/bai-viet-cho-an-thoi-noi-luu-giu-nhip-song-phu-quoc' }],
     items: [
-      { ko: '깟 망고 (1kg)', en: 'Cat mango · Xoài cát', price: 40000, maxPrice: 60000, desc: '안터이 시장에서 판매하는 망고. 가격은 시장 참고 범위입니다.' }
+      { ko: '깟 망고 (1kg)', en: 'Cat mango · Xoài cát', price: 40000, maxPrice: 60000, desc: '안터이 시장에서 판매하는 망고. 가격은 시장 참고 범위입니다.', photo: 'anthoi_mango' }
     ]
   },
   {
@@ -196,7 +196,7 @@ const MANGO_PLACES = [
       { label: '시장 사진 · Holidify', url: 'https://www.holidify.com/places/phu-quoc-island/duong-dong-market-sightseeing-1266197.html' }
     ],
     items: [
-      { ko: '잘 익은 깟 망고 (1kg)', en: 'Ripe cat mango · Xoài cát chín', price: 25000, maxPrice: 40000, desc: '작고 길쭉한 깟 품종. 1kg 단위의 제철 참고가입니다.' }
+      { ko: '잘 익은 깟 망고 (1kg)', en: 'Ripe cat mango · Xoài cát chín', price: 25000, maxPrice: 40000, desc: '작고 길쭉한 깟 품종. 1kg 단위의 제철 참고가입니다.', photo: 'duongdong_mango' }
     ]
   },
   {
@@ -259,7 +259,7 @@ const MANGO_PLACES = [
     tip: '망고를 올린 눈꽃 빙수와 김밥, 떡볶이 같은 분식을 함께 주문할 수 있습니다.',
     menu: '생망고 빙수 190,000동',
     priceNote: '비엣스폿에 공개된 매장 메뉴 가격',
-    photos: ['bingsu_menu'], photoTitle: '매장 메뉴 사진', photoCaptions: ['그랜드월드 빙수빙수의 망고 눈꽃빙수'],
+    photos: ['bingsu_store', 'bingsu_menu'], photoTitle: '그랜드월드 빙수빙수 현장 사진', photoCaptions: ['그랜드월드 야경 상가 구역', '빙수빙수 망고 눈꽃빙수'],
     sources: [{ label: '메뉴·가격·매장과 빙수 사진 · 비엣스폿', url: 'https://vietspots.com/ko/m/1348' }],
     items: [
       { ko: '생망고 눈꽃빙수 (1그릇)', en: 'Mango bingsu · Bingsu xoài', price: 190000, desc: '눈꽃 얼음 위에 먹기 좋게 썬 생망고를 올린 메뉴.', photo: 'bingsu_menu' }
