@@ -499,23 +499,38 @@
             </div>
             <p class="text-xs text-slate-500 mt-1">원하는 분류 방식을 선택하고 항목을 누르면 새 창으로 맛집 리스트와 상세 메뉴판(베트남 동 VND · 한국 원화 KRW)이 열립니다.</p>
 
-            <!-- Quick 1-Tap Mango Guide Banner (Visible in both Spot & Menu mode!) -->
-            <button type="button" onclick="openFoodListModal('menu', 'mango')"
-                    class="mt-3 w-full p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-2 border-amber-300 shadow-sm flex items-center justify-between gap-2.5 text-left transition group">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-10 h-10 rounded-2xl bg-white border border-amber-200 shadow-sm flex items-center justify-center text-xl shrink-0">🥭</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-black">NEW</span>
-                    <h3 class="text-xs md:text-sm font-black text-amber-950 truncate">푸꾸옥 생망고 맛집·시장 14곳 바로보기</h3>
+            <!-- Quick 1-Tap Shortcut Cards (Mango 14 + Airport Inside 6 — Visible in both Spot & Menu mode!) -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="openFoodListModal('menu', 'mango')"
+                      class="w-full p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-2 border-amber-300 shadow-sm flex items-center justify-between gap-2 text-left transition group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-2xl bg-white border border-amber-200 shadow-sm flex items-center justify-center text-xl shrink-0">🥭</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9.5px] font-black">실사</span>
+                      <h3 class="text-xs md:text-sm font-black text-amber-950 truncate">푸꾸옥 생망고 14곳</h3>
+                    </div>
+                    <p class="text-[10.5px] font-semibold text-amber-800/90 truncate mt-0.5">손질·통망고·빙수 · 가격순</p>
                   </div>
-                  <p class="text-[11px] font-semibold text-amber-800/90 truncate mt-0.5">✂️ 손질망고 · 🛒 1kg 통망고 · 🍧 망고빙수 | 북부·중부·남부 & 가격순</p>
                 </div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl bg-amber-500 group-hover:bg-amber-600 text-white text-xs font-black shrink-0 shadow-sm transition">
-                열기 ↗
-              </span>
-            </button>
+                <span class="px-2 py-1 rounded-xl bg-amber-500 group-hover:bg-amber-600 text-white text-[11px] font-black shrink-0 shadow-sm transition">열기 ↗</span>
+              </button>
+
+              <button type="button" onclick="openFoodListModal('menu', 'airport_inside')"
+                      class="w-full p-3 rounded-2xl bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50 hover:from-sky-100 hover:to-indigo-100 border-2 border-sky-300 shadow-sm flex items-center justify-between gap-2 text-left transition group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-center justify-center text-xl shrink-0">✈️</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9.5px] font-black">NEW</span>
+                      <h3 class="text-xs md:text-sm font-black text-sky-950 truncate">공항 내부 먹거리 6곳</h3>
+                    </div>
+                    <p class="text-[10.5px] font-semibold text-sky-800/90 truncate mt-0.5">2층 출국장·라운지 · 1층 수속전</p>
+                  </div>
+                </div>
+                <span class="px-2 py-1 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white text-[11px] font-black shrink-0 shadow-sm transition">열기 ↗</span>
+              </button>
+            </div>
 
             <!-- Mode Toggle Buttons -->
             <div class="mt-3.5 grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
@@ -657,6 +672,13 @@
           🗣️ 주문팁: 달콤한 망고 <strong>Xoài chín ngọt</strong> · 깎아주세요 <strong>Cắt giúp tôi</strong> · 고추빼기 <strong>Không ớt</strong>
         </span>
       </div>
+    </div>
+    <!-- Dedicated Airport Inside Filter & Price Tip Strip (Shown only in ✈️ 공항 내부 먹거리 list) -->
+    <div id="flist-airport-bar" class="hidden px-4 md:px-6 py-2.5 bg-sky-50/90 border-b border-sky-200 shrink-0 space-y-2">
+      <div class="flex flex-wrap items-center gap-1.5" id="flist-airport-zone-chips"></div>
+      <p class="text-[11px] font-bold text-sky-950 bg-white/90 px-2.5 py-1.5 rounded-xl border border-sky-200 leading-snug">
+        💡 <strong>푸꾸옥 공항(PQC) 먹거리 핵심 팁:</strong> 공항 내 식당은 시내보다 3~4배 비싸고(USD 기준), 1층 체크인홀은 식당이 매우 적습니다. 4일차 20:45 귀국 전에는 <strong>소나시·시내에서 식사</strong>하시거나 <strong>2층 [더 센즈 라운지]</strong> 이용을 가장 추천해요!
+      </p>
     </div>
     <!-- Restaurant Cards Full-Screen Scroll Body -->
     <div id="flist-modal-body" class="max-w-4xl w-full mx-auto p-3.5 md:p-6 overflow-y-auto space-y-3 flex-1">
@@ -842,6 +864,7 @@
        SCRIPT: TRAVEL APP ENGINE
        ========================================================= -->
   <script src="./mango-places.js"></script>
+  <script src="./airport-places.js"></script>
   <script>
     // 1. PLANNED TRAVEL SPOTS (With rich 5~7 nearbyPlaces per spot)
     const SPOTS = [
@@ -994,6 +1017,9 @@
     // 2. ON-ROUTE RESTAURANTS FOR MAP PINS
     SPOTS.forEach(spot => {
       spot.nearbyPlaces.push(...MANGO_PLACES.filter(place => place.spotId === spot.id));
+      if (typeof AIRPORT_PLACES !== 'undefined') {
+        spot.nearbyPlaces.push(...AIRPORT_PLACES.filter(place => place.spotId === spot.id));
+      }
     });
 
     const DEFAULT_FOODS = [
@@ -2496,6 +2522,7 @@
 
     const MENU_CATEGORIES = [
       { key: 'mango', emoji: '🥭', title: '생망고', desc: '손질 망고, 통망고, 생망고를 올린 디저트' },
+      { key: 'airport_inside', emoji: '✈️', title: '푸꾸옥 공항 내부 먹거리 · 라운지', desc: '2층 출국장 면세구역 식당·라운지 & 1층 수속 전 카페' },
       { key: 'seafood', emoji: '🦀', title: '해산물 · 크랩 · 씨푸드 BBQ', desc: '갈릭버터 크랩, 통후추 게요리, 치즈 가리비, 해변 씨푸드 구이' },
       { key: 'vietnamese', emoji: '🍜', title: '쌀국수 · 분짜 · 베트남 가정식', desc: '소고기 쌀국수, 분꾸아(오징어·새우 쌀국수), 분짜, 반쎄오, 모닝글로리' },
       { key: 'western', emoji: '🍕', title: '화덕피자 · 스테이크 · 다이닝', desc: '해산물 화덕피자, 크랩 파스타, 리조트 스테이크, 수제버거, 학센' },
@@ -2794,9 +2821,14 @@
       renderFoodListModalContent();
     }
 
+    function setAirportZoneFilter(zoneKey) {
+      currentFoodModalState.airportZone = zoneKey;
+      renderFoodListModalContent();
+    }
+
     // Open MODAL 1: Restaurant List Popup for chosen Spot OR Menu Category (Pushes history state so Galaxy Back Button closes the modal instead of exiting app!)
     function openFoodListModal(mode, key) {
-      currentFoodModalState = { mode, key, sort: 'rating', mangoType: 'all', mangoZone: 'all' };
+      currentFoodModalState = { mode, key, sort: 'rating', mangoType: 'all', mangoZone: 'all', airportZone: 'all' };
       renderFoodListModalContent();
       const modal = document.getElementById('food-list-modal');
       const wasHidden = modal.classList.contains('hidden');
@@ -2822,19 +2854,23 @@
     }
 
     function renderFoodListModalContent() {
-      const { mode, key, sort, mangoType = 'all', mangoZone = 'all' } = currentFoodModalState;
+      const { mode, key, sort, mangoType = 'all', mangoZone = 'all', airportZone = 'all' } = currentFoodModalState;
       const badgeEl = document.getElementById('flist-modal-badge');
       const titleEl = document.getElementById('flist-modal-title');
       const bodyEl = document.getElementById('flist-modal-body');
       const btnRate = document.getElementById('flist-sort-rating');
       const btnDist = document.getElementById('flist-sort-distance');
       const mangoBarEl = document.getElementById('flist-mango-bar');
+      const airportBarEl = document.getElementById('flist-airport-bar');
       const isMangoList = mode === 'menu' && key === 'mango';
+      const isAirportList = mode === 'menu' && key === 'airport_inside';
       document.getElementById('flist-modal-help').textContent = isMangoList
         ? `구글 지도 평점 ${MANGO_GOOGLE_RATING_DATE} 확인 · 유형/권역별 필터 및 가격순 비교`
-        : '가게를 누르면 사진, 메뉴, 주문용 현지어와 가격을 볼 수 있어요.';
+        : isAirportList
+          ? '푸꾸옥 국제공항(PQC) 터미널 내부 전용 · 출국심사 전/후 구역을 꼭 확인하세요!'
+          : '가게를 누르면 사진, 메뉴, 주문용 현지어와 가격을 볼 수 있어요.';
       btnRate.textContent = isMangoList ? '⭐ 구글 평점순' : '⭐ 평점순';
-      btnDist.textContent = isMangoList ? '💰 가격 저렴한순' : '🚶 거리순';
+      btnDist.textContent = isMangoList ? '💰 가격 저렴한순' : isAirportList ? '🧭 동선순' : '🚶 거리순';
       btnDist.hidden = false;
 
       btnRate.className = sort === 'rating'
@@ -2906,6 +2942,29 @@
         }
       }
 
+      if (airportBarEl) {
+        if (isAirportList) {
+          airportBarEl.classList.remove('hidden');
+          const airOpts = [
+            { k: 'all', label: `✈️ 공항 내부 전체 (${list.length})` },
+            { k: 'airside', label: `🛂 출국심사 후 · 2층 면세구역 (${list.filter(p => p.airportZone === 'airside').length})` },
+            { k: 'landside', label: `🧳 수속 전 · 1층 입국/체크인홀 (${list.filter(p => p.airportZone === 'landside').length})` }
+          ];
+          document.getElementById('flist-airport-zone-chips').innerHTML = airOpts.map(o => `
+            <button type="button" onclick="setAirportZoneFilter('${o.k}')"
+                    class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition ${
+                      airportZone === o.k
+                        ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+                        : 'bg-white text-sky-950 border-sky-200 hover:border-sky-400'
+                    }">${o.label}</button>
+          `).join('');
+          list = list.filter(p => airportZone === 'all' || p.airportZone === airportZone);
+          titleEl.textContent = `✈️ 푸꾸옥 공항 내부 먹거리 · 라운지 (${list.length}곳)`;
+        } else {
+          airportBarEl.classList.add('hidden');
+        }
+      }
+
       list.sort((a, b) => {
         if (isMangoList) {
           if (sort === 'distance') {
@@ -2960,6 +3019,11 @@
                   ${place.area || `${spot.zoneLabel} (${spot.shortName} 근처)`}
                 </span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${place.type}</span>
+                ${place.airportZoneLabel ? `
+                  <span class="px-2 py-0.5 rounded text-[10px] font-black ${place.airportZone === 'airside' ? 'bg-sky-100 text-sky-900 border border-sky-200' : 'bg-indigo-100 text-indigo-900 border border-indigo-200'}">
+                    ${place.airportZone === 'airside' ? '🛂' : '🧳'} ${place.airportZoneLabel}
+                  </span>
+                ` : ''}
                 ${isMangoPlace ? `
                   <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">🥭 ${place.mangoType}</span>
                   <span class="text-xs font-extrabold ${place.googleRating ? 'text-amber-800' : 'text-slate-500'}">${getMangoGoogleRatingText(place)}</span>
